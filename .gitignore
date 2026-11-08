@@ -52,7 +52,16 @@ docs/erd.drawio
 
 # Test & Demo documentation (Private, do not push)
 *.docx
+!docs/Nhom5_Detai49_BaoCaoCuoiKy.docx
+!docs/MauNhatKyAI_SinhVien.docx
+!docs/MauDanhGiaCheo_ThanhVien.docx
+!docs/TieuChiDanhGia_DoAnMonHoc_SinhVien.docx
+!docs/HoSo_NopDoAn/**
+*.rar
+*.bak
 docs_demo/
+database/seed_vi_10k.sql
+scripts/*.py
 
 # Python cache & temporary scratch files
 __pycache__/

@@ -777,4 +777,62 @@ public class AiTourService {
 
         return candidateTours != null ? candidateTours : new ArrayList<>();
     }
+
+    /**
+     * Sinh lịch trình chi tiết từng ngày cho Tour (hỗ trợ Admin/Provider soạn nhanh & khách hàng tùy biến).
+     */
+    public Map<String, Object> generateItinerary(Map<String, Object> request) {
+        String destination = String.valueOf(request.getOrDefault("destination",
+                request.getOrDefault("title", "Điểm đến du lịch"))).trim();
+        if (destination.isBlank() || "null".equals(destination)) {
+            destination = "Điểm đến du lịch";
+        }
+        String departure = String.valueOf(request.getOrDefault("departureLocation", "TP. Hồ Chí Minh")).trim();
+        if (departure.isBlank() || "null".equals(departure)) {
+            departure = "TP. Hồ Chí Minh";
+        }
+        int days = 3;
+        Object rawDays = request.getOrDefault("days", request.getOrDefault("duration", 3));
+        try {
+            days = Math.max(1, Math.min(14, Integer.parseInt(String.valueOf(rawDays))));
+        } catch (NumberFormatException ignored) {
+        }
+
+        List<Map<String, Object>> dayItems = new ArrayList<>();
+        StringBuilder textBuilder = new StringBuilder();
+        for (int d = 1; d <= days; d++) {
+            String title;
+            String content;
+            if (d == 1) {
+                title = "Khởi hành từ " + departure + " – Đến " + destination;
+                content = "Đón đoàn tại điểm hẹn " + departure + ", làm thủ tục khởi hành đến " + destination
+                        + ". Nhận phòng khách sạn, dùng bữa trưa đặc sản địa phương và tự do tham quan dạo phố buổi tối.";
+            } else if (d == days) {
+                title = "Tham quan mua sắm đặc sản – Trở về " + departure;
+                content = "Dùng điểm tâm sáng tại khách sạn, làm thủ tục trả phòng. Ghé chợ địa phương mua sắm quà lưu niệm, sau đó xe đưa đoàn trở về "
+                        + departure + ", kết thúc hành trình.";
+            } else {
+                title = "Khám phá các điểm nổi bật tại " + destination + " (Ngày " + d + ")";
+                content = "Tham quan các danh thắng tiêu biểu, trải nghiệm văn hóa bản địa và thưởng thức ẩm thực đặc trưng vùng miền tại "
+                        + destination + ". Nghỉ đêm tại khách sạn tiêu chuẩn.";
+            }
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("day", d);
+            item.put("title", title);
+            item.put("content", content);
+            dayItems.add(item);
+
+            if (textBuilder.length() > 0) {
+                textBuilder.append("\n\n");
+            }
+            textBuilder.append("Ngày ").append(d).append(": ").append(title).append("\n").append(content);
+        }
+
+        String itineraryText = textBuilder.toString();
+        return Map.of(
+                "reply", "Đã tạo lịch trình gợi ý " + days + " ngày cho hành trình " + destination + ".",
+                "itinerary", dayItems,
+                "itineraryText", itineraryText
+        );
+    }
 }

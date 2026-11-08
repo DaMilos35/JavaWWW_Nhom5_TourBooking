@@ -1,0 +1,11 @@
+THÔNG TIN REPOSITORY GIT – ĐỒ ÁN MÔN HỌC LẬP TRÌNH WWW (JAVA)
+=============================================================
+Đề tài 49: Website giới thiệu tour du lịch và cho phép đăng ký tour trực tuyến (TourBooking)
+Nhóm thực hiện: Nhóm 5 – Lớp DHKTPM19ATT (Mã LHP: 422000395001)
+Link GitHub Repository: https://github.com/DaMilos35/JavaWWW_Nhom5_TourBooking
+Nhánh chính: main (Giữ nguyên toàn bộ lịch sử commit, không squash)
+
+Thành viên nhóm (3 thành viên):
+1. 23637711 – Vũ Trần Đức Nghĩa (Nhóm trưởng / Backend & AI Lead) – 37%
+2. 23633271 – Nguyễn Đình Phi (Frontend Lead / Full-stack) – 33%
+3. 23637311 – Lê Viết Cao Sơn (Admin, Email, Database & Testing) – 30%

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { adminApi, categoryApi, tourApi } from '../../api/axiosConfig';
+import { adminApi, categoryApi, tourApi, aiApi } from '../../api/axiosConfig';
 import { toast } from 'react-toastify';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import FallbackImage from '../../components/common/FallbackImage';
@@ -637,9 +637,53 @@ const AdminTourForm = () => {
 
         {/* Section 5: Lịch trình chi tiết từng ngày (Itinerary) */}
         <div className="admin-card" style={{ background: '#fff', borderRadius: '14px', padding: '24px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 18px', display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid #f1f5f9', paddingBottom: '12px' }}>
-            <FaRoute style={{ color: '#ea580c' }} /> 5. Lịch Trình Chi Tiết Từng Ngày (Itinerary Timeline)
-          </h3>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '18px', borderBottom: '1px solid #f1f5f9', paddingBottom: '12px' }}>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <FaRoute style={{ color: '#ea580c' }} /> 5. Lịch Trình Chi Tiết Từng Ngày (Itinerary Timeline)
+            </h3>
+            <button
+              type="button"
+              onClick={async () => {
+                if (!formData.name?.trim()) {
+                  toast.warning('Vui lòng nhập Tên tour trước khi dùng AI gợi ý lịch trình.');
+                  return;
+                }
+                const toastId = toast.loading('AI đang soạn lịch trình chi tiết từng ngày...');
+                try {
+                  const res = await aiApi.itinerary({
+                    title: formData.name,
+                    destination: formData.name,
+                    departureLocation: formData.departureLocation || 'TP. Hồ Chí Minh',
+                    days: Number(formData.duration) || 3,
+                  });
+                  const generated = res?.data?.itineraryText || res?.data?.reply || '';
+                  if (generated) {
+                    setFormData(prev => ({ ...prev, itinerary: generated }));
+                    toast.update(toastId, { render: 'AI đã tạo xong lịch trình chi tiết!', type: 'success', isLoading: false, autoClose: 3000 });
+                  } else {
+                    toast.update(toastId, { render: 'Không nhận được dữ liệu lịch trình từ AI.', type: 'warning', isLoading: false, autoClose: 3000 });
+                  }
+                } catch (err) {
+                  toast.update(toastId, { render: 'Lỗi khi gọi AI tạo lịch trình.', type: 'error', isLoading: false, autoClose: 3000 });
+                }
+              }}
+              style={{
+                padding: '7px 14px',
+                borderRadius: '8px',
+                border: '1px solid #c7d2fe',
+                background: 'linear-gradient(135deg, #eff6ff, #eef2ff)',
+                color: '#3730a3',
+                fontWeight: 700,
+                fontSize: '0.85rem',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              ✨ AI Gợi ý lịch trình
+            </button>
+          </div>
           <p style={{ margin: '0 0 12px', fontSize: '0.85rem', color: '#64748b' }}>
             <FaLightbulb style={{ color: '#f59e0b', marginRight: '6px' }} /> Cú pháp tự nhiên: Bắt đầu mỗi ngày bằng <b>Ngày 1: [Tiêu đề ngày]</b>, sau đó xuống dòng là nội dung các hoạt động. Hệ thống sẽ tự động bóc tách thành các thẻ Ngày 1, Ngày 2 chuẩn giao diện Traveloka.
           </p>
