@@ -64,8 +64,12 @@ const HomePage = () => {
         tourApi.getAll(),
         categoryApi.getAll()
       ]);
-      setTours(toursRes.data || []);
-      setCategories(catsRes.data || []);
+      const toursList = Array.isArray(toursRes?.data)
+        ? toursRes.data
+        : (Array.isArray(toursRes?.data?.content) ? toursRes.data.content : []);
+      const catsList = Array.isArray(catsRes?.data) ? catsRes.data : [];
+      setTours(toursList);
+      setCategories(catsList);
 
       // Tải gợi ý cá nhân hóa CHỈ khi tài khoản đã đăng nhập
       if (user) {

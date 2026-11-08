@@ -32,9 +32,17 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
-// Xử lý khi session hết hạn (401) → chuyển về trang login
+// Xử lý khi session hết hạn (401) hoặc SPA rewrite trả nhầm HTML cho /api/*
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (
+      typeof response?.data === 'string' &&
+      /<!doctype\s+html|<html[\s>]/i.test(response.data)
+    ) {
+      return Promise.reject(new Error('API returned HTML instead of JSON (Backend offline or SPA rewrite)'));
+    }
+    return response;
+  },
   (error) => {
     if (
       error.response &&
@@ -95,22 +103,34 @@ export const getSessionId = () => {
   return sid;
 };
 
-// ========= TOURS (backend is the source of bookable tours and inventory) =========
+// ========= TOURS (backend is primary, auto-fallback to realTourApi when static/offline) =========
+const withFallback = async (apiCall, fallbackCall) => {
+  try {
+    const res = await apiCall();
+    if (res && res.data !== undefined && !(typeof res.data === 'string' && /<!doctype|<html/i.test(res.data))) {
+      return res;
+    }
+  } catch (_) {
+    // Fallback to embedded real OTA dataset when backend is offline (e.g. Vercel static preview)
+  }
+  return fallbackCall();
+};
+
 export const tourApi = {
-  getAll: () => api.get('/tours'),
+  getAll: () => withFallback(() => api.get('/tours'), () => realTourApi.getAll()),
   getById: (id, sessionId) => {
     const sid = sessionId || getSessionId();
-    return api.get(`/tours/${id}?sessionId=${encodeURIComponent(sid)}`);
+    return withFallback(() => api.get(`/tours/${id}?sessionId=${encodeURIComponent(sid)}`), () => realTourApi.getById(id));
   },
-  getByCategory: (categoryId) => api.get('/tours/category/' + categoryId),
+  getByCategory: (categoryId) => withFallback(() => api.get('/tours/category/' + categoryId), () => realTourApi.getByCategory(categoryId)),
   filter: (params = {}) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([k, v]) => {
       if (v !== undefined && v !== null && v !== '') query.append(k, v);
     });
-    return api.get('/tours/filter?' + query.toString());
+    return withFallback(() => api.get('/tours/filter?' + query.toString()), () => realTourApi.filter(params));
   },
-  search: (keyword) => api.get('/tours/search?keyword=' + encodeURIComponent(keyword)),
+  search: (keyword) => withFallback(() => api.get('/tours/search?keyword=' + encodeURIComponent(keyword)), () => realTourApi.search(keyword)),
   getRecommendations: (sessionId, limit = 4) => {
     const sid = sessionId || getSessionId();
     return api.get(`/tours/recommendations?limit=${limit}&sessionId=${encodeURIComponent(sid)}`);
@@ -138,8 +158,8 @@ export const reviewApi = {
 
 // ========= CATEGORIES =========
 export const categoryApi = {
-  getAll: () => api.get('/categories'),
-  getById: (id) => api.get('/categories/' + id),
+  getAll: () => withFallback(() => api.get('/categories'), () => realCategoryApi.getAll()),
+  getById: (id) => withFallback(() => api.get('/categories/' + id), () => realCategoryApi.getById(id)),
 };
 
 // Export riêng Real OTA API cho các trường hợp chỉ định dùng API trực tiếp
