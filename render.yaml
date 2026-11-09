@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: tourbooking-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /api/tours?page=0&size=1
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: CORS_ORIGIN
+        value: https://java-www-nhom5-tour-booking.vercel.app
+      - key: SESSION_COOKIE_SAMESITE
+        value: none
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
