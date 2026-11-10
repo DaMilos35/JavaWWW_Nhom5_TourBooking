@@ -95,9 +95,9 @@ public class OrderService {
         order.setCancellationFee(BigDecimal.ZERO);
         order.setRefundAmount(BigDecimal.ZERO);
 
-        // Tạo mã đơn hàng nghiệp vụ chuẩn Báo cáo đề tài (VD: ORD-20261020-1234)
-        String datePart = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"));
-        String orderCode = "ORD-" + datePart + "-" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
+        // Tạo mã hợp đồng tạm thời (sẽ chuẩn hóa thành HD-ddMMyyyy-XXX ngay sau khi có ID từ DB)
+        String datePart = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("ddMMyyyy"));
+        String orderCode = "HD-" + datePart + "-" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
         order.setOrderCode(orderCode);
 
         boolean isCorporate = Boolean.TRUE.equals(request.isB2b())
@@ -291,6 +291,11 @@ public class OrderService {
         }
 
         TourOrder savedOrder = orderRepository.save(order);
+        String standardContractCode = String.format("HD-%s-%03d", datePart, savedOrder.getId());
+        if (!standardContractCode.equals(savedOrder.getOrderCode())) {
+            savedOrder.setOrderCode(standardContractCode);
+            savedOrder = orderRepository.save(savedOrder);
+        }
 
         // Lưu vết hành vi BOOK (trọng số cao nhất = 5) để tối ưu gợi ý tour
         for (OrderDetail detail : savedOrder.getDetails()) {
@@ -468,6 +473,11 @@ public class OrderService {
         }
 
         TourOrder savedOrder = orderRepository.save(order);
+        String standardContractCode = String.format("HD-%s-%03d", datePart, savedOrder.getId());
+        if (!standardContractCode.equals(savedOrder.getOrderCode())) {
+            savedOrder.setOrderCode(standardContractCode);
+            savedOrder = orderRepository.save(savedOrder);
+        }
         emailService.sendCancellationNotification(savedOrder, refund, order.getCancellationReason());
         return OrderDto.from(savedOrder);
     }

@@ -182,8 +182,19 @@ const AdminLayout = () => {
             >
               <FaBars />
             </button>
-            <div className="header-page-title" style={{ fontWeight: 600, color: '#334155', fontSize: '0.95rem' }}>
-              Du Lịch Việt • Bảng Điều Hành
+            <div className="header-page-title" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', fontWeight: 600, color: '#334155', fontSize: '0.95rem' }}>
+              <span>Du Lịch Việt • Bảng Điều Hành</span>
+              <span style={{
+                background: '#eff6ff',
+                color: '#1d4ed8',
+                border: '1px solid #bfdbfe',
+                borderRadius: '999px',
+                padding: '3px 10px',
+                fontSize: '0.76rem',
+                fontWeight: 700
+              }}>
+                {isProvider ? `Đối tác: ${user?.fullName || user?.username}` : 'Phạm vi: Toàn quốc (TP.HCM & Hà Nội)'}
+              </span>
             </div>
           </div>
           

@@ -1395,3 +1395,9 @@ flowchart TD
     D2 -- "[Có]" --> S4[Hiển thị Thanh tiến trình 4 bước, Điểm đón, HDV & Mã HĐBH] --> EndIns([Kết thúc])
     D2 -- "[Không]" --> EndIns
 ```
+
+
+#### D. Chuẩn hóa Mã Hợp Đồng Từ Gốc Rễ (`HD-DDMMYYYY-XXX`), Bản đồ Hero, Quick-View Tính Cọc & Điều Phối Admin
+1. **System (Backend `OrderService.java` & `ExportService.java`):** Ngay khi lưu `TourOrder` vào MariaDB (`orders.order_code`), hệ thống tự động sinh mã hợp đồng chuẩn **`HD-ddMMyyyy-XXX`** (ví dụ `HD-01122026-003`) từ ngày đặt và ID bản ghi, đồng bộ qua API `OrderDto`, xuất CSV và Frontend `contractDispatch.js`.
+2. **Actor (Khách hàng / B2B):** Tại `HomePage`, chọn vùng điểm đến trên **Bản đồ Tuyến Điểm Đến Tương Tác (`HeroInteractiveShowcase`)**, bấm **Xem nhanh & Tính cọc (`TourQuickViewModal`)** để chọn số lượng khách, xem 3 bậc giá (`1–9`, `10–19 -5%`, `>=20 -10%`) và mức đặt cọc 30%/50% ngay lập tức.
+3. **Actor (Admin):** Tại `AdminOrders.jsx`, theo dõi 2 thẻ **Giám sát Đội xe & Đoàn đang chạy**, bấm **Điều phối** để gắn Biển số xe, Khách sạn, HDV (`TripContractCard.jsx`), hoặc bấm **Đối soát** để xem phân tách 3 khối *Khách đã thanh toán → Phí sàn (5%) + VAT → Thực trả Đối tác/Khách sạn*.

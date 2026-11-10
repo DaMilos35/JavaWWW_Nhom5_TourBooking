@@ -47,7 +47,12 @@ public class ExportService {
         sb.append("Mã Đơn,Mã Đặt Chỗ,Khách Hàng,Email,Số Điện Thoại,Tên Tour,Ngày Khởi Hành,Số Vé,Tổng Tiền (VNĐ),Đã Thanh Toán (VNĐ),Còn Lại (VNĐ),Hình Thức,Trạng Thái Đơn,Trạng Thái TT,Ngày Đặt\n");
 
         for (TourOrder o : orders) {
-            String orderCode = escapeCsv(o.getOrderCode() != null ? o.getOrderCode() : "ORD-" + o.getId());
+            String fallbackDate = o.getOrderDate() != null
+                    ? o.getOrderDate().format(java.time.format.DateTimeFormatter.ofPattern("ddMMyyyy"))
+                    : java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("ddMMyyyy"));
+            String orderCode = escapeCsv(o.getOrderCode() != null && o.getOrderCode().startsWith("HD-")
+                    ? o.getOrderCode()
+                    : String.format("HD-%s-%03d", fallbackDate, o.getId()));
             String customerName = escapeCsv(o.getContactName() != null ? o.getContactName() : (o.getUser() != null ? o.getUser().getFullName() : "N/A"));
             String email = escapeCsv(o.getContactEmail() != null ? o.getContactEmail() : "");
             String phone = escapeCsv(o.getContactPhone() != null ? o.getContactPhone() : "");

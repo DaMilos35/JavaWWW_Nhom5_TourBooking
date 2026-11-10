@@ -28,6 +28,7 @@ const AdminOrders = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [dispatchOrder, setDispatchOrder] = useState(null);
   const [dispatchForm, setDispatchForm] = useState({ vehicleCode: '', hotelName: '', guideName: '', guidePhone: '', meetingPoint: '' });
+  const [reconcileOrder, setReconcileOrder] = useState(null);
 
   // Lấy danh sách tất cả các đơn hàng trong hệ thống
   useEffect(() => {
@@ -199,6 +200,28 @@ const AdminOrders = () => {
         ))}
       </div>
 
+      {/* Thẻ Giám Sát Đội Xe & Đoàn Đang Khởi Hành */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px', marginBottom: '18px' }}>
+        <div style={{ background: '#ffffff', border: '1px solid #bfdbfe', borderLeft: '4px solid #0194F3', borderRadius: '12px', padding: '14px 16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+            <strong style={{ color: '#0f172a', fontSize: '0.92rem' }}>🚌 XE-51B-482.19 (Limousine 29 chỗ)</strong>
+            <span style={{ background: '#dcfce7', color: '#15803d', fontSize: '0.72rem', fontWeight: 700, padding: '3px 8px', borderRadius: '999px' }}>ĐÚNG GIỜ</span>
+          </div>
+          <div style={{ fontSize: '0.82rem', color: '#475569' }}>
+            Tuyến TP.HCM → Đà Lạt · <b>HDV Nguyễn Minh Tuấn</b> · Đón đủ 28/28 khách
+          </div>
+        </div>
+        <div style={{ background: '#ffffff', border: '1px solid #fed7aa', borderLeft: '4px solid #ff5e1f', borderRadius: '12px', padding: '14px 16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+            <strong style={{ color: '#0f172a', fontSize: '0.92rem' }}>🚌 XE-29B-715.08 (Universe 45 chỗ)</strong>
+            <span style={{ background: '#e0f2fe', color: '#0369a1', fontSize: '0.72rem', fontWeight: 700, padding: '3px 8px', borderRadius: '999px' }}>ĐANG KHỞI HÀNH</span>
+          </div>
+          <div style={{ fontSize: '0.82rem', color: '#475569' }}>
+            Tuyến Hà Nội → Hạ Long · <b>HDV Trần Hoàng Long</b> · Hợp đồng đoàn B2B ({orders.length} đơn hệ thống)
+          </div>
+        </div>
+      </div>
+
       {/* Bảng danh sách đơn hàng */}
       <div className="admin-card" style={{ background: '#fff', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
         <div className="card-body p-0">
@@ -361,6 +384,26 @@ const AdminOrders = () => {
                         >
                           <FaBus /> Điều phối
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => setReconcileOrder(order)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            padding: '6px 10px',
+                            background: '#f0fdf4',
+                            color: '#15803d',
+                            border: '1px solid #bbf7d0',
+                            borderRadius: '6px',
+                            cursor: 'pointer',
+                            fontSize: '0.82rem',
+                            fontWeight: 600
+                          }}
+                          title="Đối soát dòng tiền, hoa hồng & thực trả đối tác"
+                        >
+                          Đối soát
+                        </button>
                         <Link 
                           to={`/admin/orders/${order.id}`} 
                           style={{
@@ -393,6 +436,56 @@ const AdminOrders = () => {
           </div>
         </div>
       </div>
+
+      {/* Modal Đối Soát Dòng Tiền Hợp Đồng */}
+      {reconcileOrder && (() => {
+        const totalAmt = Number(reconcileOrder.totalAmount || 0);
+        const paidAmt = reconcileOrder.paymentStatus === 'PAID'
+          ? totalAmt
+          : Number(reconcileOrder.depositAmount || Math.round(totalAmt * 0.3));
+        const platformFee = Math.round(totalAmt * 0.05);
+        const vatFee = Math.round(platformFee * 0.10);
+        const netProvider = Math.max(0, totalAmt - platformFee - vatFee);
+        return (
+          <div
+            style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: '16px' }}
+            onClick={() => setReconcileOrder(null)}
+          >
+            <div
+              style={{ background: '#fff', borderRadius: '16px', maxWidth: '680px', width: '100%', padding: '24px', boxShadow: '0 20px 45px rgba(15, 23, 42, 0.25)' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#0f172a' }}>
+                  Đối Soát Dòng Tiền Hợp Đồng {formatContractId(reconcileOrder)}
+                </h3>
+                <button type="button" onClick={() => setReconcileOrder(null)} style={{ background: '#f1f5f9', border: 'none', borderRadius: '8px', padding: '6px 10px', cursor: 'pointer', fontWeight: 700 }}>✕</button>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '16px' }}>
+                <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '10px', padding: '12px' }}>
+                  <div style={{ fontSize: '0.76rem', color: '#1d4ed8', fontWeight: 600 }}>Khách đã thanh toán</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', marginTop: '4px' }}>{formatPrice(paidAmt)}</div>
+                  <div style={{ fontSize: '0.74rem', color: '#64748b' }}>Tổng HĐ: {formatPrice(totalAmt)}</div>
+                </div>
+                <div style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: '10px', padding: '12px' }}>
+                  <div style={{ fontSize: '0.76rem', color: '#c2410c', fontWeight: 600 }}>Phí dịch vụ sàn (5%) + VAT</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#ea580c', marginTop: '4px' }}>{formatPrice(platformFee + vatFee)}</div>
+                  <div style={{ fontSize: '0.74rem', color: '#64748b' }}>Phí: {formatPrice(platformFee)} · VAT: {formatPrice(vatFee)}</div>
+                </div>
+                <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '10px', padding: '12px' }}>
+                  <div style={{ fontSize: '0.76rem', color: '#15803d', fontWeight: 600 }}>Thực trả Đối tác / KS</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#166534', marginTop: '4px' }}>{formatPrice(netProvider)}</div>
+                  <div style={{ fontSize: '0.74rem', color: '#64748b' }}>Phương thức: {reconcileOrder.paymentMethod || 'VIETQR'}</div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                <button type="button" onClick={() => window.print()} style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 600, cursor: 'pointer' }}>In đối soát</button>
+                <button type="button" onClick={() => setReconcileOrder(null)} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', background: '#0194F3', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>Đóng</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Modal Điều phối Chuyến xe, Khách sạn, Số lượng khách & HDV */}
       {dispatchOrder && (
