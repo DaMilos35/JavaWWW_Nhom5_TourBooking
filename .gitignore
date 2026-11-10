@@ -59,6 +59,7 @@ docs/erd.drawio
 !docs/HoSo_NopDoAn/**
 *.rar
 *.bak
+~$*.docx
 docs_demo/
 database/seed_vi_10k.sql
 scripts/*.py
