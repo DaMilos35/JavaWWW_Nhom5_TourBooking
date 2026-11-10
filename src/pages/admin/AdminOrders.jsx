@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FaEye, FaSearch, FaFilter, FaCheck, FaTimes, FaClock, FaExclamationTriangle, FaFileExcel, FaDownload } from 'react-icons/fa';
+import { FaEye, FaSearch, FaFilter, FaCheck, FaTimes, FaClock, FaExclamationTriangle, FaFileExcel, FaDownload, FaBus } from 'react-icons/fa';
 import { adminApi } from '../../api/axiosConfig';
 import { toast } from 'react-toastify';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import TripContractCard from '../../components/common/TripContractCard';
+import { formatContractId, getDispatchInfo, saveDispatchInfo, getOrderGuestCount } from '../../utils/contractDispatch';
 
 const cleanCustomerName = (name) => {
   if (!name) return 'Khách Trực Tuyến';
@@ -24,6 +26,8 @@ const AdminOrders = () => {
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
+  const [dispatchOrder, setDispatchOrder] = useState(null);
+  const [dispatchForm, setDispatchForm] = useState({ vehicleCode: '', hotelName: '', guideName: '', guidePhone: '', meetingPoint: '' });
 
   // Lấy danh sách tất cả các đơn hàng trong hệ thống
   useEffect(() => {
@@ -68,6 +72,7 @@ const AdminOrders = () => {
     const matchSearch = !searchTerm.trim() || 
       (o.fullName && o.fullName.toLowerCase().includes(searchTerm.toLowerCase())) ||
       (o.phone && o.phone.includes(searchTerm)) ||
+      formatContractId(o).toLowerCase().includes(searchTerm.toLowerCase()) ||
       (String(o.id).includes(searchTerm));
     return matchStatus && matchSearch;
   });
@@ -213,7 +218,12 @@ const AdminOrders = () => {
               <tbody>
                 {filteredOrders.length > 0 ? filteredOrders.map(order => (
                   <tr key={order.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '14px 16px', fontWeight: 700, color: '#0284c7' }}>#{order.id}</td>
+                    <td style={{ padding: '14px 16px' }}>
+                      <div style={{ fontWeight: 700, color: '#0284c7', fontSize: '0.88rem' }}>{formatContractId(order)}</div>
+                      <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>
+                        {getOrderGuestCount(order)} khách · {getDispatchInfo(order).vehicleCode.split('(')[0].trim()}
+                      </div>
+                    </td>
                     <td style={{ padding: '14px 16px' }}>
                       <div style={{ fontWeight: 600, color: '#1e293b' }}>{cleanCustomerName(order.fullName || order.contactName)}</div>
                       <div style={{ fontSize: '0.85rem', color: '#64748b' }}>{order.phone || order.contactPhone || '—'}</div>
@@ -327,23 +337,48 @@ const AdminOrders = () => {
                       </div>
                     </td>
                     <td style={{ padding: '14px 16px', textAlign: 'center' }}>
-                      <Link 
-                        to={`/admin/orders/${order.id}`} 
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          padding: '6px 12px',
-                          background: '#f1f5f9',
-                          color: '#0284c7',
-                          borderRadius: '6px',
-                          textDecoration: 'none',
-                          fontSize: '0.85rem',
-                          fontWeight: 600
-                        }}
-                      >
-                        <FaEye /> Xem
-                      </Link>
+                      <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDispatchOrder(order);
+                            setDispatchForm(getDispatchInfo(order));
+                          }}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            padding: '6px 10px',
+                            background: '#eff6ff',
+                            color: '#1d4ed8',
+                            border: '1px solid #bfdbfe',
+                            borderRadius: '6px',
+                            cursor: 'pointer',
+                            fontSize: '0.82rem',
+                            fontWeight: 600
+                          }}
+                          title="Quản lý chuyến xe, khách sạn & hướng dẫn viên"
+                        >
+                          <FaBus /> Điều phối
+                        </button>
+                        <Link 
+                          to={`/admin/orders/${order.id}`} 
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            padding: '6px 12px',
+                            background: '#f1f5f9',
+                            color: '#0284c7',
+                            borderRadius: '6px',
+                            textDecoration: 'none',
+                            fontSize: '0.85rem',
+                            fontWeight: 600
+                          }}
+                        >
+                          <FaEye /> Xem
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 )) : (
@@ -358,6 +393,111 @@ const AdminOrders = () => {
           </div>
         </div>
       </div>
+
+      {/* Modal Điều phối Chuyến xe, Khách sạn, Số lượng khách & HDV */}
+      {dispatchOrder && (
+        <div
+          style={{
+            position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            zIndex: 1200, padding: '16px'
+          }}
+          onClick={() => setDispatchOrder(null)}
+        >
+          <div
+            style={{
+              background: '#fff', borderRadius: '16px', maxWidth: '760px', width: '100%',
+              maxHeight: '90vh', overflowY: 'auto', padding: '24px',
+              boxShadow: '0 20px 45px rgba(15, 23, 42, 0.25)'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: '#0f172a' }}>
+                Điều Phối Chuyến Đi & Hợp Đồng {formatContractId(dispatchOrder)}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setDispatchOrder(null)}
+                style={{ background: '#f1f5f9', border: 'none', borderRadius: '8px', padding: '6px 10px', cursor: 'pointer', fontWeight: 700 }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <TripContractCard order={dispatchOrder} dispatchOverride={dispatchForm} />
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginTop: '10px' }}>
+              <div>
+                <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '4px' }}>Chuyến xe / Biển số</label>
+                <input
+                  type="text"
+                  value={dispatchForm.vehicleCode}
+                  onChange={(e) => setDispatchForm(prev => ({ ...prev, vehicleCode: e.target.value }))}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '4px' }}>Khách sạn & Lưu trú</label>
+                <input
+                  type="text"
+                  value={dispatchForm.hotelName}
+                  onChange={(e) => setDispatchForm(prev => ({ ...prev, hotelName: e.target.value }))}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '4px' }}>Tên Hướng dẫn viên</label>
+                <input
+                  type="text"
+                  value={dispatchForm.guideName}
+                  onChange={(e) => setDispatchForm(prev => ({ ...prev, guideName: e.target.value }))}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '4px' }}>SĐT Hướng dẫn viên</label>
+                <input
+                  type="text"
+                  value={dispatchForm.guidePhone}
+                  onChange={(e) => setDispatchForm(prev => ({ ...prev, guidePhone: e.target.value }))}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div style={{ gridColumn: '1 / -1' }}>
+                <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '4px' }}>Điểm đón & Tập trung</label>
+                <input
+                  type="text"
+                  value={dispatchForm.meetingPoint}
+                  onChange={(e) => setDispatchForm(prev => ({ ...prev, meetingPoint: e.target.value }))}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '18px' }}>
+              <button
+                type="button"
+                onClick={() => setDispatchOrder(null)}
+                style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer', fontWeight: 600 }}
+              >
+                Đóng
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  saveDispatchInfo(dispatchOrder.id, dispatchForm);
+                  toast.success(`Đã lưu điều phối xe & HDV cho hợp đồng ${formatContractId(dispatchOrder)}!`);
+                  setDispatchOrder(null);
+                }}
+                style={{ padding: '8px 18px', borderRadius: '8px', border: 'none', background: '#0284c7', color: '#fff', cursor: 'pointer', fontWeight: 700 }}
+              >
+                Lưu điều phối
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
