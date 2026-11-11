@@ -106,7 +106,7 @@ const AdminLayout = () => {
       <aside className={`admin-sidebar ${sidebarOpen ? 'open' : 'closed'}`}>
         <div className="sidebar-brand">
           <Link to={isProvider ? '/admin/tours' : '/admin'}>
-            <div className="brand-icon"><FaCompass /></div>
+            <img src="/logo-dulichviet.svg" alt="Du Lịch Việt" style={{ width: '32px', height: '32px', borderRadius: '8px', flexShrink: 0 }} />
             {sidebarOpen && <span className="brand-text">{isProvider ? 'Portal Đối Tác' : 'Admin Panel'}</span>}
           </Link>
         </div>

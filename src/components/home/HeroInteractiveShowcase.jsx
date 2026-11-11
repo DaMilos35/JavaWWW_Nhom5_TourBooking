@@ -53,7 +53,7 @@ export default function HeroInteractiveShowcase({ tours = [], onQuickView }) {
               <span style={{ background: 'rgba(255,255,255,0.16)', padding: '4px 10px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700 }}>
                 🗺️ BẢN ĐỒ ĐIỂM ĐẾN NỔI BẬT
               </span>
-              <h3 style={{ margin: '8px 0 2px', fontSize: '1.2rem', fontWeight: 800 }}>
+              <h3 style={{ margin: '8px 0 2px', fontSize: '1.2rem', fontWeight: 800, color: '#ffffff', textShadow: '0 1px 2px rgba(15,23,42,0.4)' }}>
                 Chọn điểm đến trên bản đồ du lịch
               </h3>
             </div>

@@ -113,7 +113,7 @@ const Navbar = () => {
       <div className="container nav-container">
         {/* Logo thương hiệu */}
         <Link to="/" className="nav-logo" onClick={() => setMobileMenuOpen(false)}>
-          <FaCompass className="text-accent" />
+          <img src="/logo-dulichviet.svg" alt="Du Lịch Việt" style={{ width: '32px', height: '32px', borderRadius: '8px', flexShrink: 0 }} />
           <span>Du Lịch Việt</span>
         </Link>
         
