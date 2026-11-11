@@ -12,15 +12,18 @@
 export function isInternationalTour(tour) {
   if (!tour) return false;
   const categoryId = Number(tour.categoryId || tour.category?.id || tour.category_id || 0);
-  if (categoryId === 8) return true;
+  const catName = String(tour.categoryName || tour.category?.name || tour.category?.categoryName || '').toLowerCase();
+  if (categoryId === 8 || catName.includes('quốc tế')) return true;
+  if (categoryId >= 1 && categoryId <= 7) return false;
 
-  const rawName = `${tour.name || tour.tourName || ''} ${tour.description || ''}`.toLowerCase();
+  const rawName = String(tour.name || tour.tourName || '').toLowerCase();
   const intlKeywords = [
     'thái lan', 'bangkok', 'pattaya', 'singapore', 'malaysia', 'genting',
     'nhật bản', 'tokyo', 'osaka', 'kyoto', 'hàn quốc', 'seoul', 'nami',
-    'châu âu', 'pháp', 'paris', 'thụy sĩ', 'titlis', 'ý', 'rome', 'vatican',
-    'đài loan', 'trung quốc', 'bắc kinh', 'thượng hải', 'úc', 'sydney',
-    'quốc tế', 'hộ chiếu', 'visa', 'schengen'
+    'châu âu', 'pháp', 'paris', 'thụy sĩ', 'titlis', 'rome', 'vatican',
+    'đài loan', 'trung quốc', 'bắc kinh', 'thượng hải', 'dubai', 'abu dhabi',
+    'hoa kỳ', 'nước mỹ', 'los angeles', 'las vegas', 'san francisco', 'sydney',
+    'quốc tế', 'schengen'
   ];
 
   return intlKeywords.some(kw => rawName.includes(kw));

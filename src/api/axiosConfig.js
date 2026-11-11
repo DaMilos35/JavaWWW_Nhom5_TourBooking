@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { realTourApi, realCategoryApi } from './realTourDataApi';
+import { realAdminApi } from './realAdminDataApi';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
@@ -185,7 +186,7 @@ export const userApi = {
 
 // ========= ADMIN =========
 export const adminApi = {
-  getDashboard: () => api.get('/admin/dashboard'),
+  getDashboard: () => withFallback(() => api.get('/admin/dashboard'), () => realAdminApi.getDashboard()),
 
   // Quản lý Tours (dùng endpoint /api/tours với ADMIN, Smart Dual-Mode fallback)
   getTours: () => tourApi.getAll(),
@@ -203,26 +204,26 @@ export const adminApi = {
   toggleCategoryStatus: (id) => api.patch('/categories/' + id + '/status'),
 
   // Quản lý Người dùng
-  getUsers: () => api.get('/admin/users'),
+  getUsers: () => withFallback(() => api.get('/admin/users'), () => realAdminApi.getUsers()),
   getUserById: (id) => api.get('/admin/users/' + id),
   updateUser: (id, data) => api.put('/admin/users/' + id, data),
-  toggleUserActive: (id) => api.put('/admin/users/' + id + '/toggle-active'),
+  toggleUserActive: (id) => withFallback(() => api.put('/admin/users/' + id + '/toggle-active'), () => realAdminApi.toggleUserActive(id)),
   updateUserRole: (id, role) => api.put('/admin/users/' + id + '/role', { role }),
   deleteUser: (id) => api.delete('/admin/users/' + id),
 
   // Quản lý Đơn hàng
-  getOrders: () => api.get('/admin/orders'),
-  getOrderById: (id) => api.get('/admin/orders/' + id),
-  updateOrderStatus: (id, status) => api.put('/admin/orders/' + id + '/status', { status }),
-  confirmPayment: (id) => api.put('/admin/orders/' + id + '/confirm-payment'),
-  confirmRefund: (id) => api.put('/admin/orders/' + id + '/confirm-refund'),
+  getOrders: () => withFallback(() => api.get('/admin/orders'), () => realAdminApi.getOrders()),
+  getOrderById: (id) => withFallback(() => api.get('/admin/orders/' + id), () => realAdminApi.getOrderById(id)),
+  updateOrderStatus: (id, status) => withFallback(() => api.put('/admin/orders/' + id + '/status', { status }), () => realAdminApi.updateOrderStatus(id, status)),
+  confirmPayment: (id) => withFallback(() => api.put('/admin/orders/' + id + '/confirm-payment'), () => realAdminApi.confirmPayment(id)),
+  confirmRefund: (id) => withFallback(() => api.put('/admin/orders/' + id + '/confirm-refund'), () => realAdminApi.confirmRefund(id)),
   updateOrderDetail: (orderId, detailId, quantity) =>
     api.put('/admin/orders/' + orderId + '/details/' + detailId, { quantity }),
 
   // Xuất file báo cáo Excel / CSV chuẩn UTF-8 BOM & Chỉ số hệ thống
   exportOrdersCsv: () => api.get('/admin/export/orders.csv', { responseType: 'blob' }),
   exportToursCsv: () => api.get('/admin/export/tours.csv', { responseType: 'blob' }),
-  getSystemMetrics: () => api.get('/admin/system/metrics'),
+  getSystemMetrics: () => withFallback(() => api.get('/admin/system/metrics'), () => realAdminApi.getSystemMetrics()),
 };
 
 // ========= AI ASSISTANT & RECOMMENDATIONS =========

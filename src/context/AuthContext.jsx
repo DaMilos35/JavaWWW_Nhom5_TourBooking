@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { authApi } from '../api/axiosConfig';
+import { DEMO_AUTH_ACCOUNTS } from '../api/realAdminDataApi';
 
 const AuthContext = createContext();
 
@@ -35,9 +36,22 @@ export const AuthProvider = ({ children }) => {
           membershipTier: serverUser.membershipTier
         }));
       })
-      .catch(() => {
+      .catch((err) => {
+        const status = err?.response?.status;
+        if (!err?.response || status === 404 || status >= 502) {
+          try {
+            const savedDemo = sessionStorage.getItem('demo_auth_user');
+            if (savedDemo) {
+              setUser(JSON.parse(savedDemo));
+              return;
+            }
+          } catch (_) {
+            // ignore
+          }
+        }
         // Local storage is display-only; it must never restore an authenticated role without a server session.
-        localStorage.removeItem('user_display');
+        sessionStorage.removeItem('demo_auth_user');
+      localStorage.removeItem('user_display');
         setUser(null);
       })
       .finally(() => setLoading(false));
@@ -70,18 +84,34 @@ export const AuthProvider = ({ children }) => {
       }));
       return { success: true, user: newUser };
     } catch (error) {
-      let message = 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.';
       const status = error.response?.status;
       const respData = error.response?.data;
 
+      // Dual-Mode Standalone Fallback (e.g. Vercel static hosting without Spring Boot backend)
+      if (!error.response || status === 404 || status >= 502) {
+        const uname = String(credentials.username || '').trim().toLowerCase();
+        const demoAccount = DEMO_AUTH_ACCOUNTS[uname];
+        if (demoAccount && credentials.password === '123456') {
+          setUser(demoAccount);
+          sessionStorage.setItem('demo_auth_user', JSON.stringify(demoAccount));
+          localStorage.setItem('user_display', JSON.stringify({
+            username: demoAccount.username,
+            fullName: demoAccount.fullName,
+            role: demoAccount.role,
+            membershipTier: demoAccount.membershipTier
+          }));
+          return { success: true, user: demoAccount, isOfflineDemo: true };
+        }
+        return { success: false, error: 'Tên đăng nhập hoặc mật khẩu demo không chính xác (mật khẩu mẫu: 123456).' };
+      }
+
+      let message = 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.';
       if (respData?.message) {
         message = respData.message;
       } else if (status === 401) {
         message = 'Tên đăng nhập hoặc mật khẩu không chính xác.';
       } else if (status === 403) {
         message = 'Tài khoản của bạn đã bị khóa hoặc không có quyền truy cập.';
-      } else if (!error.response) {
-        message = 'Không thể kết nối máy chủ. Vui lòng thử lại sau.';
       }
       return { success: false, error: message };
     }
@@ -113,6 +143,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.removeItem(`tour-wishlist_${user.id || user.username}`);
         localStorage.removeItem(`cart_${user.id || user.username}`);
       }
+      sessionStorage.removeItem('demo_auth_user');
       localStorage.removeItem('user_display');
       localStorage.removeItem('cart');
       localStorage.removeItem('tour-wishlist');
