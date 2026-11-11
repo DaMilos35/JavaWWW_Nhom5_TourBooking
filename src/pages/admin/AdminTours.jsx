@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import FallbackImage from '../../components/common/FallbackImage';
+import { formatTourCode } from '../../utils/contractDispatch';
 
 const AdminTours = () => {
   const [tours, setTours] = useState([]);
@@ -412,7 +413,7 @@ const AdminTours = () => {
                   const isActive = tour.status === 'ACTIVE';
                   return (
                     <tr key={tour.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '14px 16px', fontWeight: 700, color: '#64748b' }}>#{tour.id}</td>
+                      <td style={{ padding: '14px 16px', fontWeight: 700, color: '#0369a1', fontFamily: 'monospace', fontSize: '0.84rem' }}>{formatTourCode(tour)}</td>
                       <td style={{ padding: '14px 16px' }}>
                         <FallbackImage
                           src={tour.imageUrl}
