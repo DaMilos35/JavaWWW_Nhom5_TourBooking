@@ -44,6 +44,8 @@ import AdminB2B from './pages/admin/AdminB2B';
 import AdminActivityLog from './pages/admin/AdminActivityLog';
 import AdminArchitectureGraph from './pages/admin/AdminArchitectureGraph';
 import AdminDesignCanvas from './pages/admin/AdminDesignCanvas';
+import AdminFleetAndGuides from './pages/admin/AdminFleetAndGuides';
+import AdminAccounting from './pages/admin/AdminAccounting';
 
 import './App.css';
 
@@ -134,6 +136,8 @@ function App() {
                   <Route path="orders/:id" element={<AdminOrderDetail />} />
                   <Route path="users" element={<AdminUsers />} />
                   <Route path="b2b" element={<AdminB2B />} />
+                  <Route path="fleet" element={<AdminFleetAndGuides />} />
+                  <Route path="accounting" element={<AdminAccounting />} />
                   <Route path="activity-log" element={<AdminActivityLog />} />
                   <Route path="architecture" element={<AdminArchitectureGraph />} />
                   <Route path="design-canvas" element={<AdminDesignCanvas />} />

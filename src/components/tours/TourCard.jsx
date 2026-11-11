@@ -23,6 +23,7 @@ import { toast } from 'react-toastify';
 import { getTourImage, formatVehicleChip, formatLocationChip } from '../../utils/tourImages';
 import { getProviderInfo } from '../../utils/providerData';
 import { isInternationalTour } from '../../utils/travelBusinessRules';
+import { formatTourCode, formatPartnerLicense } from '../../utils/contractDispatch';
 import { FaGlobeAsia } from 'react-icons/fa';
 import './TourCard.css';
 
@@ -180,8 +181,11 @@ const TourCard = ({ tour }) => {
               <FaBuilding style={{ fontSize: '0.62rem', marginRight: '4px' }} />
               {provider.shortName}
             </span>
-            <span className="tc-provider-verified" title="Đối tác lữ hành chính thức được kiểm duyệt bởi Du Lịch Việt">
+            <span className="tc-provider-verified" title={`Đối tác lữ hành chính thức (${formatPartnerLicense(provider.name || provider.shortName)})`}>
               <FaCheckCircle style={{ color: '#059669', fontSize: '0.65rem' }} />
+            </span>
+            <span style={{ marginLeft: 'auto', fontSize: '0.68rem', fontWeight: 700, fontFamily: 'monospace', color: '#475569', background: '#f1f5f9', padding: '2px 7px', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
+              {formatTourCode(tour)}
             </span>
           </div>
 

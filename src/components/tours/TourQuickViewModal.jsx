@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FaTimes, FaMapMarkerAlt, FaShieldAlt, FaUsers, FaCalendarAlt, FaHotel, FaCheckCircle } from 'react-icons/fa';
 import FallbackImage from '../common/FallbackImage';
 import { isInternationalTour } from '../../utils/travelBusinessRules';
+import { formatTourCode, formatPartnerLicense } from '../../utils/contractDispatch';
 
 /**
  * Modal Xem Nhanh Tour/Khách sạn kèm Bộ Tính Giá Bậc Thang (1-9, 10-19 -5%, >=20 -10%) & Cọc 30%/50%
@@ -92,6 +93,9 @@ export default function TourQuickViewModal({ tour, onClose }) {
           {/* Cột phải: Thông tin + 3 bậc giá + Bộ tính nhanh */}
           <div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
+              <span style={{ background: '#f1f5f9', color: '#0f172a', fontSize: '0.75rem', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', fontFamily: 'monospace', border: '1px solid #cbd5e1' }}>
+                {formatTourCode(tour)}
+              </span>
               <span style={{ background: '#e0f2fe', color: '#0369a1', fontSize: '0.75rem', fontWeight: 700, padding: '3px 9px', borderRadius: '999px' }}>
                 <FaMapMarkerAlt /> {tour.departureLocation || 'TP. Hồ Chí Minh'}
               </span>
@@ -110,6 +114,7 @@ export default function TourQuickViewModal({ tour, onClose }) {
             <div style={{ fontSize: '0.84rem', color: '#475569', marginBottom: '12px', display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
               <span><FaCalendarAlt /> Thời lượng: <b>{tour.duration || 3} ngày</b></span>
               <span><FaUsers /> Khởi hành: <b>{tour.startDate || 'Linh hoạt'}</b></span>
+              <span>Giấy phép ĐT: <b style={{ fontFamily: 'monospace', color: '#0369a1' }}>{formatPartnerLicense(tour.providerName || tour.provider?.fullName)}</b></span>
             </div>
 
             {/* 3 thẻ bậc giá */}
