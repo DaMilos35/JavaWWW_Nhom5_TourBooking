@@ -80,7 +80,16 @@ const TourDetailPage = () => {
   
   const [tour, setTour] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [quantity, setQuantity] = useState(1);
+  const isEnterpriseAccount = user?.accountType === 'ENTERPRISE' || user?.username === 'fpt_corp' || user?.membershipTier === 'PLATINUM';
+  const [bookingMode, setBookingMode] = useState(isEnterpriseAccount ? 'enterprise' : 'personal');
+  const [quantity, setQuantity] = useState(isEnterpriseAccount ? 10 : 1);
+
+  useEffect(() => {
+    if (isEnterpriseAccount) {
+      setBookingMode('enterprise');
+      setQuantity((q) => (q < 10 ? 10 : q));
+    }
+  }, [isEnterpriseAccount]);
   const [activeTab, setActiveTab] = useState('itinerary');
   const [selectedPersona, setSelectedPersona] = useState('family');
   const [selectedDayFilter, setSelectedDayFilter] = useState(null);
@@ -717,7 +726,7 @@ const TourDetailPage = () => {
                 className={`td-nav-tab-btn ${activeTab === 'itinerary' ? 'active' : ''}`}
                 onClick={() => setActiveTab('itinerary')}
               >
-                Lịch trình chi tiết
+                Lịch trình
               </button>
               <button 
                 type="button"
@@ -725,21 +734,21 @@ const TourDetailPage = () => {
                 onClick={() => setActiveTab('domain_guide')}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
               >
-                {isIntl ? <><FaPassport style={{ color: '#8b5cf6' }} /> Hướng Dẫn Thủ Tục & Visa</> : <><FaSuitcase style={{ color: '#0284c7' }} /> Quy Chuẩn & Hành Trang</>}
+                {isIntl ? <><FaPassport style={{ color: activeTab === 'domain_guide' ? '#fff' : '#8b5cf6' }} /> Thủ tục & Visa</> : <><FaSuitcase style={{ color: activeTab === 'domain_guide' ? '#fff' : '#0284c7' }} /> Quy chuẩn</>}
               </button>
               <button 
                 type="button"
                 className={`td-nav-tab-btn ${activeTab === 'services' ? 'active' : ''}`}
                 onClick={() => setActiveTab('services')}
               >
-                Dịch vụ bao gồm & loại trừ
+                Bao gồm & Loại trừ
               </button>
               <button 
                 type="button"
                 className={`td-nav-tab-btn ${activeTab === 'policy' ? 'active' : ''}`}
                 onClick={() => setActiveTab('policy')}
               >
-                Chính sách cọc & hoàn hủy
+                Chính sách cọc
               </button>
               <button 
                 type="button"
@@ -747,7 +756,7 @@ const TourDetailPage = () => {
                 onClick={() => setActiveTab('ai_insights')}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
               >
-                <FaComments style={{ color: '#0194F3' }} /> Đánh Giá Thực Tế ({reviewsList.length})
+                <FaComments style={{ color: activeTab === 'ai_insights' ? '#fff' : '#0194F3' }} /> Đánh giá ({reviewsList.length})
               </button>
             </div>
 
@@ -759,6 +768,35 @@ const TourDetailPage = () => {
                   <p className="td-overview-desc">
                     {tour.description || 'Hành trình được thiết kế chuẩn mực bởi đội ngũ lữ hành chuyên nghiệp, mang đến trải nghiệm trọn vẹn và an tâm tuyệt đối.'}
                   </p>
+                </div>
+
+                {/* Bản đồ Google Maps Điểm Đến & Tuyến Đường */}
+                <div className="td-section mb-4">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                    <h3 className="section-tab-heading" style={{ margin: 0 }}>
+                      <FaMapMarkerAlt style={{ color: '#ef4444', marginRight: '6px' }} />
+                      Bản đồ Google Maps điểm đến & Điểm đón
+                    </h3>
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(tour.name || tour.departureLocation || 'Việt Nam')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ fontSize: '0.84rem', fontWeight: 700, color: '#0194F3', textDecoration: 'none' }}
+                    >
+                      Mở trên Google Maps ↗
+                    </a>
+                  </div>
+                  <div style={{ borderRadius: '14px', overflow: 'hidden', border: '1px solid #e2e8f0', height: '240px', background: '#f1f5f9' }}>
+                    <iframe
+                      title={`Bản đồ ${tour.name || 'Điểm đến'}`}
+                      src={`https://maps.google.com/maps?q=${encodeURIComponent((tour.name || '').split('-')[0] || tour.departureLocation || 'Việt Nam')}&t=&z=11&ie=UTF8&iwloc=&output=embed`}
+                      width="100%"
+                      height="100%"
+                      style={{ border: 0 }}
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  </div>
                 </div>
 
                 <div className="ai-itinerary-tailor-box mb-4">
@@ -1390,25 +1428,125 @@ const TourDetailPage = () => {
                 </div>
               </div>
 
-              <div className="quantity-box">
-                <label>Số lượng vé tham gia:</label>
-                <div className="qty-controls">
-                  <button type="button" aria-label="Giảm số lượng vé" onClick={() => setQuantity(q => Math.max(1, q - 1))}>-</button>
-                  <input type="number" value={quantity} readOnly />
+              {/* Phân luồng nghiệp vụ Đặt Chỗ: Cá Nhân / Gia Đình vs Doanh Nghiệp Lớn B2B */}
+              <div style={{ marginBottom: '14px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', background: '#f1f5f9', padding: '4px', borderRadius: '10px', marginBottom: '12px' }}>
                   <button
                     type="button"
-                    aria-label="Tăng số lượng vé"
-                    disabled={quantity >= availableSeats}
-                    onClick={() => setQuantity(q => Math.min(availableSeats, q + 1))}
-                  >+</button>
+                    onClick={() => {
+                      setBookingMode('personal');
+                      setQuantity((q) => Math.min(9, Math.max(1, q)));
+                    }}
+                    style={{
+                      border: 'none', borderRadius: '8px', padding: '8px 6px', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer',
+                      background: bookingMode === 'personal' ? '#0194F3' : 'transparent',
+                      color: bookingMode === 'personal' ? '#fff' : '#475569'
+                    }}
+                  >
+                    Cá nhân (1–9 vé)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBookingMode('enterprise');
+                      setQuantity((q) => Math.max(10, Math.min(availableSeats || 50, q)));
+                    }}
+                    style={{
+                      border: 'none', borderRadius: '8px', padding: '8px 6px', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer',
+                      background: bookingMode === 'enterprise' ? '#7e22ce' : 'transparent',
+                      color: bookingMode === 'enterprise' ? '#fff' : '#475569'
+                    }}
+                  >
+                    Doanh nghiệp B2B
+                  </button>
                 </div>
-                <small className="seats-indicator-text">
-                  {departureHasPassed
-                    ? 'Ngày khởi hành đã qua; vui lòng chọn đợt khởi hành khác bên trên'
-                    : availableSeats > 0
-                      ? `✓ Đang mở nhận chỗ: Còn lại ${availableSeats} vé cho đợt đi này`
-                      : 'Đợt khởi hành này hiện đã hết chỗ'}
-                </small>
+
+                {bookingMode === 'personal' ? (
+                  <div className="quantity-box" style={{ marginBottom: 0 }}>
+                    <label>Chọn nhanh số khách cá nhân / gia đình:</label>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px', marginBottom: '10px' }}>
+                      {[1, 2, 4, 6].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          disabled={preset > availableSeats}
+                          onClick={() => setQuantity(preset)}
+                          style={{
+                            padding: '7px 4px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer',
+                            border: quantity === preset ? '1.5px solid #0194F3' : '1px solid #cbd5e1',
+                            background: quantity === preset ? '#e0f2fe' : '#fff',
+                            color: quantity === preset ? '#0369a1' : '#334155'
+                          }}
+                        >
+                          {preset} khách
+                        </button>
+                      ))}
+                    </div>
+                    <div className="qty-controls">
+                      <button type="button" aria-label="Giảm số lượng vé" onClick={() => setQuantity(q => Math.max(1, q - 1))}>-</button>
+                      <input type="number" value={quantity} readOnly />
+                      <button
+                        type="button"
+                        aria-label="Tăng số lượng vé"
+                        disabled={quantity >= Math.min(9, availableSeats)}
+                        onClick={() => setQuantity(q => Math.min(Math.min(9, availableSeats), q + 1))}
+                      >+</button>
+                    </div>
+                    <small className="seats-indicator-text">
+                      {departureHasPassed
+                        ? 'Ngày khởi hành đã qua; vui lòng chọn đợt khởi hành khác bên trên'
+                        : availableSeats > 0
+                          ? `✓ Đặt lẻ tối đa 9 vé (Còn ${availableSeats} chỗ) · Đi đoàn ≥10 người? Chọn tab Doanh nghiệp B2B`
+                          : 'Đợt khởi hành này hiện đã hết chỗ'}
+                    </small>
+                  </div>
+                ) : (
+                  <div style={{ background: '#faf5ff', border: '1px solid #e9d5ff', borderRadius: '12px', padding: '12px' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#6b21a8', marginBottom: '8px' }}>
+                      Quy mô đoàn Doanh nghiệp / B2B:
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px', marginBottom: '10px' }}>
+                      {[
+                        { label: '10–19 khách', sub: 'Giảm 5%', val: 10 },
+                        { label: '20–49 khách', sub: 'Giảm 10%', val: 20 },
+                        { label: '50+ khách', sub: 'Xe riêng', val: 50 },
+                      ].map((tier) => (
+                        <button
+                          key={tier.val}
+                          type="button"
+                          onClick={() => setQuantity(Math.min(availableSeats || 100, tier.val))}
+                          style={{
+                            padding: '6px 4px', borderRadius: '8px', cursor: 'pointer', textAlign: 'center',
+                            border: quantity >= tier.val && ((tier.val === 10 && quantity < 20) || (tier.val === 20 && quantity < 50) || (tier.val === 50 && quantity >= 50))
+                              ? '1.5px solid #7e22ce' : '1px solid #d8b4fe',
+                            background: '#fff'
+                          }}
+                        >
+                          <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#581c87' }}>{tier.label}</div>
+                          <div style={{ fontSize: '0.68rem', color: '#7e22ce', fontWeight: 700 }}>{tier.sub}</div>
+                        </button>
+                      ))}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                      <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#4c1d95', whiteSpace: 'nowrap' }}>Số lượng đoàn:</label>
+                      <input
+                        type="number"
+                        min={10}
+                        max={availableSeats || 200}
+                        value={quantity}
+                        onChange={(e) => setQuantity(Math.max(10, Math.min(availableSeats || 200, Number(e.target.value) || 10)))}
+                        style={{ width: '100%', padding: '6px 10px', borderRadius: '8px', border: '1px solid #c084fc', fontWeight: 800, color: '#4c1d95' }}
+                      />
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: '#5b21b6', lineHeight: 1.45 }}>
+                      {isEnterpriseAccount ? (
+                        <>✓ Đã xác thực B2B: <b>{user.companyName || user.fullName}</b> (MST: {user.taxCode || '0301465890'}) · Hỗ trợ xuất VAT & Công nợ.</>
+                      ) : (
+                        <>✓ Hỗ trợ Hợp đồng đoàn <code>HD-DDMMYYYY-XXX</code>, hóa đơn VAT & xe Universe/HDV riêng.</>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* B2B Group discount alert */}

@@ -240,9 +240,18 @@
 
 .admin-content-area {
   flex: 1;
-  padding: 24px;
+  min-width: 0;
+  padding: 20px 24px;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
+}
+
+.admin-content-area .table-responsive,
+.admin-content-area .admin-table-card {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .admin-sidebar-backdrop {

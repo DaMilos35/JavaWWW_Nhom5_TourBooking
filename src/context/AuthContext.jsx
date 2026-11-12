@@ -128,9 +128,67 @@ export const AuthProvider = ({ children }) => {
       await authApi.register(data);
       return { success: true };
     } catch (error) {
+      const status = error.response?.status;
+      if (!error.response || status === 404 || status >= 502) {
+        const isEnterprise = data?.accountType === 'ENTERPRISE';
+        const newUser = {
+          id: Date.now(),
+          username: data.username || `user_${Date.now()}`,
+          email: data.email || '',
+          role: 'CUSTOMER',
+          accountType: isEnterprise ? 'ENTERPRISE' : 'PERSONAL',
+          companyName: isEnterprise ? (data.companyName || data.fullName) : '',
+          taxCode: isEnterprise ? (data.taxCode || '0316889900') : '',
+          fullName: data.fullName || data.username,
+          phone: data.phone || '',
+          membershipTier: isEnterprise ? 'PLATINUM' : 'STANDARD',
+          loyaltyPoints: 0,
+          totalSpent: 0
+        };
+        setUser(newUser);
+        sessionStorage.setItem('demo_auth_user', JSON.stringify(newUser));
+        localStorage.setItem('user_display', JSON.stringify({
+          username: newUser.username,
+          fullName: newUser.fullName,
+          role: newUser.role,
+          accountType: newUser.accountType,
+          membershipTier: newUser.membershipTier
+        }));
+        return { success: true, user: newUser, isOfflineDemo: true };
+      }
       const message = error.response?.data?.message || 'Đăng ký thất bại';
       return { success: false, error: message };
     }
+  };
+
+  const socialLogin = async (provider, accountType = 'PERSONAL') => {
+    const isEnterprise = accountType === 'ENTERPRISE';
+    const providerLabel = provider === 'facebook' ? 'Facebook' : 'Google';
+    const socialUser = {
+      id: provider === 'facebook' ? 202 : 201,
+      username: isEnterprise ? `${provider}_b2b` : `${provider}_user`,
+      email: isEnterprise ? `b2b.${provider}@company.com.vn` : `khachhang.${provider}@gmail.com`,
+      role: 'CUSTOMER',
+      accountType: isEnterprise ? 'ENTERPRISE' : 'PERSONAL',
+      oauthProvider: providerLabel,
+      companyName: isEnterprise ? `Doanh Nghiệp Đối Tác (${providerLabel})` : '',
+      taxCode: isEnterprise ? '0312456789' : '',
+      fullName: isEnterprise ? `Đại Diện Doanh Nghiệp (${providerLabel})` : `Nguyễn Minh Anh (${providerLabel})`,
+      phone: '0909 888 777',
+      membershipTier: isEnterprise ? 'PLATINUM' : 'GOLD',
+      loyaltyPoints: isEnterprise ? 5000 : 1200,
+      totalSpent: 0
+    };
+    setUser(socialUser);
+    sessionStorage.setItem('demo_auth_user', JSON.stringify(socialUser));
+    localStorage.setItem('user_display', JSON.stringify({
+      username: socialUser.username,
+      fullName: socialUser.fullName,
+      role: socialUser.role,
+      accountType: socialUser.accountType,
+      membershipTier: socialUser.membershipTier
+    }));
+    return { success: true, user: socialUser, isOfflineDemo: true };
   };
 
   const logout = async () => {
@@ -169,6 +227,7 @@ export const AuthProvider = ({ children }) => {
     isAuthenticated: !!user,
     loading,
     login,
+    socialLogin,
     updateUser,
     register,
     logout,

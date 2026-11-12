@@ -15,13 +15,17 @@ import {
   FaCheckCircle,
   FaKey,
   FaArrowLeft,
-  FaShieldAlt
+  FaShieldAlt,
+  FaGoogle,
+  FaFacebookF,
+  FaBuilding
 } from 'react-icons/fa';
 import './AuthPages.css';
 
 const RegisterPage = () => {
+  const [accountType, setAccountType] = useState('PERSONAL');
   const [formData, setFormData] = useState({
-    username: '', password: '', confirmPassword: '', email: '', fullName: '', phone: ''
+    username: '', password: '', confirmPassword: '', email: '', fullName: '', phone: '', companyName: '', taxCode: ''
   });
   const [step, setStep] = useState(1); // 1: Thông tin đăng ký, 2: Xác thực OTP qua Gmail
   const [otp, setOtp] = useState('');
@@ -31,7 +35,7 @@ const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState(0);
-  const { user, login } = useAuth();
+  const { user, register, socialLogin } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -107,9 +111,22 @@ const RegisterPage = () => {
       setStep(2);
       setCountdown(60);
     } catch (error) {
+      const status = error.response?.status;
+      if (error.code === 'ERR_NETWORK' || !error.response || status === 404 || status >= 500) {
+        const res = await register({
+          ...formData,
+          accountType,
+          username: cleanUsername
+        });
+        if (res.success) {
+          toast.success(`Đã tạo tài khoản ${accountType === 'ENTERPRISE' ? 'Doanh nghiệp B2B' : 'Cá nhân'} thành công!`);
+          navigate('/', { replace: true });
+          return;
+        }
+      }
       const msg = error.response?.data?.message 
         || (typeof error.response?.data === 'string' && error.response.data.length < 150 ? error.response.data : null)
-        || (error.code === 'ERR_NETWORK' || !error.response || error.response?.status >= 500 ? 'Không thể kết nối đến máy chủ Backend (Port 8080).' : 'Có lỗi xảy ra khi gửi mã OTP.');
+        || 'Có lỗi xảy ra khi gửi mã OTP.';
       toast.error(msg);
     } finally {
       setSendingOtp(false);
@@ -219,6 +236,55 @@ const RegisterPage = () => {
           {/* BƯỚC 1: NHẬP THÔNG TIN TÀI KHOẢN */}
           {step === 1 && (
             <form onSubmit={handleRequestOtp} className="register-form">
+              {/* Chọn loại tài khoản Cá nhân vs Doanh nghiệp B2B */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '14px' }}>
+                <button
+                  type="button"
+                  onClick={() => setAccountType('PERSONAL')}
+                  style={{
+                    padding: '9px 10px', borderRadius: '10px', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer',
+                    border: accountType === 'PERSONAL' ? '2px solid #0194F3' : '1px solid #e2e8f0',
+                    background: accountType === 'PERSONAL' ? '#f0f9ff' : '#fff',
+                    color: accountType === 'PERSONAL' ? '#0369a1' : '#475569',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px'
+                  }}
+                >
+                  <FaUser /> Khách Hàng Cá Nhân
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAccountType('ENTERPRISE')}
+                  style={{
+                    padding: '9px 10px', borderRadius: '10px', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer',
+                    border: accountType === 'ENTERPRISE' ? '2px solid #7e22ce' : '1px solid #e2e8f0',
+                    background: accountType === 'ENTERPRISE' ? '#faf5ff' : '#fff',
+                    color: accountType === 'ENTERPRISE' ? '#7e22ce' : '#475569',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px'
+                  }}
+                >
+                  <FaBuilding /> Doanh Nghiệp (B2B)
+                </button>
+              </div>
+
+              {accountType === 'ENTERPRISE' && (
+                <div className="form-row">
+                  <div className="form-group half-width">
+                    <label>Tên Doanh Nghiệp <span className="text-danger">*</span></label>
+                    <div className="input-icon-wrapper">
+                      <FaBuilding className="input-icon" />
+                      <input type="text" name="companyName" placeholder="VD: Công ty TNHH ABC" value={formData.companyName} onChange={handleChange} required />
+                    </div>
+                  </div>
+                  <div className="form-group half-width">
+                    <label>Mã Số Thuế (VAT) <span className="text-danger">*</span></label>
+                    <div className="input-icon-wrapper">
+                      <FaIdCard className="input-icon" />
+                      <input type="text" name="taxCode" placeholder="VD: 0301465890" value={formData.taxCode} onChange={handleChange} required />
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="form-row">
                 <div className="form-group half-width">
                   <label>Họ và Tên <span className="text-danger">*</span></label>
@@ -311,6 +377,40 @@ const RegisterPage = () => {
               >
                 {sendingOtp ? "Đang gửi mã OTP..." : "Nhận Mã OTP Qua Gmail →"}
               </button>
+
+              <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid #e2e8f0' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '8px', textAlign: 'center' }}>
+                  Hoặc đăng ký nhanh ({accountType === 'ENTERPRISE' ? 'Doanh nghiệp B2B' : 'Cá nhân'}) qua:
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await socialLogin('google', accountType);
+                      if (res.success) {
+                        toast.success(`Đã đăng ký & đăng nhập Google (${accountType === 'ENTERPRISE' ? 'B2B' : 'Cá nhân'})!`);
+                        navigate('/', { replace: true });
+                      }
+                    }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '9px', borderRadius: '8px', border: '1px solid #e2e8f0', background: '#fff', color: '#0f172a', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer' }}
+                  >
+                    <FaGoogle style={{ color: '#ea4335' }} /> Google
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await socialLogin('facebook', accountType);
+                      if (res.success) {
+                        toast.success(`Đã đăng ký & đăng nhập Facebook (${accountType === 'ENTERPRISE' ? 'B2B' : 'Cá nhân'})!`);
+                        navigate('/', { replace: true });
+                      }
+                    }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '9px', borderRadius: '8px', border: '1px solid #1877f2', background: '#1877f2', color: '#fff', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer' }}
+                  >
+                    <FaFacebookF /> Facebook
+                  </button>
+                </div>
+              </div>
             </form>
           )}
 

@@ -249,6 +249,23 @@ const Navbar = () => {
               >
                 <div className="user-avatar">{getInitial(user.fullName || user.username)}</div>
                 <span className="user-name" title={user.fullName || user.username}>{getDisplayName(user)}</span>
+                {user.role === 'CUSTOMER' && (
+                  <span
+                    style={{
+                      fontSize: '0.7rem',
+                      fontWeight: 800,
+                      padding: '2px 7px',
+                      borderRadius: '999px',
+                      background: (user.accountType === 'ENTERPRISE' || user.username === 'fpt_corp') ? '#f3e8ff' : '#e0f2fe',
+                      color: (user.accountType === 'ENTERPRISE' || user.username === 'fpt_corp') ? '#7e22ce' : '#0369a1',
+                      border: `1px solid ${(user.accountType === 'ENTERPRISE' || user.username === 'fpt_corp') ? '#d8b4fe' : '#bae6fd'}`,
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0
+                    }}
+                  >
+                    {(user.accountType === 'ENTERPRISE' || user.username === 'fpt_corp') ? 'Doanh nghiệp B2B' : 'Cá nhân'}
+                  </span>
+                )}
                 {user.membershipTier && user.membershipTier !== 'STANDARD' && (
                   <span className="user-tier-badge" style={{
                     display: 'inline-flex',
