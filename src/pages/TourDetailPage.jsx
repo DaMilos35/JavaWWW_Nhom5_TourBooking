@@ -218,7 +218,7 @@ const TourDetailPage = () => {
     // Restart lại giao diện: Đưa tab về tab đầu tiên (Lịch trình chi tiết), xóa ngày lọc & bộ đếm vé
     setActiveTab('itinerary');
     setSelectedDayFilter(null);
-    setQuantity(1);
+    setQuantity(isEnterpriseAccount ? 10 : 1);
     setSelectedDepartureDate(null);
     setPassportInputDate('');
     setPassportCheckResult(null);
@@ -336,9 +336,9 @@ const TourDetailPage = () => {
   const vehicle = tour.vehicle || 'Xe du lịch cao cấp';
   const isTourActive = tour?.status ? tour.status === 'ACTIVE' : (tour?.isActive === false || tour?.is_active === 0 ? false : true);
 
-  // Group / B2B discount: from 10 guests
+  // Group / B2B discount: 10-19 (-5%), 20-49 (-10%), 50+ (-15%)
   const isB2bEligible = quantity >= 10;
-  const b2bDiscountRate = isB2bEligible ? 0.05 : 0;
+  const b2bDiscountRate = quantity >= 50 ? 0.15 : quantity >= 20 ? 0.10 : isB2bEligible ? 0.05 : 0;
   const subtotal = price * quantity;
   const discountAmount = subtotal * b2bDiscountRate;
   const finalTotal = subtotal - discountAmount;
@@ -1552,7 +1552,7 @@ const TourDetailPage = () => {
               {/* B2B Group discount alert */}
               {isB2bEligible && (
                 <div className="b2b-discount-alert">
-                  <FaPercent /> <b>Ưu đãi khách đoàn:</b> Đã giảm 5% ({formatPrice(discountAmount)}) cho đoàn từ 10 khách!
+                  <FaPercent /> <b>Ưu đãi khách đoàn:</b> Đã giảm {Math.round(b2bDiscountRate * 100)}% ({formatPrice(discountAmount)}) cho đoàn {quantity} khách!
                 </div>
               )}
 
