@@ -346,7 +346,7 @@ const TourDetailPage = () => {
   const subtotal = (price * quantity) + childSubtotal + roomSupplement;
   const discountAmount = subtotal * b2bDiscountRate;
   const finalTotal = subtotal - discountAmount;
-  const depositPercent = isIntl ? 50 : 30;
+  const depositPercent = isInternationalTour(tour) ? 50 : 30;
   const depositNowAmount = Math.round(finalTotal * depositPercent / 100);
   const remainingLaterAmount = Math.max(0, finalTotal - depositNowAmount);
   const providerInfo = getProviderInfo(tour.providerId || tour.provider?.id || tour.provider_id, tour.providerName || tour.provider?.fullName || tour.provider?.username);
