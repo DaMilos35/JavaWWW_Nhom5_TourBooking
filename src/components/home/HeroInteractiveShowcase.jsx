@@ -4,11 +4,18 @@ import { FaMapMarkerAlt, FaChevronLeft, FaChevronRight, FaBolt, FaEye, FaHotel }
 import FallbackImage from '../common/FallbackImage';
 
 const HOTSPOTS = [
-  { id: 'hanoi', label: 'Hà Nội & Miền Bắc', keyword: 'Hà Nội', x: 46, y: 20, badge: 'Sa Pa · Hạ Long' },
-  { id: 'danang', label: 'Đà Nẵng & Hội An', keyword: 'Đà Nẵng', x: 63, y: 46, badge: 'Bà Nà · Phố Cổ' },
-  { id: 'dalat', label: 'Đà Lạt & Tây Nguyên', keyword: 'Đà Lạt', x: 61, y: 69, badge: 'Săn mây · Resort' },
-  { id: 'hcm', label: 'TP. Hồ Chí Minh', keyword: 'Hồ Chí Minh', x: 48, y: 79, badge: 'Trụ sở chính' },
-  { id: 'phuquoc', label: 'Đảo Ngọc Phú Quốc', keyword: 'Phú Quốc', x: 28, y: 86, badge: 'Resort 5★ · Biển' },
+  { id: 'sapa', label: 'Sa Pa / Lào Cai', keyword: 'Sa Pa', x: 24, y: 10, badge: 'Fansipan · Mây' },
+  { id: 'hanoi', label: 'Hà Nội', keyword: 'Hà Nội', x: 34, y: 17, badge: 'Thủ đô · Phố Cổ' },
+  { id: 'halong', label: 'Hạ Long / Quảng Ninh', keyword: 'Hạ Long', x: 44, y: 18, badge: 'Du thuyền 5★' },
+  { id: 'quangbinh', label: 'Quảng Bình', keyword: 'Quảng Bình', x: 38, y: 39, badge: 'Hang Én · Phong Nha' },
+  { id: 'hue', label: 'Huế', keyword: 'Huế', x: 46, y: 45, badge: 'Cố đô Di sản' },
+  { id: 'danang', label: 'Đà Nẵng / Hội An', keyword: 'Đà Nẵng', x: 52, y: 50, badge: 'Bà Nà · Phố Cổ' },
+  { id: 'quynhon', label: 'Quy Nhơn', keyword: 'Quy Nhơn', x: 60, y: 63, badge: 'Kỳ Co · Eo Gió' },
+  { id: 'nhatrang', label: 'Nha Trang', keyword: 'Nha Trang', x: 61, y: 71, badge: 'Vịnh Biển Đẹp' },
+  { id: 'dalat', label: 'Đà Lạt / Tây Nguyên', keyword: 'Đà Lạt', x: 51, y: 73, badge: 'Ngàn hoa · Săn mây' },
+  { id: 'hcm', label: 'TP. Hồ Chí Minh', keyword: 'Hồ Chí Minh', x: 43, y: 80, badge: 'Trung tâm miền Nam' },
+  { id: 'cantho', label: 'Cần Thơ / Miền Tây', keyword: 'Cần Thơ', x: 34, y: 85, badge: 'Chợ nổi · Miệt vườn' },
+  { id: 'phuquoc', label: 'Phú Quốc', keyword: 'Phú Quốc', x: 18, y: 82, badge: 'Đảo Ngọc 5★' },
 ];
 
 /**
@@ -68,75 +75,79 @@ export default function HeroInteractiveShowcase({ tours = [], onQuickView }) {
           <div
             style={{
               position: 'relative',
-              background: 'radial-gradient(circle at 55% 45%, rgba(14, 165, 233, 0.22), rgba(15, 23, 42, 0.58))',
-              border: '1px solid rgba(255,255,255,0.22)',
+              background: '#f8fafc',
+              border: '2px solid rgba(255,255,255,0.28)',
               borderRadius: '14px',
-              height: '280px',
+              height: '330px',
               overflow: 'hidden',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '8px',
             }}
           >
-            {/* Bản đồ Việt Nam hình chữ S + Hoàng Sa & Trường Sa + Tuyến du lịch */}
-            <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
-              <defs>
-                <linearGradient id="vnSMapFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.45" />
-                  <stop offset="50%" stopColor="#0ea5e9" stopOpacity="0.38" />
-                  <stop offset="100%" stopColor="#0284c7" stopOpacity="0.48" />
-                </linearGradient>
-              </defs>
-              {/* Đường bờ biển hình chữ S Việt Nam */}
-              <path
-                d="M42,8 L50,8 L57,14 L54,21 L50,24 L48,30 L55,37 L63,44 L66,53 L68,64 L63,74 L54,80 L47,84 L41,92 L37,89 L40,81 L44,75 L46,66 L54,56 L51,45 L44,34 L38,24 L35,15 Z"
-                fill="url(#vnSMapFill)"
-                stroke="#7dd3fc"
-                strokeWidth="1.2"
-                strokeLinejoin="round"
+            <div style={{ position: 'relative', height: '100%', aspectRatio: '485 / 780', maxWidth: '100%' }}>
+              <img
+                src="/vietnam-map.png"
+                alt="Bản đồ Việt Nam hình chữ S"
+                style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', filter: 'drop-shadow(0 4px 10px rgba(15,23,42,0.18))' }}
               />
-              {/* Đảo Phú Quốc */}
-              <ellipse cx="29" cy="86" rx="2.4" ry="3.2" fill="#38bdf8" fillOpacity="0.65" stroke="#bae6fd" strokeWidth="0.7" />
-              {/* Quần đảo Hoàng Sa & Trường Sa (Việt Nam) */}
-              <circle cx="82" cy="44" r="1.3" fill="#fde047" />
-              <circle cx="84.5" cy="45.5" r="0.9" fill="#fde047" />
-              <text x="82" y="49.5" textAnchor="middle" fill="#bae6fd" fontSize="3.2" fontWeight="700">Hoàng Sa</text>
-              <circle cx="84" cy="76" r="1.3" fill="#fde047" />
-              <circle cx="86.5" cy="78" r="0.9" fill="#fde047" />
-              <text x="84" y="82.5" textAnchor="middle" fill="#bae6fd" fontSize="3.2" fontWeight="700">Trường Sa</text>
-              {/* Tuyến kết nối du lịch */}
-              <path d="M46,20 Q60,33 63,46 T61,69 T48,79 T28,86" fill="none" stroke="#fde047" strokeWidth="0.9" strokeDasharray="2.5 2" opacity="0.85" />
-            </svg>
+              {HOTSPOTS.map((spot) => {
+                const active = spot.id === selectedSpot.id;
+                return (
+                  <button
+                    key={spot.id}
+                    type="button"
+                    title={`${spot.label} — ${spot.badge}`}
+                    onClick={() => {
+                      setSelectedSpot(spot);
+                      setSlideIdx(0);
+                    }}
+                    style={{
+                      position: 'absolute',
+                      left: `${spot.x}%`,
+                      top: `${spot.y}%`,
+                      transform: 'translate(-50%, -50%)',
+                      width: active ? '18px' : '12px',
+                      height: active ? '18px' : '12px',
+                      borderRadius: '50%',
+                      background: active ? '#ff5e1f' : '#0194F3',
+                      border: active ? '3px solid #fde047' : '2px solid #ffffff',
+                      cursor: 'pointer',
+                      padding: 0,
+                      boxShadow: active ? '0 0 14px rgba(255, 94, 31, 0.9)' : '0 2px 6px rgba(15,23,42,0.45)',
+                      zIndex: active ? 5 : 2,
+                    }}
+                  />
+                );
+              })}
+            </div>
+            <div style={{ position: 'absolute', right: '10px', bottom: '10px', background: 'rgba(15,23,42,0.85)', color: '#fff', padding: '5px 10px', borderRadius: '8px', fontSize: '0.74rem', fontWeight: 700 }}>
+              📍 {selectedSpot.label} · {selectedSpot.badge}
+            </div>
+          </div>
 
+          {/* Thanh chọn nhanh toàn bộ tỉnh thành */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px' }}>
             {HOTSPOTS.map((spot) => {
               const active = spot.id === selectedSpot.id;
               return (
                 <button
                   key={spot.id}
                   type="button"
-                  onClick={() => {
-                    setSelectedSpot(spot);
-                    setSlideIdx(0);
-                  }}
+                  onClick={() => { setSelectedSpot(spot); setSlideIdx(0); }}
                   style={{
-                    position: 'absolute',
-                    left: `${spot.x}%`,
-                    top: `${spot.y}%`,
-                    transform: 'translate(-50%, -50%)',
-                    background: active ? '#ff5e1f' : 'rgba(1, 148, 243, 0.92)',
+                    border: active ? '1px solid #fde047' : '1px solid rgba(255,255,255,0.22)',
+                    background: active ? '#ff5e1f' : 'rgba(255,255,255,0.1)',
                     color: '#fff',
-                    border: active ? '2px solid #fde047' : '1.5px solid #fff',
                     borderRadius: '999px',
                     padding: '4px 10px',
-                    fontSize: '0.74rem',
+                    fontSize: '0.73rem',
                     fontWeight: 700,
                     cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    boxShadow: active ? '0 0 16px rgba(255, 94, 31, 0.8)' : '0 2px 8px rgba(0,0,0,0.3)',
-                    zIndex: active ? 4 : 2,
-                    whiteSpace: 'nowrap',
                   }}
                 >
-                  <FaMapMarkerAlt /> {spot.label}
+                  {spot.label.split('/')[0].trim()}
                 </button>
               );
             })}

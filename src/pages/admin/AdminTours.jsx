@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { adminApi, categoryApi } from '../../api/axiosConfig';
-import { FaPlus, FaEdit, FaTrash, FaEye, FaSearch, FaFilter, FaToggleOn, FaToggleOff, FaFileExcel, FaUndo, FaTimes, FaExclamationTriangle } from 'react-icons/fa';
+import { FaPlus, FaEdit, FaTrash, FaEye, FaSearch, FaFilter, FaToggleOn, FaToggleOff, FaFileExcel, FaUndo, FaTimes, FaExclamationTriangle, FaMapMarkerAlt } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
@@ -15,6 +16,7 @@ const AdminTours = () => {
   const [filterCategory, setFilterCategory] = useState('ALL');
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [deleteModalTour, setDeleteModalTour] = useState(null);
+  const [mapModalTour, setMapModalTour] = useState(null);
   const navigate = useNavigate();
 
   // Tải danh sách tour và danh mục
@@ -461,6 +463,13 @@ const AdminTours = () => {
                       <td style={{ padding: '14px 16px', textAlign: 'center' }}>
                         <div style={{ display: 'inline-flex', gap: '6px' }}>
                           <button 
+                            style={{ background: '#f0f9ff', color: '#0284c7', border: 'none', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} 
+                            title="Xem vị trí trên Google Maps" 
+                            onClick={() => setMapModalTour(tour)}
+                          >
+                            <FaMapMarkerAlt size={13} />
+                          </button>
+                          <button 
                             style={{ background: '#f1f5f9', color: '#0ea5e9', border: 'none', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} 
                             title="Xem trên web" 
                             onClick={() => navigate(`/tours/${tour.id}`)}
@@ -608,6 +617,36 @@ const AdminTours = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {mapModalTour && createPortal(
+        <div
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1300, padding: '16px' }}
+          onClick={() => setMapModalTour(null)}
+        >
+          <div
+            style={{ background: '#fff', borderRadius: '16px', maxWidth: '720px', width: '100%', padding: '20px', boxShadow: '0 20px 45px rgba(15,23,42,0.25)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: '#0f172a' }}>
+                📍 Bản đồ Google Maps — {formatTourCode(mapModalTour)} ({mapModalTour.name || mapModalTour.tourName})
+              </h3>
+              <button type="button" onClick={() => setMapModalTour(null)} style={{ background: '#f1f5f9', border: 'none', borderRadius: '8px', padding: '6px 10px', cursor: 'pointer', fontWeight: 700 }}>✕</button>
+            </div>
+            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #cbd5e1', height: '340px' }}>
+              <iframe
+                title={`Bản đồ ${mapModalTour.name || 'Tour'}`}
+                src={`https://maps.google.com/maps?q=${encodeURIComponent((mapModalTour.name || '').split('-')[0] || mapModalTour.departureLocation || 'Việt Nam')}&t=&z=11&ie=UTF8&iwloc=&output=embed`}
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );

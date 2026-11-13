@@ -270,10 +270,11 @@
 .td-nav-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   border-bottom: 2px solid #e2e8f0;
+  margin-top: 8px;
   margin-bottom: 24px;
-  padding-bottom: 10px;
+  padding: 4px 0 14px;
   max-width: 100%;
 }
 
@@ -482,18 +483,13 @@
 ======================================================== */
 .td-sidebar {
   position: sticky;
-  top: 90px;
+  top: 88px;
   width: 100%;
-  max-width: 380px;
+  max-width: 390px;
   min-width: 0;
   height: fit-content;
-  max-height: calc(100vh - 105px);
-  overflow-y: auto;
-  overflow-x: hidden;
   align-self: flex-start;
   z-index: 10;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(203, 213, 225, 0.4) transparent;
 }
 
 .td-sidebar::-webkit-scrollbar {
