@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   FaSearch, FaFilter, FaRedo, FaTimes, FaBuilding, FaMapMarkerAlt, 
   FaClock, FaMoneyBillWave, FaHotel, FaPlane, FaStar, FaCompass, FaCheck,
-  FaSlidersH, FaThLarge
+  FaSlidersH, FaThLarge, FaBolt
 } from 'react-icons/fa';
 import { tourApi, categoryApi } from '../api/axiosConfig';
 import TourCard from '../components/tours/TourCard';
@@ -104,6 +104,8 @@ const TourListPage = () => {
   const [selectedProvider, setSelectedProvider] = useState(paramProvider);
   const [selectedDeparture, setSelectedDeparture] = useState(paramDeparture);
   const [priceTier, setPriceTier] = useState(paramPrice);
+  const [sliderMaxPrice, setSliderMaxPrice] = useState(40000000);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [durationTier, setDurationTier] = useState(paramDuration);
   const [hotelStar, setHotelStar] = useState(paramStar);
   const [sortBy, setSortBy] = useState(paramSort);
@@ -185,6 +187,9 @@ const TourListPage = () => {
       if (priceObj && priceObj.value) {
         filterParams.minPrice = priceObj.minPrice;
         filterParams.maxPrice = priceObj.maxPrice;
+      } else if (sliderMaxPrice < 40000000) {
+        filterParams.minPrice = 0;
+        filterParams.maxPrice = sliderMaxPrice;
       }
 
       const durObj = DURATION_OPTIONS.find(d => d.value === durationTier);
@@ -217,7 +222,7 @@ const TourListPage = () => {
   // Reset trang về 1 khi bất kỳ điều kiện lọc nào thay đổi
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, selectedCategory, selectedProvider, selectedDeparture, priceTier, durationTier, hotelStar, sortBy]);
+  }, [searchTerm, selectedCategory, selectedProvider, selectedDeparture, priceTier, sliderMaxPrice, durationTier, hotelStar, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(tours.length / TOURS_PER_PAGE));
 
@@ -303,6 +308,7 @@ const TourListPage = () => {
     setSelectedProvider('');
     setSelectedDeparture('');
     setPriceTier('');
+    setSliderMaxPrice(40000000);
     setDurationTier('');
     setHotelStar('');
     setSortBy('bestseller');
@@ -382,9 +388,9 @@ const TourListPage = () => {
         {/* ========================================================
             2. THANH CÔNG CỤ TÌM KIẾM & BỘ LỌC TINH GỌN (1 DÒNG DUY NHẤT)
            ======================================================== */}
-        <section className="quick-filter-toolbar card-surface">
-          {/* Ô tìm kiếm từ khóa */}
-          <form onSubmit={handleSearchSubmit} className="toolbar-search-form">
+        <section className="quick-filter-toolbar card-surface" style={{ position: 'relative', zIndex: 20 }}>
+          {/* Ô tìm kiếm từ khóa + Autocomplete Suggest */}
+          <form onSubmit={(e) => { handleSearchSubmit(e); setShowSuggestions(false); }} className="toolbar-search-form" style={{ position: 'relative' }}>
             <div className="toolbar-search-wrap">
               <FaSearch className="toolbar-search-icon" />
               <input 
@@ -393,112 +399,215 @@ const TourListPage = () => {
                 aria-label="Tìm kiếm điểm đến hoặc tên tour"
                 placeholder="Tìm điểm đến, tên tour, thành phố..." 
                 value={searchTerm}
-                onChange={(e) => handleSearchChange(e.target.value)}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 180)}
+                onChange={(e) => {
+                  handleSearchChange(e.target.value);
+                  setShowSuggestions(true);
+                }}
               />
               {searchTerm && (
                 <button 
                   type="button" 
                   className="btn-toolbar-clear" 
-                  onClick={() => { setSearchTerm(''); updateUrlParam('keyword', ''); }}
+                  onClick={() => { setSearchTerm(''); updateUrlParam('keyword', ''); setShowSuggestions(false); }}
                   title="Xóa từ khóa"
                 >
                   <FaTimes />
                 </button>
               )}
             </div>
+
+            {/* Danh sách gợi ý (Autocomplete Suggest) */}
+            {showSuggestions && (() => {
+              const q = searchTerm.trim().toLowerCase();
+              const popularCities = ['Đà Nẵng', 'Phú Quốc', 'Đà Lạt', 'Sa Pa', 'Hạ Long', 'Huế', 'Nha Trang', 'Quy Nhơn', 'Cần Thơ', 'Côn Đảo', 'Hà Nội', 'TP. Hồ Chí Minh', 'Bangkok', 'Seoul', 'Tokyo', 'Singapore'];
+              const matchedCities = popularCities.filter((c) => !q || c.toLowerCase().includes(q)).slice(0, 6);
+              const matchedTours = q
+                ? (allTours.length > 0 ? allTours : tours).filter((t) =>
+                    `${t.name || t.tourName || ''} ${t.departureLocation || ''}`.toLowerCase().includes(q)
+                  ).slice(0, 5)
+                : [];
+              if (matchedCities.length === 0 && matchedTours.length === 0) return null;
+              return (
+                <div style={{
+                  position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0,
+                  background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '14px',
+                  boxShadow: '0 16px 36px rgba(15, 23, 42, 0.14)', zIndex: 50, padding: '10px', maxHeight: '340px', overflowY: 'auto'
+                }}>
+                  {matchedCities.length > 0 && (
+                    <div style={{ marginBottom: matchedTours.length > 0 ? '8px' : 0 }}>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', padding: '4px 8px' }}>
+                        Thành phố & Điểm đến gợi ý
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '4px 6px' }}>
+                        {matchedCities.map((city) => (
+                          <button
+                            key={city}
+                            type="button"
+                            onMouseDown={() => {
+                              setSearchTerm(city);
+                              updateUrlParam('keyword', city);
+                              setShowSuggestions(false);
+                            }}
+                            style={{
+                              display: 'inline-flex', alignItems: 'center', gap: '5px',
+                              padding: '5px 10px', borderRadius: '999px', border: '1px solid #bae6fd',
+                              background: '#f0f9ff', color: '#0369a1', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer'
+                            }}
+                          >
+                            <FaMapMarkerAlt style={{ fontSize: '0.7rem' }} /> {city}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {matchedTours.length > 0 && (
+                    <div>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', padding: '4px 8px', borderTop: matchedCities.length > 0 ? '1px solid #f1f5f9' : 'none', paddingTop: '8px' }}>
+                        Tour phù hợp ({matchedTours.length})
+                      </div>
+                      {matchedTours.map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onMouseDown={() => navigate(`/tours/${t.id}`)}
+                          style={{
+                            width: '100%', textAlign: 'left', border: 'none', background: 'transparent',
+                            padding: '8px 10px', borderRadius: '8px', cursor: 'pointer',
+                            display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px'
+                          }}
+                        >
+                          <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            <b style={{ color: '#0194F3', fontFamily: 'monospace', marginRight: '6px' }}>TOUR-{String(t.id).padStart(3, '0')}</b>
+                            {t.name || t.tourName}
+                          </span>
+                          <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#ff5e1f', whiteSpace: 'nowrap' }}>
+                            {new Intl.NumberFormat('vi-VN').format(Number(t.price || 0))} đ
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </form>
 
-          {/* Các nút chọn nhanh thả xuống */}
+          {/* Thanh kéo Mức Giá (Slider) */}
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: '10px', background: '#f8fafc',
+            border: '1px solid #e2e8f0', borderRadius: '10px', padding: '7px 12px', minWidth: '230px', flex: '0 1 270px'
+          }}>
+            <FaMoneyBillWave style={{ color: '#0194F3', flexShrink: 0 }} />
+            <div style={{ flex: 1 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', fontWeight: 700, color: '#334155', marginBottom: '2px' }}>
+                <span>Mức giá tối đa</span>
+                <span style={{ color: '#ff5e1f' }}>
+                  {sliderMaxPrice >= 40000000 ? 'Mọi mức giá' : `≤ ${Math.round(sliderMaxPrice / 1000000)} triệu đ`}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={2000000}
+                max={40000000}
+                step={1000000}
+                value={sliderMaxPrice}
+                aria-label="Kéo chọn mức giá tối đa"
+                onChange={(e) => {
+                  setPriceTier('');
+                  setSliderMaxPrice(Number(e.target.value));
+                }}
+                style={{ width: '100%', accentColor: '#0194F3', cursor: 'pointer', margin: 0 }}
+              />
+            </div>
+          </div>
+
+          {/* Các nút chọn nhanh thả xuống với icon đặt trước gọn gàng (không dùng emoji thô) */}
           <div className="toolbar-quick-selects">
-            {/* Điểm khởi hành */}
-            <select
-              className={`toolbar-select ${selectedDeparture ? 'has-value' : ''}`}
-              aria-label="Chọn điểm khởi hành"
-              value={selectedDeparture}
-              onChange={(e) => {
-                setSelectedDeparture(e.target.value);
-                updateUrlParam('departure', e.target.value);
-              }}
-            >
-              <option value="">📍 Khởi hành: Tất cả</option>
-              {DEPARTURE_OPTIONS.filter(d => d.value).map(d => (
-                <option key={d.value} value={d.value}>
-                  📍 {d.label} ({departureCounts[d.value] || 0})
-                </option>
-              ))}
-            </select>
+            <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+              <FaMapMarkerAlt style={{ position: 'absolute', left: '11px', color: '#0194F3', pointerEvents: 'none', fontSize: '0.82rem' }} />
+              <select
+                className={`toolbar-select ${selectedDeparture ? 'has-value' : ''}`}
+                style={{ paddingLeft: '30px' }}
+                aria-label="Chọn điểm khởi hành"
+                value={selectedDeparture}
+                onChange={(e) => {
+                  setSelectedDeparture(e.target.value);
+                  updateUrlParam('departure', e.target.value);
+                }}
+              >
+                <option value="">Khởi hành: Tất cả</option>
+                {DEPARTURE_OPTIONS.filter(d => d.value).map(d => (
+                  <option key={d.value} value={d.value}>
+                    {d.label} ({departureCounts[d.value] || 0})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            {/* Mức giá */}
-            <select
-              className={`toolbar-select ${priceTier ? 'has-value' : ''}`}
-              aria-label="Chọn mức giá"
-              value={priceTier}
-              onChange={(e) => {
-                setPriceTier(e.target.value);
-                updateUrlParam('price', e.target.value);
-              }}
-            >
-              <option value="">💰 Mức giá: Mọi mức giá</option>
-              {PRICE_TIERS.filter(p => p.value).map(p => (
-                <option key={p.value} value={p.value}>
-                  💰 {p.label}
-                </option>
-              ))}
-            </select>
+            <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+              <FaClock style={{ position: 'absolute', left: '11px', color: '#0194F3', pointerEvents: 'none', fontSize: '0.82rem' }} />
+              <select
+                className={`toolbar-select ${durationTier ? 'has-value' : ''}`}
+                style={{ paddingLeft: '30px' }}
+                aria-label="Chọn thời lượng"
+                value={durationTier}
+                onChange={(e) => {
+                  setDurationTier(e.target.value);
+                  updateUrlParam('duration', e.target.value);
+                }}
+              >
+                <option value="">Thời lượng: Mọi ngày</option>
+                {DURATION_OPTIONS.filter(d => d.value).map(d => (
+                  <option key={d.value} value={d.value}>
+                    {d.label}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            {/* Thời lượng */}
-            <select
-              className={`toolbar-select ${durationTier ? 'has-value' : ''}`}
-              aria-label="Chọn thời lượng"
-              value={durationTier}
-              onChange={(e) => {
-                setDurationTier(e.target.value);
-                updateUrlParam('duration', e.target.value);
-              }}
-            >
-              <option value="">⏱️ Thời lượng: Mọi ngày</option>
-              {DURATION_OPTIONS.filter(d => d.value).map(d => (
-                <option key={d.value} value={d.value}>
-                  ⏱️ {d.label}
-                </option>
-              ))}
-            </select>
+            <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+              <FaBuilding style={{ position: 'absolute', left: '11px', color: '#0194F3', pointerEvents: 'none', fontSize: '0.82rem' }} />
+              <select
+                className={`toolbar-select ${selectedProvider ? 'has-value' : ''}`}
+                style={{ paddingLeft: '30px' }}
+                aria-label="Chọn đơn vị tổ chức"
+                value={selectedProvider}
+                onChange={(e) => {
+                  setSelectedProvider(e.target.value);
+                  updateUrlParam('provider', e.target.value);
+                }}
+              >
+                <option value="">Nhà tổ chức: Tất cả</option>
+                {ALL_CERTIFIED_PROVIDERS.map(p => (
+                  <option key={p.id} value={String(p.id)}>
+                    {p.shortName} ({providerCounts[String(p.id)] || 0})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            {/* Đơn vị tổ chức */}
-            <select
-              className={`toolbar-select ${selectedProvider ? 'has-value' : ''}`}
-              aria-label="Chọn đơn vị tổ chức"
-              value={selectedProvider}
-              onChange={(e) => {
-                setSelectedProvider(e.target.value);
-                updateUrlParam('provider', e.target.value);
-              }}
-            >
-              <option value="">🏢 Nhà tổ chức: Tất cả</option>
-              {ALL_CERTIFIED_PROVIDERS.map(p => (
-                <option key={p.id} value={String(p.id)}>
-                  🏢 {p.shortName} ({providerCounts[String(p.id)] || 0})
-                </option>
-              ))}
-            </select>
-
-            {/* Sắp xếp */}
-            <select 
-              className="toolbar-select sort-highlight" 
-              aria-label="Sắp xếp danh sách tour"
-              value={sortBy} 
-              onChange={(e) => {
-                setSortBy(e.target.value);
-                updateUrlParam('sort', e.target.value);
-              }}
-            >
-              <option value="bestseller">⚡ Sắp xếp: Phổ biến nhất</option>
-              <option value="price_asc">💵 Giá: Thấp đến cao</option>
-              <option value="price_desc">💎 Giá: Cao đến thấp</option>
-              <option value="rating_desc">⭐ Đánh giá cao nhất</option>
-              <option value="newest">🆕 Tour mới nhất</option>
-              <option value="duration_asc">⏱️ Thời lượng ngắn nhất</option>
-            </select>
+            <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+              <FaBolt style={{ position: 'absolute', left: '11px', color: '#ff5e1f', pointerEvents: 'none', fontSize: '0.82rem' }} />
+              <select 
+                className="toolbar-select sort-highlight" 
+                style={{ paddingLeft: '30px' }}
+                aria-label="Sắp xếp danh sách tour"
+                value={sortBy} 
+                onChange={(e) => {
+                  setSortBy(e.target.value);
+                  updateUrlParam('sort', e.target.value);
+                }}
+              >
+                <option value="bestseller">Sắp xếp: Phổ biến nhất</option>
+                <option value="price_asc">Giá: Thấp đến cao</option>
+                <option value="price_desc">Giá: Cao đến thấp</option>
+                <option value="rating_desc">Đánh giá cao nhất</option>
+                <option value="newest">Tour mới nhất</option>
+                <option value="duration_asc">Thời lượng ngắn nhất</option>
+              </select>
+            </div>
 
             {/* Nút Mở Tab Bộ Lọc Chuyên Sâu */}
             <button
