@@ -68,6 +68,8 @@ import FallbackImage from '../components/common/FallbackImage';
 import { toast } from 'react-toastify';
 import { formatTourDate, hasTourDatePassed } from '../utils/tourDate';
 import TourCard from '../components/tours/TourCard';
+import VietnamInteractiveMap from '../components/common/VietnamInteractiveMap';
+import { resolveTourCoordinates } from '../utils/vietnam34Provinces';
 import './TourDetailPage.css';
 
 const TourDetailPage = () => {
@@ -793,17 +795,11 @@ const TourDetailPage = () => {
                       Mở trên Google Maps ↗
                     </a>
                   </div>
-                  <div style={{ borderRadius: '14px', overflow: 'hidden', border: '1px solid #e2e8f0', height: '240px', background: '#f1f5f9' }}>
-                    <iframe
-                      title={`Bản đồ ${tour.name || 'Điểm đến'}`}
-                      src={`https://maps.google.com/maps?q=${encodeURIComponent((tour.name || '').split('-')[0] || tour.departureLocation || 'Việt Nam')}&t=&z=11&ie=UTF8&iwloc=&output=embed`}
-                      width="100%"
-                      height="100%"
-                      style={{ border: 0 }}
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                    />
-                  </div>
+                  <VietnamInteractiveMap
+                    mode="tour"
+                    height="260px"
+                    tourRoute={resolveTourCoordinates(tour)}
+                  />
                 </div>
 
                 <div className="ai-itinerary-tailor-box mb-4">

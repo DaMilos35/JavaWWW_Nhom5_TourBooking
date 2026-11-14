@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FaBus, FaUserTie, FaPhone, FaIdBadge, FaSearch, FaCheckCircle, FaTools, FaMapMarkedAlt, FaBuilding } from 'react-icons/fa';
 import { toast } from 'react-toastify';
+import VietnamInteractiveMap from '../../components/common/VietnamInteractiveMap';
 
 const INITIAL_STAFF = [
   { id: 'NV-HDV-001', name: 'Nguyễn Minh Tuấn', role: 'HDV Nội Địa', phone: '0909 123 456', license: 'THE-HDV-791042', status: 'READY', exp: '6 năm', ownerType: 'PARTNER', ownerName: 'Vietravel' },
@@ -12,9 +13,9 @@ const INITIAL_STAFF = [
 ];
 
 const INITIAL_FLEET = [
-  { id: 'XE-001', plate: '51B-482.19', type: 'Limousine 29 chỗ', route: 'TP.HCM ↔ Đà Lạt', mapQuery: 'Da Lat, Lam Dong, Vietnam', status: 'READY', driver: 'Võ Thành Tâm', ownerType: 'THIRD_PARTY', ownerName: 'Vận Tải Thành Bưởi (Bên thứ 3)' },
-  { id: 'XE-002', plate: '29B-715.08', type: 'Hyundai Universe 45 chỗ', route: 'Hà Nội ↔ Vịnh Hạ Long', mapQuery: 'Ha Long Bay, Quang Ninh, Vietnam', status: 'ON_TRIP', driver: 'Phạm Văn Hùng', ownerType: 'PARTNER', ownerName: 'Vietravel Fleet' },
-  { id: 'XE-003', plate: '51B-319.44', type: 'Ford Transit 16 chỗ', route: 'TP.HCM ↔ Cần Thơ', mapQuery: 'Can Tho, Vietnam', status: 'MAINTENANCE', driver: 'Đang bảo dưỡng định kỳ', ownerType: 'THIRD_PARTY', ownerName: 'Vận Tải Phương Trang (Bên thứ 3)' },
+  { id: 'XE-001', plate: '51B-482.19', type: 'Limousine 29 chỗ', route: 'TP.HCM ↔ Đà Lạt', mapQuery: 'Da Lat, Lam Dong, Vietnam', coords: [[10.7769, 106.7009], [11.9404, 108.4583]], status: 'READY', driver: 'Võ Thành Tâm', ownerType: 'THIRD_PARTY', ownerName: 'Vận Tải Thành Bưởi (Bên thứ 3)' },
+  { id: 'XE-002', plate: '29B-715.08', type: 'Hyundai Universe 45 chỗ', route: 'Hà Nội ↔ Vịnh Hạ Long', mapQuery: 'Ha Long Bay, Quang Ninh, Vietnam', coords: [[21.0285, 105.8542], [20.9599, 107.0425]], status: 'ON_TRIP', driver: 'Phạm Văn Hùng', ownerType: 'PARTNER', ownerName: 'Vietravel Fleet' },
+  { id: 'XE-003', plate: '51B-319.44', type: 'Ford Transit 16 chỗ', route: 'TP.HCM ↔ Cần Thơ', mapQuery: 'Can Tho, Vietnam', coords: [[10.7769, 106.7009], [10.0452, 105.7469]], status: 'MAINTENANCE', driver: 'Đang bảo dưỡng định kỳ', ownerType: 'THIRD_PARTY', ownerName: 'Vận Tải Phương Trang (Bên thứ 3)' },
 ];
 
 export default function AdminFleetAndGuides() {
@@ -149,16 +150,13 @@ export default function AdminFleetAndGuides() {
                 Mở Google Maps ↗
               </a>
             </div>
-            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #cbd5e1', height: '250px' }}>
-              <iframe
-                title={`Bản đồ xe ${selectedVehicle.plate}`}
-                src={`https://maps.google.com/maps?q=${encodeURIComponent(selectedVehicle.mapQuery)}&t=&z=11&ie=UTF8&iwloc=&output=embed`}
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                loading="lazy"
-              />
-            </div>
+            <VietnamInteractiveMap
+              mode="fleet"
+              height="280px"
+              fleetRoutes={filteredFleet}
+              selectedVehicleId={selectedVehicle.id}
+              onSelectVehicle={(v) => setSelectedVehicle(v)}
+            />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '16px' }}>

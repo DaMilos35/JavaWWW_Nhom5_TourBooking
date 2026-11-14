@@ -2,27 +2,16 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FaMapMarkerAlt, FaChevronLeft, FaChevronRight, FaBolt, FaEye, FaHotel } from 'react-icons/fa';
 import FallbackImage from '../common/FallbackImage';
+import VietnamInteractiveMap from '../common/VietnamInteractiveMap';
+import { VIETNAM_34_PROVINCES } from '../../utils/vietnam34Provinces';
 
-const HOTSPOTS = [
-  { id: 'sapa', label: 'Sa Pa / Lào Cai', keyword: 'Sa Pa', x: 24, y: 10, badge: 'Fansipan · Mây' },
-  { id: 'hanoi', label: 'Hà Nội', keyword: 'Hà Nội', x: 34, y: 17, badge: 'Thủ đô · Phố Cổ' },
-  { id: 'halong', label: 'Hạ Long / Quảng Ninh', keyword: 'Hạ Long', x: 44, y: 18, badge: 'Du thuyền 5★' },
-  { id: 'quangbinh', label: 'Quảng Bình', keyword: 'Quảng Bình', x: 38, y: 39, badge: 'Hang Én · Phong Nha' },
-  { id: 'hue', label: 'Huế', keyword: 'Huế', x: 46, y: 45, badge: 'Cố đô Di sản' },
-  { id: 'danang', label: 'Đà Nẵng / Hội An', keyword: 'Đà Nẵng', x: 52, y: 50, badge: 'Bà Nà · Phố Cổ' },
-  { id: 'quynhon', label: 'Quy Nhơn', keyword: 'Quy Nhơn', x: 60, y: 63, badge: 'Kỳ Co · Eo Gió' },
-  { id: 'nhatrang', label: 'Nha Trang', keyword: 'Nha Trang', x: 61, y: 71, badge: 'Vịnh Biển Đẹp' },
-  { id: 'dalat', label: 'Đà Lạt / Tây Nguyên', keyword: 'Đà Lạt', x: 51, y: 73, badge: 'Ngàn hoa · Săn mây' },
-  { id: 'hcm', label: 'TP. Hồ Chí Minh', keyword: 'Hồ Chí Minh', x: 43, y: 80, badge: 'Trung tâm miền Nam' },
-  { id: 'cantho', label: 'Cần Thơ / Miền Tây', keyword: 'Cần Thơ', x: 34, y: 85, badge: 'Chợ nổi · Miệt vườn' },
-  { id: 'phuquoc', label: 'Phú Quốc', keyword: 'Phú Quốc', x: 18, y: 82, badge: 'Đảo Ngọc 5★' },
-];
+const QUICK_PIN_IDS = ['hanoi', 'laocai', 'quangninh', 'ninhbinh', 'hue', 'danang', 'khanhhoa', 'lamdong', 'hcm', 'cantho', 'angiang', 'camau'];
 
 /**
  * Khối Bản đồ Tuyến Điểm Đến Tương Tác + Carousel Tour/Resort Nổi Bật (phong cách OTA)
  */
 export default function HeroInteractiveShowcase({ tours = [], onQuickView }) {
-  const [selectedSpot, setSelectedSpot] = useState(HOTSPOTS[0]);
+  const [selectedSpot, setSelectedSpot] = useState(VIETNAM_34_PROVINCES[0]);
   const [slideIdx, setSlideIdx] = useState(0);
 
   const featuredTours = useMemo(() => {
@@ -61,75 +50,51 @@ export default function HeroInteractiveShowcase({ tours = [], onQuickView }) {
                 🗺️ BẢN ĐỒ ĐIỂM ĐẾN NỔI BẬT
               </span>
               <h3 style={{ margin: '8px 0 2px', fontSize: '1.2rem', fontWeight: 800, color: '#ffffff', textShadow: '0 1px 2px rgba(15,23,42,0.4)' }}>
-                Chọn điểm đến trên bản đồ du lịch
+                Bản đồ Du lịch Việt Nam 34 Tỉnh/Thành
               </h3>
             </div>
             <Link
               to={`/tours?keyword=${encodeURIComponent(selectedSpot.keyword)}`}
               style={{ color: '#fde047', fontSize: '0.84rem', fontWeight: 700, textDecoration: 'none' }}
             >
-              Xem tất cả {selectedSpot.label} →
+              Xem tất cả {selectedSpot.name} →
             </Link>
           </div>
 
-          <div
-            style={{
-              position: 'relative',
-              background: '#f8fafc',
-              border: '2px solid rgba(255,255,255,0.28)',
-              borderRadius: '14px',
-              height: '330px',
-              overflow: 'hidden',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '8px',
+          <VietnamInteractiveMap
+            mode="provinces"
+            height="320px"
+            selectedProvinceId={selectedSpot.id}
+            onSelectProvince={(prov) => {
+              setSelectedSpot(prov);
+              setSlideIdx(0);
             }}
-          >
-            <div style={{ position: 'relative', height: '100%', aspectRatio: '485 / 780', maxWidth: '100%' }}>
-              <img
-                src="/vietnam-map.png"
-                alt="Bản đồ Việt Nam hình chữ S"
-                style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', filter: 'drop-shadow(0 4px 10px rgba(15,23,42,0.18))' }}
-              />
-              {HOTSPOTS.map((spot) => {
-                const active = spot.id === selectedSpot.id;
-                return (
-                  <button
-                    key={spot.id}
-                    type="button"
-                    title={`${spot.label} — ${spot.badge}`}
-                    onClick={() => {
-                      setSelectedSpot(spot);
-                      setSlideIdx(0);
-                    }}
-                    style={{
-                      position: 'absolute',
-                      left: `${spot.x}%`,
-                      top: `${spot.y}%`,
-                      transform: 'translate(-50%, -50%)',
-                      width: active ? '18px' : '12px',
-                      height: active ? '18px' : '12px',
-                      borderRadius: '50%',
-                      background: active ? '#ff5e1f' : '#0194F3',
-                      border: active ? '3px solid #fde047' : '2px solid #ffffff',
-                      cursor: 'pointer',
-                      padding: 0,
-                      boxShadow: active ? '0 0 14px rgba(255, 94, 31, 0.9)' : '0 2px 6px rgba(15,23,42,0.45)',
-                      zIndex: active ? 5 : 2,
-                    }}
-                  />
-                );
-              })}
-            </div>
-            <div style={{ position: 'absolute', right: '10px', bottom: '10px', background: 'rgba(15,23,42,0.85)', color: '#fff', padding: '5px 10px', borderRadius: '8px', fontSize: '0.74rem', fontWeight: 700 }}>
-              📍 {selectedSpot.label} · {selectedSpot.badge}
-            </div>
-          </div>
+          />
 
-          {/* Thanh chọn nhanh toàn bộ tỉnh thành */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px' }}>
-            {HOTSPOTS.map((spot) => {
+          {/* Chọn nhanh theo 34 Tỉnh/Thành + Nút nổi bật */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px', alignItems: 'center' }}>
+            <select
+              aria-label="Chọn nhanh trong 34 tỉnh thành"
+              value={selectedSpot.id}
+              onChange={(e) => {
+                const found = VIETNAM_34_PROVINCES.find((p) => p.id === e.target.value);
+                if (found) {
+                  setSelectedSpot(found);
+                  setSlideIdx(0);
+                }
+              }}
+              style={{
+                borderRadius: '999px', padding: '5px 12px', fontSize: '0.75rem', fontWeight: 700,
+                border: '1px solid #fde047', background: '#0f172a', color: '#fde047', cursor: 'pointer'
+              }}
+            >
+              {VIETNAM_34_PROVINCES.map((p, idx) => (
+                <option key={p.id} value={p.id}>
+                  {idx + 1}. {p.name} ({p.region})
+                </option>
+              ))}
+            </select>
+            {VIETNAM_34_PROVINCES.filter((p) => QUICK_PIN_IDS.includes(p.id)).map((spot) => {
               const active = spot.id === selectedSpot.id;
               return (
                 <button
@@ -142,12 +107,12 @@ export default function HeroInteractiveShowcase({ tours = [], onQuickView }) {
                     color: '#fff',
                     borderRadius: '999px',
                     padding: '4px 10px',
-                    fontSize: '0.73rem',
+                    fontSize: '0.72rem',
                     fontWeight: 700,
                     cursor: 'pointer',
                   }}
                 >
-                  {spot.label.split('/')[0].trim()}
+                  {spot.name.replace('TP. ', '')}
                 </button>
               );
             })}
