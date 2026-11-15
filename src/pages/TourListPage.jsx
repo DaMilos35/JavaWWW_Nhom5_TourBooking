@@ -6,6 +6,7 @@ import {
   FaSlidersH, FaThLarge, FaBolt
 } from 'react-icons/fa';
 import { tourApi, categoryApi } from '../api/axiosConfig';
+import { useAuth } from '../context/AuthContext';
 import TourCard from '../components/tours/TourCard';
 import { TourGridSkeleton } from '../components/common/TourCardSkeleton';
 import { ALL_CERTIFIED_PROVIDERS } from '../utils/providerData';
@@ -98,6 +99,15 @@ const TourListPage = () => {
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [activeFilterTab, setActiveFilterTab] = useState('departure');
 
+  const { user } = useAuth();
+  const showInternalIds = Boolean(
+    user && (
+      String(user.role || '').toUpperCase().includes('ADMIN') ||
+      String(user.role || '').toUpperCase().includes('PROVIDER') ||
+      user.accountType === 'ENTERPRISE' ||
+      user.username === 'fpt_corp'
+    )
+  );
   // State các bộ lọc
   const [searchTerm, setSearchTerm] = useState(paramKeyword);
   const [selectedCategory, setSelectedCategory] = useState(paramCategory);
@@ -479,7 +489,9 @@ const TourListPage = () => {
                           }}
                         >
                           <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            <b style={{ color: '#0194F3', fontFamily: 'monospace', marginRight: '6px' }}>TOUR-{String(t.id).padStart(3, '0')}</b>
+                            {showInternalIds && (
+                              <b style={{ color: '#0194F3', fontFamily: 'monospace', marginRight: '6px' }}>TOUR-{String(t.id).padStart(3, '0')}</b>
+                            )}
                             {t.name || t.tourName}
                           </span>
                           <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#ff5e1f', whiteSpace: 'nowrap' }}>
@@ -494,17 +506,18 @@ const TourListPage = () => {
             })()}
           </form>
 
-          {/* Thanh kéo Mức Giá (Slider) */}
+          {/* Thanh kéo Mức Giá gọn gàng, rõ mốc giá + nút chọn nhanh */}
           <div style={{
             display: 'flex', alignItems: 'center', gap: '10px', background: '#f8fafc',
-            border: '1px solid #e2e8f0', borderRadius: '10px', padding: '7px 12px', minWidth: '230px', flex: '0 1 270px'
+            border: '1px solid #e2e8f0', borderRadius: '10px', padding: '7px 12px',
+            width: '100%', maxWidth: '330px', flex: '0 1 310px'
           }}>
-            <FaMoneyBillWave style={{ color: '#0194F3', flexShrink: 0 }} />
-            <div style={{ flex: 1 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', fontWeight: 700, color: '#334155', marginBottom: '2px' }}>
-                <span>Mức giá tối đa</span>
-                <span style={{ color: '#ff5e1f' }}>
-                  {sliderMaxPrice >= 40000000 ? 'Mọi mức giá' : `≤ ${Math.round(sliderMaxPrice / 1000000)} triệu đ`}
+            <FaMoneyBillWave style={{ color: '#0194F3', flexShrink: 0, fontSize: '0.95rem' }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.73rem', fontWeight: 700, color: '#334155', marginBottom: '3px', gap: '6px' }}>
+                <span>Ngân sách tối đa</span>
+                <span style={{ color: '#ff5e1f', background: '#fff7ed', padding: '1px 6px', borderRadius: '999px', border: '1px solid #fed7aa', whiteSpace: 'nowrap' }}>
+                  {sliderMaxPrice >= 40000000 ? 'Tất cả' : `≤ ${Math.round(sliderMaxPrice / 1000000)} Tr`}
                 </span>
               </div>
               <input
@@ -518,8 +531,35 @@ const TourListPage = () => {
                   setPriceTier('');
                   setSliderMaxPrice(Number(e.target.value));
                 }}
-                style={{ width: '100%', accentColor: '#0194F3', cursor: 'pointer', margin: 0 }}
+                style={{ width: '100%', height: '5px', accentColor: '#0194F3', cursor: 'pointer', margin: '2px 0', display: 'block' }}
               />
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.66rem', color: '#64748b', fontWeight: 600 }}>
+                <span>2Tr</span>
+                <span>10Tr</span>
+                <span>20Tr</span>
+                <span>40Tr+</span>
+              </div>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', flexShrink: 0 }}>
+              {[
+                { label: '≤5Tr', val: 5000000 },
+                { label: '≤10Tr', val: 10000000 },
+                { label: 'All', val: 40000000 },
+              ].map((preset) => (
+                <button
+                  key={preset.val}
+                  type="button"
+                  onClick={() => { setPriceTier(''); setSliderMaxPrice(preset.val); }}
+                  style={{
+                    border: '1px solid #cbd5e1', borderRadius: '5px', padding: '1px 6px',
+                    fontSize: '0.66rem', fontWeight: 700, cursor: 'pointer',
+                    background: sliderMaxPrice === preset.val ? '#0194F3' : '#fff',
+                    color: sliderMaxPrice === preset.val ? '#fff' : '#475569'
+                  }}
+                >
+                  {preset.label}
+                </button>
+              ))}
             </div>
           </div>
 
