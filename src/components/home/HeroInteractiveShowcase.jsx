@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FaMapMarkerAlt, FaChevronLeft, FaChevronRight, FaBolt, FaEye, FaHotel } from 'react-icons/fa';
 import FallbackImage from '../common/FallbackImage';
-import VietnamInteractiveMap from '../common/VietnamInteractiveMap';
+import Vietnam34ChoroplethMap from '../common/Vietnam34ChoroplethMap';
 import { VIETNAM_34_PROVINCES } from '../../utils/vietnam34Provinces';
 
 const QUICK_PIN_IDS = ['hanoi', 'laocai', 'quangninh', 'ninhbinh', 'hue', 'danang', 'khanhhoa', 'lamdong', 'hcm', 'cantho', 'angiang', 'camau'];
@@ -61,12 +61,13 @@ export default function HeroInteractiveShowcase({ tours = [], onQuickView }) {
             </Link>
           </div>
 
-          <VietnamInteractiveMap
-            mode="provinces"
-            height="320px"
+          <Vietnam34ChoroplethMap
+            tours={tours}
+            height="380px"
             selectedProvinceId={selectedSpot.id}
             onSelectProvince={(prov) => {
-              setSelectedSpot(prov);
+              const matched = VIETNAM_34_PROVINCES.find((p) => p.id === prov.id) || prov;
+              setSelectedSpot(matched);
               setSlideIdx(0);
             }}
           />
