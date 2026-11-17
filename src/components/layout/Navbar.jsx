@@ -35,6 +35,7 @@ const Navbar = () => {
   const [loadingNotifications, setLoadingNotifications] = useState(false);
   const [notificationError, setNotificationError] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [headerQuery, setHeaderQuery] = useState('');
   const navRef = useRef(null);
 
   const userRole = String(user?.role || '').replace(/^ROLE_/, '').trim().toUpperCase();
@@ -109,41 +110,67 @@ const Navbar = () => {
     : 0;
 
   return (
-    <nav className="navbar" ref={navRef}>
-      <div className="container nav-container">
-        {/* Logo thương hiệu */}
-        <Link to="/" className="nav-logo" onClick={() => setMobileMenuOpen(false)}>
-          <img src="/logo-dulichviet.svg" alt="Du Lịch Việt" style={{ width: '32px', height: '32px', borderRadius: '8px', flexShrink: 0 }} />
-          <span>Du Lịch Việt</span>
-        </Link>
-        
-        {/* Liên kết điều hướng chính trên máy tính */}
-        <ul className="nav-links">
-          <li>
-            <Link to="/" className={location.pathname === '/' ? 'active' : ''}>
-              Trang Chủ
+    <header className="dlv-header-shell" ref={navRef}>
+      <nav className="navbar">
+        <div className="container nav-container">
+          {/* Logo thương hiệu + Nhãn OTA */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+            <Link to="/" className="nav-logo" onClick={() => setMobileMenuOpen(false)}>
+              <img src="/logo-dulichviet.svg" alt="Du Lịch Việt" style={{ width: '32px', height: '32px', borderRadius: '8px', flexShrink: 0 }} />
+              <span>Du Lịch Việt</span>
             </Link>
-          </li>
-          <li>
-            <Link to="/tours" className={location.pathname.startsWith('/tours') ? 'active' : ''}>
-              Khám Phá Tour
-            </Link>
-          </li>
-          {user && (
-            <>
-              <li>
-                <Link to="/wishlist" className={location.pathname === '/wishlist' ? 'active' : ''}>
-                  Tour đã lưu ({savedTours.length})
-                </Link>
-              </li>
-              <li>
-                <Link to="/my-orders" className={location.pathname === '/my-orders' ? 'active' : ''}>
-                  Đơn Hàng Của Tôi
-                </Link>
-              </li>
-            </>
-          )}
-        </ul>
+            <span className="nav-ota-pill">OTA &amp; B2B</span>
+          </div>
+
+          {/* Thanh tìm kiếm nhanh trực tiếp trên Header */}
+          <form
+            className="nav-inline-search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const q = headerQuery.trim();
+              navigate(q ? `/tours?keyword=${encodeURIComponent(q)}` : '/tours');
+            }}
+          >
+            <FaSearch className="nav-inline-search-icon" aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Tìm điểm đến, tour, khách sạn..."
+              aria-label="Tìm nhanh tour trên thanh điều hướng"
+              value={headerQuery}
+              onChange={(e) => setHeaderQuery(e.target.value)}
+            />
+            <button type="submit" className="nav-inline-search-btn">
+              Tìm tour
+            </button>
+          </form>
+
+          {/* Liên kết điều hướng chính trên máy tính */}
+          <ul className="nav-links">
+            <li>
+              <Link to="/" className={location.pathname === '/' ? 'active' : ''}>
+                Trang Chủ
+              </Link>
+            </li>
+            <li>
+              <Link to="/tours" className={location.pathname.startsWith('/tours') ? 'active' : ''}>
+                Khám Phá Tour
+              </Link>
+            </li>
+            {user && (
+              <>
+                <li>
+                  <Link to="/wishlist" className={location.pathname === '/wishlist' ? 'active' : ''}>
+                    Đã lưu ({savedTours.length})
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/my-orders" className={location.pathname === '/my-orders' ? 'active' : ''}>
+                    Đơn &amp; Cọc
+                  </Link>
+                </li>
+              </>
+            )}
+          </ul>
 
         {/* Các nút chức năng bên phải */}
         <div className="nav-right">
@@ -394,6 +421,44 @@ const Navbar = () => {
         </div>
       )}
     </nav>
+
+    {/* Hàng 2: Thanh Danh mục nhanh + Hotline B2B */}
+    <div className="nav-substrip">
+      <div className="container nav-substrip-inner">
+        <div className="nav-substrip-pills">
+          <Link to="/tours" className={`sub-pill ${location.pathname === '/tours' && !location.search ? 'active' : ''}`}>Tất cả Tour (80)</Link>
+          <Link to="/tours?category=1" className={`sub-pill ${location.search.includes('category=1') ? 'active' : ''}`}>Biển Đảo 4★–5★</Link>
+          <Link to="/tours?category=6" className={`sub-pill ${location.search.includes('category=6') ? 'active' : ''}`}>Du Thuyền Hạ Long</Link>
+          <Link to="/tours?category=2" className={`sub-pill ${location.search.includes('category=2') ? 'active' : ''}`}>Tây Bắc &amp; Sa Pa</Link>
+          <Link to="/tours?category=8" className={`sub-pill ${location.search.includes('category=8') ? 'active' : ''}`}>Quốc Tế Chọn Lọc</Link>
+        </div>
+        <div className="nav-substrip-hotline">
+          <span className="live-dot" /> Hỗ trợ Đoàn B2B &amp; Đặt cọc 30% · Hotline: <b>1900 1177</b>
+        </div>
+      </div>
+    </div>
+
+    {/* Hàng 3: Dải Deal Tour Khởi Hành Nổi Bật */}
+    <div className="nav-deal-ticker">
+      <div className="container nav-deal-ticker-inner">
+        <Link to="/tours?keyword=Ph%C3%BA%20Qu%E1%BB%91c" className="ticker-item">
+          <span className="t-dot" /> Phú Quốc 3N2Đ <b>5.650.000đ</b> <span className="t-badge">-18%</span>
+        </Link>
+        <Link to="/tours?keyword=%C4%90%C3%A0%20N%E1%BA%B5ng" className="ticker-item">
+          <span className="t-dot" /> Đà Nẵng - Bà Nà 4N3Đ <b>4.890.000đ</b> <span className="t-badge">-17%</span>
+        </Link>
+        <Link to="/tours?keyword=H%E1%BA%A1%20Long" className="ticker-item">
+          <span className="t-dot" /> Du Thuyền Hạ Long 5★ <b>4.290.000đ</b> <span className="t-badge blue">Cọc 30%</span>
+        </Link>
+        <Link to="/tours?keyword=Nh%E1%BA%ADt%20B%E1%BA%A3n" className="ticker-item">
+          <span className="t-dot" /> Nhật Bản Tokyo - Phú Sĩ <b>29.900.000đ</b> <span className="t-badge">Visa trọn gói</span>
+        </Link>
+        <Link to="/tours?keyword=Ch%C3%A2u%20%C3%82u" className="ticker-item">
+          <span className="t-dot" /> Châu Âu 4 Nước 10N9Đ <b>68.900.000đ</b> <span className="t-badge blue">BH 1 Tỷ</span>
+        </Link>
+      </div>
+    </div>
+  </header>
   );
 };
 
