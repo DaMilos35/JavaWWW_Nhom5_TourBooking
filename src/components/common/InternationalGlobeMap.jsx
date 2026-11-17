@@ -1,5 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { geoOrthographic, geoPath, geoGraticule10, geoContains } from 'd3-geo';
+import { feature } from 'topojson-client';
+import worldAtlas from 'world-atlas/countries-110m.json';
 
+/**
+ * Danh sách các Quốc gia / Vùng lãnh thổ Du lịch Quốc tế nổi bật
+ * Ánh xạ tới mã ISO 3166-1 numeric trong world-atlas (d3-geo + topojson-client)
+ */
 export const INTL_COUNTRIES = [
   {
     id: 'thailan',
@@ -7,8 +14,9 @@ export const INTL_COUNTRIES = [
     keyword: 'Thái Lan',
     lat: 13.75,
     lng: 100.5,
-    cities: ['Bangkok', 'Pattaya', 'Đảo Coral', 'Chợ nổi 4 miền'],
-    badge: 'Xứ sở Chùa Vàng · Bay thẳng',
+    isoIds: ['764'],
+    cities: ['Bangkok', 'Pattaya', 'Phuket', 'Chiang Mai'],
+    badge: 'Bay thẳng 1h45p • Miễn Visa',
   },
   {
     id: 'singapore',
@@ -16,8 +24,9 @@ export const INTL_COUNTRIES = [
     keyword: 'Singapore',
     lat: 2.5,
     lng: 102.5,
-    cities: ['Marina Bay Sands', 'Garden By The Bay', 'Kuala Lumpur', 'Genting'],
-    badge: 'Đảo quốc Sư Tử · Liên tuyến 2 nước',
+    isoIds: ['702', '458'],
+    cities: ['Marina Bay', 'Sentosa', 'Kuala Lumpur', 'Genting'],
+    badge: '2 Quốc Gia • 5N4Đ',
   },
   {
     id: 'nhatban',
@@ -25,8 +34,9 @@ export const INTL_COUNTRIES = [
     keyword: 'Nhật Bản',
     lat: 35.68,
     lng: 139.76,
+    isoIds: ['392'],
     cities: ['Tokyo', 'Núi Phú Sĩ', 'Kyoto', 'Osaka'],
-    badge: 'Cung đường Vàng · Hoa anh đào',
+    badge: 'Mùa Hoa Anh Đào & Lá Đỏ',
   },
   {
     id: 'hanquoc',
@@ -34,26 +44,29 @@ export const INTL_COUNTRIES = [
     keyword: 'Hàn Quốc',
     lat: 37.56,
     lng: 126.97,
-    cities: ['Seoul', 'Đảo Nami', 'Lotte World', 'Tháp Namsan'],
-    badge: 'Xứ sở Kim Chi · K-Culture',
+    isoIds: ['410'],
+    cities: ['Seoul', 'Đảo Nami', 'Everland', 'Busan'],
+    badge: 'K-Culture • Trượt Tuyết',
   },
   {
     id: 'trungquoc',
     name: 'Trung Quốc',
-    keyword: 'Bắc Kinh',
+    keyword: 'Trung Quốc',
     lat: 35.86,
     lng: 112.0,
-    cities: ['Bắc Kinh', 'Vạn Lý Trường Thành', 'Thượng Hải', 'Trương Gia Giới'],
-    badge: 'Di sản nghìn năm · Phượng Hoàng Cổ Trấn',
+    isoIds: ['156'],
+    cities: ['Bắc Kinh', 'Thượng Hải', 'Phượng Hoàng Cổ Trấn', 'Lệ Giang'],
+    badge: 'Cảnh Sắc Thiên Hạ',
   },
   {
     id: 'dailoan',
     name: 'Đài Loan',
     keyword: 'Đài Loan',
-    lat: 25.03,
-    lng: 121.56,
-    cities: ['Đài Bắc (Taipei 101)', 'Làng cổ Cửu Phần', 'Hồ Nhật Nguyệt'],
-    badge: 'Đảo ngọc Formosa · Ẩm thực đêm',
+    lat: 23.7,
+    lng: 121.0,
+    isoIds: ['158'],
+    cities: ['Đài Bắc', 'Cửu Phần', 'Hồ Nhật Nguyệt', 'Cao Hùng'],
+    badge: 'Visa Quan Hồng Nhanh',
   },
   {
     id: 'dubai',
@@ -61,8 +74,9 @@ export const INTL_COUNTRIES = [
     keyword: 'Dubai',
     lat: 25.2,
     lng: 55.27,
-    cities: ['Burj Khalifa', 'Abu Dhabi', 'Sa mạc Safari', 'Emirates Palace'],
-    badge: 'Xa hoa Trung Đông 5★',
+    isoIds: ['784'],
+    cities: ['Burj Khalifa', 'Sa Mạc Safari', 'Abu Dhabi'],
+    badge: 'Đẳng Cấp 5 Sao Trung Đông',
   },
   {
     id: 'chauau',
@@ -70,382 +84,497 @@ export const INTL_COUNTRIES = [
     keyword: 'Châu Âu',
     lat: 47.5,
     lng: 8.5,
-    cities: ['Paris (Pháp)', 'Đỉnh Titlis (Thụy Sĩ)', 'Rome & Vatican (Ý)'],
-    badge: 'Liên tuyến Tây Âu Schengen',
+    isoIds: ['250', '756', '380', '276', '724', '826'],
+    cities: ['Paris (Pháp)', 'Lucerne (Thụy Sĩ)', 'Rome (Ý)', 'Vatican'],
+    badge: 'Liên Tuyến 4-5 Nước',
   },
   {
     id: 'hoaky',
     name: 'Hoa Kỳ',
     keyword: 'Hoa Kỳ',
-    lat: 36.1,
-    lng: -115.1,
-    cities: ['Los Angeles', 'Las Vegas', 'San Francisco', 'Grand Canyon'],
-    badge: 'Bờ Tây Nước Mỹ 7–8 ngày',
+    lat: 37.0,
+    lng: -102.0,
+    isoIds: ['840'],
+    cities: ['Los Angeles', 'Las Vegas', 'San Francisco', 'New York'],
+    badge: 'Bờ Tây & Bờ Đông Mỹ',
   },
   {
     id: 'uc',
     name: 'Châu Úc',
-    keyword: 'Sydney',
-    lat: -33.86,
-    lng: 151.2,
-    cities: ['Sydney Opera House', 'Melbourne', 'Blue Mountains'],
-    badge: 'Xứ sở Chuột Túi',
+    keyword: 'Châu Úc',
+    lat: -25.27,
+    lng: 133.77,
+    isoIds: ['036'],
+    cities: ['Sydney', 'Melbourne', 'Blue Mountains'],
+    badge: 'Xứ Sở Chuột Túi',
   },
 ];
 
-// Đường viền đơn giản hóa các châu lục (lat, lng) để vẽ trên quả địa cầu 3D
-const CONTINENT_POLYGONS = [
-  // Á - Âu
-  [[70, 20], [68, 60], [72, 110], [65, 165], [50, 142], [35, 130], [22, 114], [10, 106], [1, 103], [15, 97], [22, 88], [8, 77], [23, 68], [26, 56], [13, 44], [30, 34], [36, 26], [38, 12], [36, -6], [43, -9], [50, 2], [58, 8], [70, 20]],
-  // Châu Phi
-  [[35, -6], [37, 10], [31, 32], [12, 44], [10, 51], [-10, 40], [-34, 20], [-22, 14], [4, 9], [5, -8], [15, -17], [35, -6]],
-  // Châu Úc
-  [[-12, 130], [-14, 142], [-25, 153], [-38, 148], [-35, 136], [-32, 115], [-20, 118], [-12, 130]],
-  // Bắc Mỹ
-  [[70, -162], [70, -90], [60, -64], [45, -66], [30, -81], [25, -80], [21, -87], [15, -84], [8, -79], [18, -104], [32, -117], [48, -124], [60, -148], [70, -162]],
-  // Nam Mỹ
-  [[11, -74], [10, -62], [-5, -35], [-23, -43], [-54, -68], [-42, -74], [-18, -71], [-2, -80], [11, -74]],
-];
+const VIETNAM_COORDS = [107.0, 14.5];
+const VIETNAM_ISO_ID = '704';
 
-const DEG2RAD = Math.PI / 180;
+const ALL_DEST_ISO_SET = new Set(INTL_COUNTRIES.flatMap((c) => c.isoIds || []));
 
-function project3D(lat, lng, rotLng, rotLat, R, cx, cy) {
-  const phi = lat * DEG2RAD;
-  const lam = (lng - rotLng) * DEG2RAD;
-  const tilt = rotLat * DEG2RAD;
-
-  const x1 = Math.cos(phi) * Math.sin(lam);
-  const y1 = Math.sin(phi);
-  const z1 = Math.cos(phi) * Math.cos(lam);
-
-  // Xoay theo trục X (pitch)
-  const y2 = y1 * Math.cos(tilt) - z1 * Math.sin(tilt);
-  const z2 = y1 * Math.sin(tilt) + z1 * Math.cos(tilt);
-
-  return {
-    x: cx + R * x1,
-    y: cy - R * y2,
-    z: z2,
-    visible: z2 > -0.05,
-  };
-}
-
-/**
- * Quả Địa Cầu 3D Tương Tác (Xoay tự do bằng chuột/chạm hoặc bấm chọn Quốc gia để xoay & nổi bật các thành phố)
- */
 export default function InternationalGlobeMap({
-  selectedCountryId,
+  selectedCountryId = 'nhatban',
   onSelectCountry,
   height = '380px',
 }) {
   const canvasRef = useRef(null);
-  const [rot, setRot] = useState({ lng: 108, lat: 20 });
-  const targetRotRef = useRef(null);
-  const draggingRef = useRef({ active: false, lastX: 0, lastY: 0 });
+  const containerRef = useRef(null);
   const [autoSpin, setAutoSpin] = useState(true);
+  const [hoveredName, setHoveredName] = useState('');
 
-  const selectedCountry = INTL_COUNTRIES.find((c) => c.id === selectedCountryId) || INTL_COUNTRIES[0];
+  // Góc xoay hiện tại & góc xoay mục tiêu để lerp mượt
+  const rotRef = useRef({ lng: 112, lat: 24 });
+  const targetRotRef = useRef({ lng: 112, lat: 24 });
+  const dragRef = useRef({ active: false, startX: 0, startY: 0, startLng: 0, startLat: 0, moved: false });
+  const sizeRef = useRef({ w: 460, h: 380 });
 
-  // Khi chọn quốc gia, xoay mượt quả địa cầu tới quốc gia đó
+  // Giải mã TopoJSON thành GeoJSON ~177 quốc gia một lần duy nhất
+  const worldFeatures = useMemo(() => {
+    try {
+      const geo = feature(worldAtlas, worldAtlas.objects.countries);
+      return geo?.features || [];
+    } catch {
+      return [];
+    }
+  }, []);
+
+  const selectedCountry = useMemo(
+    () => INTL_COUNTRIES.find((c) => c.id === selectedCountryId) || INTL_COUNTRIES[2],
+    [selectedCountryId]
+  );
+
+  // Khi người dùng chọn quốc gia -> xoay mượt quả địa cầu về quốc gia đó
   useEffect(() => {
     if (!selectedCountry) return;
-    targetRotRef.current = { lng: selectedCountry.lng, lat: Math.max(-35, Math.min(45, selectedCountry.lat * 0.7)) };
+    targetRotRef.current = {
+      lng: selectedCountry.lng,
+      lat: Math.max(-50, Math.min(55, selectedCountry.lat)),
+    };
   }, [selectedCountry]);
 
-  // Animation loop xoay mượt + tự quay nhẹ
-  useEffect(() => {
-    let rafId;
-    const tick = () => {
-      setRot((prev) => {
-        if (draggingRef.current.active) return prev;
-        if (targetRotRef.current) {
-          const dLng = targetRotRef.current.lng - prev.lng;
-          const dLat = targetRotRef.current.lat - prev.lat;
-          if (Math.abs(dLng) < 0.3 && Math.abs(dLat) < 0.3) {
-            const snapped = { ...targetRotRef.current };
-            targetRotRef.current = null;
-            return snapped;
-          }
-          return {
-            lng: prev.lng + dLng * 0.14,
-            lat: prev.lat + dLat * 0.14,
-          };
-        }
-        if (autoSpin) {
-          return { ...prev, lng: ((prev.lng + 0.18 + 180) % 360) - 180 };
-        }
-        return prev;
-      });
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [autoSpin]);
-
-  // Vẽ quả địa cầu 3D trên Canvas
+  // Vòng lặp render 3D d3-geo Orthographic trên HTML5 Canvas
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const W = canvas.width;
-    const H = canvas.height;
-    const cx = W / 2;
-    const cy = H / 2;
-    const R = Math.min(W, H) * 0.41;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
 
-    ctx.clearRect(0, 0, W, H);
+    let animId;
+    const graticule = geoGraticule10();
 
-    // Ánh sáng khí quyển
-    const atm = ctx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.18);
-    atm.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
-    atm.addColorStop(1, 'rgba(15, 23, 42, 0)');
-    ctx.fillStyle = atm;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R * 1.18, 0, Math.PI * 2);
-    ctx.fill();
+    const draw = () => {
+      const rect = container.getBoundingClientRect();
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(300, Math.floor(rect.height));
+      sizeRef.current = { w, h };
 
-    // Mặt cầu đại dương
-    const ocean = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
-    ocean.addColorStop(0, '#0ea5e9');
-    ocean.addColorStop(0.55, '#0369a1');
-    ocean.addColorStop(1, '#082f49');
-    ctx.fillStyle = ocean;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Đường kinh tuyến / vĩ tuyến
-    ctx.strokeStyle = 'rgba(186, 230, 253, 0.16)';
-    ctx.lineWidth = 1;
-    for (let lat = -60; lat <= 60; lat += 30) {
-      ctx.beginPath();
-      let started = false;
-      for (let lng = -180; lng <= 180; lng += 8) {
-        const pt = project3D(lat, lng, rot.lng, rot.lat, R, cx, cy);
-        if (pt.z > 0) {
-          if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
-          else ctx.lineTo(pt.x, pt.y);
-        } else {
-          started = false;
-        }
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
       }
-      ctx.stroke();
-    }
-    for (let lng = -150; lng <= 180; lng += 30) {
-      ctx.beginPath();
-      let started = false;
-      for (let lat = -85; lat <= 85; lat += 6) {
-        const pt = project3D(lat, lng, rot.lng, rot.lat, R, cx, cy);
-        if (pt.z > 0) {
-          if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
-          else ctx.lineTo(pt.x, pt.y);
-        } else {
-          started = false;
-        }
-      }
-      ctx.stroke();
-    }
 
-    // Vẽ các châu lục
-    CONTINENT_POLYGONS.forEach((poly) => {
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      // Cập nhật góc xoay mượt
+      if (autoSpin && !dragRef.current.active) {
+        targetRotRef.current.lng += 0.14;
+      }
+      if (!dragRef.current.active) {
+        const dLng = targetRotRef.current.lng - rotRef.current.lng;
+        const dLat = targetRotRef.current.lat - rotRef.current.lat;
+        rotRef.current.lng += dLng * 0.08;
+        rotRef.current.lat += dLat * 0.08;
+      }
+
+      const cx = w / 2;
+      const cy = h / 2 - 14;
+      const radius = Math.min(w, h) * 0.41;
+
+      const projection = geoOrthographic()
+        .scale(radius)
+        .translate([cx, cy])
+        .clipAngle(90)
+        .rotate([-rotRef.current.lng, -rotRef.current.lat, 0]);
+
+      const path = geoPath(projection, ctx);
+
+      // 1. Vầng hào quang khí quyển
+      const glow = ctx.createRadialGradient(cx, cy, radius * 0.85, cx, cy, radius * 1.18);
+      glow.addColorStop(0, 'rgba(56, 189, 248, 0.25)');
+      glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      let anyVisible = false;
-      poly.forEach(([lat, lng], idx) => {
-        const pt = project3D(lat, lng, rot.lng, rot.lat, R, cx, cy);
-        if (pt.z > -0.1) anyVisible = true;
-        // Clamp điểm mặt sau ra rìa đường tròn để không bị gãy nét
-        const dx = pt.x - cx;
-        const dy = pt.y - cy;
-        const dist = Math.hypot(dx, dy);
-        const fx = pt.z < 0 && dist > 0 ? cx + (dx / dist) * R : pt.x;
-        const fy = pt.z < 0 && dist > 0 ? cy + (dy / dist) * R : pt.y;
-        if (idx === 0) ctx.moveTo(fx, fy);
-        else ctx.lineTo(fx, fy);
-      });
-      if (anyVisible) {
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.34)';
+      ctx.arc(cx, cy, radius * 1.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Mặt cầu đại dương
+      const sphereGrad = ctx.createRadialGradient(
+        cx - radius * 0.35,
+        cy - radius * 0.35,
+        radius * 0.1,
+        cx,
+        cy,
+        radius
+      );
+      sphereGrad.addColorStop(0, '#0ea5e9');
+      sphereGrad.addColorStop(0.42, '#0369a1');
+      sphereGrad.addColorStop(1, '#082f49');
+      ctx.beginPath();
+      path({ type: 'Sphere' });
+      ctx.fillStyle = sphereGrad;
+      ctx.fill();
+
+      // 3. Lưới kinh vĩ tuyến 3D
+      ctx.beginPath();
+      path(graticule);
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.13)';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+
+      // 4. Vẽ tất cả ~177 quốc gia thực tế từ world-atlas TopoJSON
+      const selectedIsoSet = new Set(selectedCountry?.isoIds || []);
+      for (const feat of worldFeatures) {
+        const fid = String(feat.id || '').padStart(3, '0');
+        const isVietnam = fid === VIETNAM_ISO_ID;
+        const isSelected = selectedIsoSet.has(fid);
+        const isTourDest = ALL_DEST_ISO_SET.has(fid);
+
+        ctx.beginPath();
+        path(feat);
+
+        if (isSelected) {
+          ctx.fillStyle = '#ff5e1f';
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 1.6;
+        } else if (isVietnam) {
+          ctx.fillStyle = '#22c55e';
+          ctx.strokeStyle = '#bbf7d0';
+          ctx.lineWidth = 1.3;
+        } else if (isTourDest) {
+          ctx.fillStyle = '#2563eb';
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+          ctx.lineWidth = 0.85;
+        } else {
+          ctx.fillStyle = '#1e3a5f';
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.lineWidth = 0.6;
+        }
         ctx.fill();
-        ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
-        ctx.lineWidth = 1;
         ctx.stroke();
       }
-    });
 
-    // Đường bay kết nối từ Việt Nam (10.8, 106.7) tới quốc gia đang chọn
-    const vn = project3D(14.0, 107.0, rot.lng, rot.lat, R, cx, cy);
-    const dst = project3D(selectedCountry.lat, selectedCountry.lng, rot.lng, rot.lat, R, cx, cy);
-    if (vn.visible && dst.visible) {
+      // 5. Viền khí quyển sắc nét
       ctx.beginPath();
-      ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 2;
-      ctx.moveTo(vn.x, vn.y);
-      const midX = (vn.x + dst.x) / 2;
-      const midY = Math.min(vn.y, dst.y) - 26;
-      ctx.quadraticCurveTo(midX, midY, dst.x, dst.y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // Điểm Việt Nam (Xuất phát)
-    if (vn.visible) {
-      ctx.fillStyle = '#22c55e';
-      ctx.beginPath();
-      ctx.arc(vn.x, vn.y, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#fff';
+      path({ type: 'Sphere' });
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.45)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
+
+      // 6. Đường bay vòng cung lớn (Great-Circle Arc) từ Việt Nam -> Quốc gia đang chọn
+      if (selectedCountry) {
+        const arcGeo = {
+          type: 'LineString',
+          coordinates: [VIETNAM_COORDS, [selectedCountry.lng, selectedCountry.lat]],
+        };
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        path(arcGeo);
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7. Ghim điểm các quốc gia & Việt Nam (chỉ vẽ khi nằm ở bán cầu hướng về người nhìn)
+      const isVisibleOnFront = (lng, lat) => {
+        const λ = (lng * Math.PI) / 180;
+        const φ = (lat * Math.PI) / 180;
+        const λ0 = (rotRef.current.lng * Math.PI) / 180;
+        const φ0 = (rotRef.current.lat * Math.PI) / 180;
+        return Math.sin(φ0) * Math.sin(φ) + Math.cos(φ0) * Math.cos(φ) * Math.cos(λ - λ0) > 0.05;
+      };
+
+      // Hub Việt Nam
+      if (isVisibleOnFront(VIETNAM_COORDS[0], VIETNAM_COORDS[1])) {
+        const pt = projection(VIETNAM_COORDS);
+        if (pt) {
+          ctx.beginPath();
+          ctx.arc(pt[0], pt[1], 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#22c55e';
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+          ctx.font = '700 10px Inter, sans-serif';
+          ctx.fillStyle = '#bbf7d0';
+          ctx.textAlign = 'center';
+          ctx.fillText('Việt Nam', pt[0], pt[1] - 9);
+        }
+      }
+
+      // Ghim các điểm đến quốc tế
+      INTL_COUNTRIES.forEach((c) => {
+        if (!isVisibleOnFront(c.lng, c.lat)) return;
+        const pt = projection([c.lng, c.lat]);
+        if (!pt) return;
+        const isActive = c.id === selectedCountry?.id;
+        if (isActive) {
+          ctx.beginPath();
+          ctx.arc(pt[0], pt[1], 11, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], isActive ? 6 : 4, 0, Math.PI * 2);
+        ctx.fillStyle = isActive ? '#fde047' : '#38bdf8';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.font = isActive ? '800 11px Inter, sans-serif' : '700 9.5px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isActive ? '#fde047' : '#e2e8f0';
+        ctx.fillText(c.name, pt[0], pt[1] - (isActive ? 11 : 8));
+      });
+
+      ctx.restore();
+      animId = requestAnimationFrame(draw);
+    };
+
+    animId = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(animId);
+  }, [autoSpin, selectedCountry, worldFeatures]);
+
+  // Xây dựng projection khớp vị trí chuột để hover & click chọn quốc gia trực tiếp trên quả cầu
+  const getProjectionAtCurrent = () => {
+    const { w, h } = sizeRef.current;
+    const cx = w / 2;
+    const cy = h / 2 - 14;
+    const radius = Math.min(w, h) * 0.41;
+    return geoOrthographic()
+      .scale(radius)
+      .translate([cx, cy])
+      .clipAngle(90)
+      .rotate([-rotRef.current.lng, -rotRef.current.lat, 0]);
+  };
+
+  const handlePointerDown = (e) => {
+    const clientX = e.clientX ?? e.touches?.[0]?.clientX ?? 0;
+    const clientY = e.clientY ?? e.touches?.[0]?.clientY ?? 0;
+    dragRef.current = {
+      active: true,
+      startX: clientX,
+      startY: clientY,
+      startLng: rotRef.current.lng,
+      startLat: rotRef.current.lat,
+      moved: false,
+    };
+    setAutoSpin(false);
+  };
+
+  const handlePointerMove = (e) => {
+    const clientX = e.clientX ?? e.touches?.[0]?.clientX ?? 0;
+    const clientY = e.clientY ?? e.touches?.[0]?.clientY ?? 0;
+
+    if (dragRef.current.active) {
+      const dx = clientX - dragRef.current.startX;
+      const dy = clientY - dragRef.current.startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        dragRef.current.moved = true;
+      }
+      const nextLng = dragRef.current.startLng - dx * 0.42;
+      const nextLat = Math.max(-65, Math.min(65, dragRef.current.startLat + dy * 0.42));
+      rotRef.current = { lng: nextLng, lat: nextLat };
+      targetRotRef.current = { lng: nextLng, lat: nextLat };
+      return;
     }
 
-    // Vẽ các quốc gia du lịch quốc tế
-    INTL_COUNTRIES.forEach((c) => {
-      const pt = project3D(c.lat, c.lng, rot.lng, rot.lat, R, cx, cy);
-      if (!pt.visible) return;
-      const isActive = c.id === selectedCountry.id;
+    // Hover: kiểm tra xem con trỏ đang trỏ vào quốc gia nào trên worldFeatures
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const proj = getProjectionAtCurrent();
+    const coords = proj.invert?.([x, y]);
+    if (!coords || Number.isNaN(coords[0])) {
+      if (hoveredName) setHoveredName('');
+      return;
+    }
+    const hit = worldFeatures.find((f) => geoContains(f, coords));
+    setHoveredName(hit?.properties?.name || '');
+  };
 
-      if (isActive) {
-        ctx.fillStyle = 'rgba(255, 94, 31, 0.28)';
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 14, 0, Math.PI * 2);
-        ctx.fill();
+  const handlePointerUp = (e) => {
+    const wasClick = dragRef.current.active && !dragRef.current.moved;
+    dragRef.current.active = false;
+    if (!wasClick) return;
+
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const clientX = e.clientX ?? e.changedTouches?.[0]?.clientX ?? 0;
+    const clientY = e.clientY ?? e.changedTouches?.[0]?.clientY ?? 0;
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+
+    const proj = getProjectionAtCurrent();
+
+    // 1. Ưu tiên kiểm tra click vào ghim thành phố/quốc gia tour
+    for (const c of INTL_COUNTRIES) {
+      const pt = proj([c.lng, c.lat]);
+      if (pt && Math.hypot(pt[0] - x, pt[1] - y) <= 22) {
+        onSelectCountry?.(c);
+        return;
       }
+    }
 
-      ctx.fillStyle = isActive ? '#ff5e1f' : '#38bdf8';
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, isActive ? 7 : 4.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = isActive ? '#fde047' : '#ffffff';
-      ctx.lineWidth = isActive ? 2.5 : 1.5;
-      ctx.stroke();
-
-      ctx.font = isActive ? 'bold 12px sans-serif' : '600 10.5px sans-serif';
-      ctx.fillStyle = isActive ? '#fde047' : '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.fillText(c.name, pt.x, pt.y - (isActive ? 11 : 8));
-    });
-  }, [rot, selectedCountry]);
-
-  const handleCanvasClick = (e) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    const mx = (e.clientX - rect.left) * scaleX;
-    const my = (e.clientY - rect.top) * scaleY;
-    const cx = canvas.width / 2;
-    const cy = canvas.height / 2;
-    const R = Math.min(canvas.width, canvas.height) * 0.41;
-
-    let best = null;
-    let bestDist = 26;
-    INTL_COUNTRIES.forEach((c) => {
-      const pt = project3D(c.lat, c.lng, rot.lng, rot.lat, R, cx, cy);
-      if (!pt.visible) return;
-      const d = Math.hypot(pt.x - mx, pt.y - my);
-      if (d < bestDist) {
-        bestDist = d;
-        best = c;
+    // 2. Nếu click trực tiếp vào đa giác quốc gia trên bản đồ thế giới -> chọn quốc gia tour tương ứng
+    const coords = proj.invert?.([x, y]);
+    if (coords && !Number.isNaN(coords[0])) {
+      const hit = worldFeatures.find((f) => geoContains(f, coords));
+      if (hit) {
+        const fid = String(hit.id || '').padStart(3, '0');
+        const matched = INTL_COUNTRIES.find((c) => c.isoIds?.includes(fid));
+        if (matched) {
+          onSelectCountry?.(matched);
+        }
       }
-    });
-    if (best) {
-      setAutoSpin(false);
-      onSelectCountry?.(best);
     }
   };
 
   return (
     <div
+      ref={containerRef}
       style={{
         position: 'relative',
-        background: 'radial-gradient(circle at 50% 45%, #111c3a 0%, #090f24 100%)',
-        border: '1px solid rgba(148, 163, 184, 0.25)',
-        borderRadius: '16px',
+        width: '100%',
         height,
+        borderRadius: '14px',
+        background: 'radial-gradient(circle at 50% 42%, #0f2942 0%, #091326 100%)',
+        border: '1px solid rgba(56, 189, 248, 0.25)',
         overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
+        userSelect: 'none',
       }}
     >
-      <div style={{ position: 'absolute', top: '10px', left: '12px', zIndex: 5, fontSize: '0.73rem', color: '#bae6fd', fontWeight: 700 }}>
-        🌍 Kéo xoay quả địa cầu hoặc bấm chọn quốc gia
-      </div>
-
-      <button
-        type="button"
-        onClick={() => setAutoSpin((s) => !s)}
+      {/* Thanh thông tin trên cùng */}
+      <div
         style={{
-          position: 'absolute', top: '10px', right: '12px', zIndex: 5,
-          background: 'rgba(15, 23, 42, 0.85)', color: '#fde047',
-          border: '1px solid rgba(253, 224, 71, 0.4)', borderRadius: '999px',
-          padding: '4px 10px', fontSize: '0.7rem', fontWeight: 700, cursor: 'pointer'
+          position: 'absolute',
+          top: '10px',
+          left: '12px',
+          right: '12px',
+          zIndex: 10,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '8px',
+          pointerEvents: 'none',
         }}
       >
-        {autoSpin ? '⏸ Tạm dừng xoay' : '▶ Tự xoay 3D'}
-      </button>
+        <div
+          style={{
+            background: 'rgba(15, 23, 42, 0.85)',
+            backdropFilter: 'blur(6px)',
+            border: '1px solid rgba(56, 189, 248, 0.3)',
+            borderRadius: '10px',
+            padding: '5px 10px',
+            fontSize: '0.74rem',
+            color: '#e2e8f0',
+            pointerEvents: 'auto',
+          }}
+        >
+          🌍 <strong style={{ color: '#fde047' }}>{selectedCountry?.name}</strong> •{' '}
+          <span style={{ color: '#7dd3fc' }}>{selectedCountry?.badge}</span>
+          {hoveredName && (
+            <span style={{ color: '#94a3b8', marginLeft: '6px' }}>({hoveredName})</span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setAutoSpin((s) => !s)}
+          style={{
+            pointerEvents: 'auto',
+            border: '1px solid rgba(255,255,255,0.2)',
+            background: autoSpin ? '#0284c7' : 'rgba(15,23,42,0.85)',
+            color: '#fff',
+            borderRadius: '999px',
+            padding: '5px 10px',
+            fontSize: '0.72rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          {autoSpin ? '⏸ Tạm dừng xoay' : '▶ Tự động xoay'}
+        </button>
+      </div>
 
       <canvas
         ref={canvasRef}
-        width={520}
-        height={320}
-        onMouseDown={(e) => {
-          setAutoSpin(false);
-          targetRotRef.current = null;
-          draggingRef.current = { active: true, lastX: e.clientX, lastY: e.clientY };
+        onMouseDown={handlePointerDown}
+        onMouseMove={handlePointerMove}
+        onMouseUp={handlePointerUp}
+        onMouseLeave={() => {
+          dragRef.current.active = false;
+          setHoveredName('');
         }}
-        onMouseMove={(e) => {
-          if (!draggingRef.current.active) return;
-          const dx = e.clientX - draggingRef.current.lastX;
-          const dy = e.clientY - draggingRef.current.lastY;
-          draggingRef.current.lastX = e.clientX;
-          draggingRef.current.lastY = e.clientY;
-          setRot((prev) => ({
-            lng: ((prev.lng - dx * 0.45 + 180) % 360) - 180,
-            lat: Math.max(-55, Math.min(55, prev.lat + dy * 0.35)),
-          }));
+        onTouchStart={handlePointerDown}
+        onTouchMove={handlePointerMove}
+        onTouchEnd={handlePointerUp}
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'block',
+          cursor: dragRef.current.active ? 'grabbing' : 'grab',
         }}
-        onMouseUp={() => { draggingRef.current.active = false; }}
-        onMouseLeave={() => { draggingRef.current.active = false; }}
-        onClick={handleCanvasClick}
-        style={{ width: '100%', height: '275px', cursor: 'grab', display: 'block', marginTop: '14px' }}
       />
 
-      {/* Khối hiển thị các Thành phố & Điểm đến nổi bật của quốc gia đang chọn */}
-      <div style={{
-        background: 'rgba(15, 23, 42, 0.9)',
-        borderTop: '1px solid rgba(56, 189, 248, 0.25)',
-        padding: '10px 14px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '6px',
-      }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
-          <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#ffffff' }}>
-            ✨ {selectedCountry.name} <span style={{ color: '#38bdf8', fontWeight: 600, fontSize: '0.75rem' }}>· {selectedCountry.badge}</span>
-          </span>
-        </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+      {/* Danh sách thành phố nổi bật của quốc gia đang chọn */}
+      {selectedCountry && (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: '10px',
+            left: '12px',
+            right: '12px',
+            zIndex: 10,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: '6px',
+            background: 'rgba(15, 23, 42, 0.85)',
+            border: '1px solid rgba(255,255,255,0.12)',
+            borderRadius: '10px',
+            padding: '6px 10px',
+            fontSize: '0.72rem',
+            color: '#cbd5e1',
+          }}
+        >
+          <span style={{ fontWeight: 700, color: '#fde047' }}>Điểm đến nổi bật:</span>
           {selectedCountry.cities.map((city) => (
             <span
               key={city}
               style={{
-                background: 'rgba(255, 94, 31, 0.18)',
-                color: '#fed7aa',
-                border: '1px solid rgba(255, 94, 31, 0.45)',
+                background: 'rgba(56, 189, 248, 0.16)',
+                color: '#e0f2fe',
+                border: '1px solid rgba(56, 189, 248, 0.32)',
                 borderRadius: '999px',
-                padding: '2px 9px',
-                fontSize: '0.72rem',
-                fontWeight: 700,
+                padding: '2px 8px',
+                fontWeight: 600,
               }}
             >
-              📍 {city}
+              {city}
             </span>
           ))}
         </div>
-      </div>
+      )}
     </div>
   );
 }

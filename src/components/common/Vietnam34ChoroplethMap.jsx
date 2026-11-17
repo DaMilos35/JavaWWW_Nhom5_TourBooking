@@ -209,24 +209,38 @@ export default function Vietnam34ChoroplethMap({
             );
           })}
 
-          {/* Quần đảo Hoàng Sa (Việt Nam) */}
-          <g transform="translate(415, 345)">
-            <circle cx="0" cy="0" r="2.8" fill="#38bdf8" stroke="#fde047" strokeWidth="1" />
-            <circle cx="9" cy="-4" r="2.2" fill="#38bdf8" stroke="#fde047" strokeWidth="0.8" />
-            <circle cx="6" cy="7" r="2" fill="#38bdf8" stroke="#fde047" strokeWidth="0.8" />
-            <circle cx="-7" cy="6" r="1.8" fill="#38bdf8" />
-            <text x="2" y="21" textAnchor="middle" fill="#7dd3fc" fontSize="9.5" fontWeight="700">
+          {/* Quần đảo Hoàng Sa (Việt Nam) - Click để xem tour Hoàng Sa */}
+          <g
+            transform="translate(415, 345)"
+            style={{ cursor: 'pointer' }}
+            onMouseEnter={() => setHovered({ id: 'hoangsa', name: 'Quần đảo Hoàng Sa (Việt Nam)', keyword: 'Hoàng Sa', region: 'Biển Đông' })}
+            onMouseLeave={() => setHovered(null)}
+            onClick={() => focusProvince({ id: 'hoangsa', name: 'Quần đảo Hoàng Sa', keyword: 'Hoàng Sa', region: 'Biển Đông', cx: 415, cy: 345 })}
+          >
+            <circle cx="0" cy="0" r="18" fill={selectedProvinceId === 'hoangsa' ? 'rgba(255, 94, 31, 0.25)' : 'rgba(56, 189, 248, 0.08)'} stroke={selectedProvinceId === 'hoangsa' ? '#fde047' : 'rgba(125,211,252,0.35)'} strokeDasharray="3 2" strokeWidth="1" />
+            <circle cx="0" cy="0" r="3.4" fill={selectedProvinceId === 'hoangsa' ? '#ff5e1f' : '#38bdf8'} stroke="#fde047" strokeWidth="1" />
+            <circle cx="9" cy="-4" r="2.3" fill={selectedProvinceId === 'hoangsa' ? '#ff5e1f' : '#38bdf8'} stroke="#fde047" strokeWidth="0.8" />
+            <circle cx="6" cy="7" r="2.1" fill={selectedProvinceId === 'hoangsa' ? '#ff5e1f' : '#38bdf8'} stroke="#fde047" strokeWidth="0.8" />
+            <circle cx="-7" cy="6" r="1.9" fill={selectedProvinceId === 'hoangsa' ? '#ff5e1f' : '#38bdf8'} />
+            <text x="2" y="25" textAnchor="middle" fill={selectedProvinceId === 'hoangsa' ? '#fde047' : '#7dd3fc'} fontSize="9.5" fontWeight="700">
               Hoàng Sa (VN)
             </text>
           </g>
 
-          {/* Quần đảo Trường Sa (Việt Nam) */}
-          <g transform="translate(430, 565)">
-            <circle cx="0" cy="0" r="2.8" fill="#38bdf8" stroke="#fde047" strokeWidth="1" />
-            <circle cx="11" cy="6" r="2.2" fill="#38bdf8" stroke="#fde047" strokeWidth="0.8" />
-            <circle cx="-9" cy="9" r="2" fill="#38bdf8" stroke="#fde047" strokeWidth="0.8" />
-            <circle cx="4" cy="-9" r="1.8" fill="#38bdf8" />
-            <text x="2" y="24" textAnchor="middle" fill="#7dd3fc" fontSize="9.5" fontWeight="700">
+          {/* Quần đảo Trường Sa (Việt Nam) - Click để xem tour Trường Sa */}
+          <g
+            transform="translate(430, 565)"
+            style={{ cursor: 'pointer' }}
+            onMouseEnter={() => setHovered({ id: 'truongsa', name: 'Quần đảo Trường Sa (Việt Nam)', keyword: 'Trường Sa', region: 'Biển Đông' })}
+            onMouseLeave={() => setHovered(null)}
+            onClick={() => focusProvince({ id: 'truongsa', name: 'Quần đảo Trường Sa', keyword: 'Trường Sa', region: 'Biển Đông', cx: 430, cy: 565 })}
+          >
+            <circle cx="0" cy="0" r="20" fill={selectedProvinceId === 'truongsa' ? 'rgba(255, 94, 31, 0.25)' : 'rgba(56, 189, 248, 0.08)'} stroke={selectedProvinceId === 'truongsa' ? '#fde047' : 'rgba(125,211,252,0.35)'} strokeDasharray="3 2" strokeWidth="1" />
+            <circle cx="0" cy="0" r="3.4" fill={selectedProvinceId === 'truongsa' ? '#ff5e1f' : '#38bdf8'} stroke="#fde047" strokeWidth="1" />
+            <circle cx="11" cy="6" r="2.3" fill={selectedProvinceId === 'truongsa' ? '#ff5e1f' : '#38bdf8'} stroke="#fde047" strokeWidth="0.8" />
+            <circle cx="-9" cy="9" r="2.1" fill={selectedProvinceId === 'truongsa' ? '#ff5e1f' : '#38bdf8'} stroke="#fde047" strokeWidth="0.8" />
+            <circle cx="4" cy="-9" r="1.9" fill={selectedProvinceId === 'truongsa' ? '#ff5e1f' : '#38bdf8'} />
+            <text x="2" y="28" textAnchor="middle" fill={selectedProvinceId === 'truongsa' ? '#fde047' : '#7dd3fc'} fontSize="9.5" fontWeight="700">
               Trường Sa (VN)
             </text>
           </g>

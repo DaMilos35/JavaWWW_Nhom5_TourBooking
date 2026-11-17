@@ -4391,7 +4391,7 @@
   },
   {
     "tour_id": 80,
-    "category_id": 8,
+    "category_id": 6,
     "provider_id": 4,
     "tour_name": "Du Thuyền 6 Sao Ambassador Cruise Vịnh Lan Hạ - Trực Thăng Ngắm Cảnh 3N2Đ",
     "description": "Hải trình quý tộc trên siêu du thuyền Ambassador lớn nhất Vịnh Hạ Long - Lan Hạ: trải nghiệm ngắm vịnh di sản từ trực thăng Bell 505 hiện đại, phòng Suite có ban công riêng view kỳ quan triệu năm và tiệc tôm hùm không giới hạn.",
@@ -4443,5 +4443,169 @@
     "end_date": "2026-12-09",
     "status": "ACTIVE",
     "rating": 4.9
+  },
+  {
+    "tour_id": 81,
+    "category_id": 8,
+    "provider_id": 4,
+    "tour_name": "Đài Loan: Đài Bắc - Phố Cổ Cửu Phần - Hồ Nhật Nguyệt - Cao Hùng 5N4Đ",
+    "description": "Khám phá Đài Loan rực rỡ sắc màu: check-in Tháp Taipei 101, thả đèn trời cầu phúc tại phố cổ Thập Phần, dạo bước Cửu Phần mộng mơ và du thuyền Hồ Nhật Nguyệt thơ mộng.",
+    "price": 14990000,
+    "original_price": 17500000,
+    "duration": 5,
+    "departure_location": "TP. Hồ Chí Minh",
+    "image_url": "https://images.unsplash.com/photo-1508248467877-aec1b08de376?q=80&w=1200",
+    "available_seats": 120,
+    "start_date": "2026-12-10",
+    "end_date": "2026-12-15",
+    "status": "ACTIVE",
+    "rating": 4.9,
+    "vehicle": "Máy bay khứ hồi EVA Air / China Airlines",
+    "hotel_star": 4,
+    "badge": "HOT ĐÀI LOAN",
+    "highlights": [
+      "Thả đèn trời ước nguyện tại Phố cổ Thập Phần (Shifen)",
+      "Ngắm toàn cảnh Đài Bắc từ Tòa tháp Taipei 101 biểu tượng",
+      "Du thuyền trên Hồ Nhật Nguyệt (Sun Moon Lake) - Nam Đầu",
+      "Thưởng thức ẩm thực chợ đêm Ximending & Trà sữa trân châu chính gốc"
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "TP.HCM - Sân Bay Đào Viên - Đài Bắc",
+        "content": "Đáp chuyến bay đến Đài Bắc, nhận phòng khách sạn 4 sao và tự do khám phá Chợ đêm Tây Môn Đinh (Ximending)."
+      },
+      {
+        "day": 2,
+        "title": "Phố Cổ Cửu Phần - Thác Thập Phần - Thả Đèn Trời",
+        "content": "Tham quan làng cổ Cửu Phần (Jiufen) trên sườn núi, thác nước Thập Phần và trải nghiệm thả đèn trời cầu bình an."
+      },
+      {
+        "day": 3,
+        "title": "Đài Bắc - Taipei 101 - Hồ Nhật Nguyệt (Nam Đầu)",
+        "content": "Chụp ảnh tại Taipei 101, di chuyển đến Nam Đầu ngồi du thuyền ngắm cảnh Hồ Nhật Nguyệt và viếng Văn Võ Miếu."
+      },
+      {
+        "day": 4,
+        "title": "Nam Đầu - Phật Quang Sơn Tự - Cao Hùng",
+        "content": "Chiêm bái kinh đô Phật giáo Phật Quang Sơn Tự uy nghiêm và dạo chợ đêm Lục Hợp tại thành phố cảng Cao Hùng."
+      },
+      {
+        "day": 5,
+        "title": "Cao Hùng - Đầm Liên Trì - Bay Về TP.HCM",
+        "content": "Tham quan Đầm Liên Trì, Xuân Thu Các và đáp chuyến bay trở về TP.HCM."
+      }
+    ],
+    "inclusions": [
+      "Vé máy bay khứ hồi có hành lý ký gửi 23kg",
+      "Khách sạn 4 sao trung tâm",
+      "Visa Quan Hồng Đài Loan trọn gói"
+    ],
+    "exclusions": [
+      "Tiền tip HDV địa phương (5 USD/ngày)",
+      "Chi tiêu cá nhân"
+    ]
+  },
+  {
+    "tour_id": 82,
+    "category_id": 1,
+    "provider_id": 2,
+    "tour_name": "Đà Nẵng - Nhà Trưng Bày Hoàng Sa - Đảo Lý Sơn: Hướng Về Hoàng Sa 3N2Đ",
+    "description": "Hành trình biển đảo thiêng liêng kết nối đất liền với hải đảo Tổ quốc: tham quan Nhà Trưng Bày Hoàng Sa tại Đà Nẵng, viếng tượng đài Hải Đội Hoàng Sa kiêm quản Bắc Hải tại Đảo Lý Sơn.",
+    "price": 5490000,
+    "original_price": 6390000,
+    "duration": 3,
+    "departure_location": "Đà Nẵng",
+    "image_url": "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?q=80&w=1200",
+    "available_seats": 80,
+    "start_date": "2026-12-12",
+    "end_date": "2026-12-15",
+    "status": "ACTIVE",
+    "rating": 5,
+    "vehicle": "Xe du lịch đời mới & Tàu cao tốc Lý Sơn",
+    "hotel_star": 4,
+    "badge": "BIỂN ĐẢO TỔ QUỐC",
+    "highlights": [
+      "Tham quan Nhà Trưng Bày Hoàng Sa (Sơn Trà, Đà Nẵng) với các tư liệu lịch sử quý giá",
+      "Dâng hương tại Tượng đài Hải đội Hoàng Sa kiêm quản Bắc Hải trên Đảo Lý Sơn",
+      "Check-in Cổng Tò Vò, Đỉnh Thới Lới và Đảo Bé An Bình nước trong vắt"
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Đà Nẵng - Nhà Trưng Bày Hoàng Sa - Bán Đảo Sơn Trà",
+        "content": "Tham quan Nhà Trưng Bày Hoàng Sa tìm hiểu lịch sử chủ quyền biển đảo Việt Nam, ngắm biển Mỹ Khê."
+      },
+      {
+        "day": 2,
+        "title": "Cảng Sa Kỳ - Đảo Lý Sơn - Tượng Đài Hải Đội Hoàng Sa",
+        "content": "Ra Đảo Lý Sơn bằng tàu cao tốc, dâng hương tại Khu tưởng niệm Hải đội Hoàng Sa và ngắm hoàng hôn Cổng Tò Vò."
+      },
+      {
+        "day": 3,
+        "title": "Đảo Bé An Bình - Đỉnh Thới Lới - Đà Nẵng",
+        "content": "Khám phá Đảo Bé bằng xe điện, tắm biển bãi Ngang và trở về đất liền."
+      }
+    ],
+    "inclusions": [
+      "Khách sạn 4 sao & resort biển",
+      "Vé tàu cao tốc khứ hồi",
+      "Vé tham quan trọn gói"
+    ],
+    "exclusions": [
+      "Vé máy bay đến Đà Nẵng",
+      "Chi tiêu cá nhân"
+    ]
+  },
+  {
+    "tour_id": 83,
+    "category_id": 1,
+    "provider_id": 3,
+    "tour_name": "Khánh Hòa - Cam Ranh - Tưởng Niệm Gạc Ma: Hướng Về Trường Sa 3N2Đ",
+    "description": "Hải trình ý nghĩa tại Khánh Hòa: dâng hương tại Khu Tưởng Niệm Chiến Sĩ Gạc Ma - Trường Sa, khám phá bán đảo Cam Ranh, Đảo Bình Ba và Vịnh Vĩnh Hy xanh ngọc bích.",
+    "price": 5890000,
+    "original_price": 6890000,
+    "duration": 3,
+    "departure_location": "Nha Trang",
+    "image_url": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200",
+    "available_seats": 75,
+    "start_date": "2026-12-14",
+    "end_date": "2026-12-17",
+    "status": "ACTIVE",
+    "rating": 5,
+    "vehicle": "Xe du lịch & Ca nô cao tốc",
+    "hotel_star": 4,
+    "badge": "TRƯỜNG SA THIÊNG LIÊNG",
+    "highlights": [
+      "Dâng hoa tưởng niệm tại Khu Tưởng Niệm Chiến Sĩ Gạc Ma (Trường Sa) tại Cam Lâm",
+      "Ngắm toàn cảnh Vịnh Cam Ranh & Đảo Bình Ba bằng ca nô cao tốc",
+      "Thưởng thức tiệc hải sản tôm hùm đặc sản vùng biển Khánh Hòa"
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Nha Trang - Khu Tưởng Niệm Chiến Sĩ Gạc Ma - Cam Ranh",
+        "content": "Đoàn viếng Khu Tưởng Niệm Chiến Sĩ Gạc Ma - Trường Sa, nghe thuyết minh về những người con giữ biển."
+      },
+      {
+        "day": 2,
+        "title": "Vịnh Cam Ranh - Đảo Bình Ba - Lặn Ngắm San Hô",
+        "content": "Đi ca nô ra Đảo Bình Ba, tắm biển Bãi Nồm và thưởng thức hải sản tươi sống."
+      },
+      {
+        "day": 3,
+        "title": "Chùa Ốc Từ Vân - Nha Trang",
+        "content": "Tham quan Chùa Từ Vân độc đáo bằng vỏ ốc san hô và mua đặc sản biển về làm quà."
+      }
+    ],
+    "inclusions": [
+      "Khách sạn 4 sao Cam Ranh / Nha Trang",
+      "Ca nô tham quan đảo",
+      "Các bữa ăn đặc sản biển"
+    ],
+    "exclusions": [
+      "Vé máy bay đến Cam Ranh",
+      "Chi tiêu cá nhân"
+    ]
   }
 ]
