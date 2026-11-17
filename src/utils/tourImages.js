@@ -15,7 +15,7 @@ export const DESTINATION_GALLERIES = {
       duration: '02:45'
     },
     photos: [
-      { url: 'https://images.unsplash.com/photo-1544644181-1484b3fdfc62?q=80&w=1200', title: 'Bãi Sao & Biển ngọc cát trắng Phú Quốc', tag: 'Điểm nhấn' },
+      { url: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?q=80&w=1200', title: 'Bãi Sao & Hoàng hôn biển ngọc Phú Quốc', tag: 'Điểm nhấn' },
       { url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200', title: 'Hòn Móng Tay - Lặn ngắm rạn san hô tự nhiên', tag: 'Cảnh quan' },
       { url: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?q=80&w=1200', title: 'Hoàng hôn triệu view tại Sunset Sanato', tag: 'Check-in' },
       { url: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1200', title: 'Phòng nghỉ hạng sang view biển resort 5 sao', tag: 'Phòng nghỉ' },
