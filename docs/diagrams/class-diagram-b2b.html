@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class Diagram — B2B Corporate Domain (Du Lịch Việt)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #ffffff;
+      color: #000000;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    h2 { font-size: 16px; font-weight: 700; margin-bottom: 16px; text-align: center; }
+    svg { max-width: 1120px; width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <h2>Sơ đồ Lớp Thực thể B2B Corporate (Class Diagram - JPA Entities)</h2>
+  <svg viewBox="0 0 1120 690" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="vp-comp" markerWidth="16" markerHeight="10" refX="0" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+        <polygon points="0 5, 8 0, 16 5, 8 10" fill="#000000"/>
+      </marker>
+      <marker id="vp-agg" markerWidth="16" markerHeight="10" refX="0" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+        <polygon points="0 5, 8 0, 16 5, 8 10" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+      </marker>
+    </defs>
+
+    <rect width="100%" height="100%" fill="#ffffff"/>
+
+    <!-- RELATIONSHIPS -->
+    <!-- Company (1) ◆-- (1) CreditLimit -->
+    <line x1="430" y1="130" x2="300" y2="130" stroke="#000000" stroke-width="1.2" marker-start="url(#vp-comp)"/>
+    <text x="408" y="122" font-size="11">1</text>
+    <text x="312" y="122" font-size="11">1</text>
+
+    <!-- Company (1) -- (1..*) TravelPolicy -->
+    <line x1="690" y1="130" x2="810" y2="130" stroke="#000000" stroke-width="1.2"/>
+    <text x="700" y="122" font-size="11">1</text>
+    <text x="784" y="122" font-size="11">1..*</text>
+
+    <!-- Company (1) ◆-- (0..*) CorporateUser -->
+    <polyline points="430,200 170,200 170,390" fill="none" stroke="#000000" stroke-width="1.2" marker-start="url(#vp-comp)"/>
+    <text x="410" y="192" font-size="11">1</text>
+    <text x="144" y="382" font-size="11">0..*</text>
+
+    <!-- Company (1) -- (0..*) CorporateBooking -->
+    <line x1="560" y1="250" x2="560" y2="390" stroke="#000000" stroke-width="1.2"/>
+    <text x="566" y="268" font-size="11">1</text>
+    <text x="566" y="382" font-size="11">0..*</text>
+
+    <!-- CorporateUser (1) -- (0..*) CorporateBooking -->
+    <line x1="300" y1="490" x2="430" y2="490" stroke="#000000" stroke-width="1.2"/>
+    <text x="310" y="482" font-size="11">1</text>
+    <text x="404" y="482" font-size="11">0..*</text>
+
+    <!-- TravelPolicy (1) -- (0..*) CorporateBooking -->
+    <polyline points="850,250 850,320 640,320 640,390" fill="none" stroke="#000000" stroke-width="1.2"/>
+    <text x="856" y="268" font-size="11">1</text>
+    <text x="646" y="382" font-size="11">0..*</text>
+
+    <!-- CorporateBooking (1) ◆-- (0..1) ApprovalRequest -->
+    <line x1="690" y1="490" x2="810" y2="490" stroke="#000000" stroke-width="1.2" marker-start="url(#vp-comp)"/>
+    <text x="708" y="482" font-size="11">1</text>
+    <text x="782" y="482" font-size="11">0..1</text>
+
+    <!-- CLASS: CreditLimit -->
+    <rect x="40" y="40" width="260" height="200" fill="#85d3f2" stroke="#000000" stroke-width="1.2"/>
+    <line x1="40" y1="68" x2="300" y2="68" stroke="#000000" stroke-width="1"/>
+    <line x1="40" y1="186" x2="300" y2="186" stroke="#000000" stroke-width="1"/>
+    <text x="170" y="59" font-size="13" font-weight="700" text-anchor="middle">CreditLimit</text>
+    <text x="48" y="86" font-size="11.5">-id: Long</text>
+    <text x="48" y="103" font-size="11.5">-company: Company</text>
+    <text x="48" y="120" font-size="11.5">-creditLimit: BigDecimal</text>
+    <text x="48" y="137" font-size="11.5">-usedCredit: BigDecimal</text>
+    <text x="48" y="154" font-size="11.5">-reservedCredit: BigDecimal</text>
+    <text x="48" y="171" font-size="11.5">-accountStatus: String</text>
+    <text x="48" y="204" font-size="11.5">+getAvailableCredit(): BigDecimal</text>
+    <text x="48" y="221" font-size="11.5">+refreshStatus(): void</text>
+
+    <!-- CLASS: Company -->
+    <rect x="430" y="40" width="260" height="210" fill="#85d3f2" stroke="#000000" stroke-width="1.2"/>
+    <line x1="430" y1="68" x2="690" y2="68" stroke="#000000" stroke-width="1"/>
+    <line x1="430" y1="204" x2="690" y2="204" stroke="#000000" stroke-width="1"/>
+    <text x="560" y="59" font-size="13" font-weight="700" text-anchor="middle">Company</text>
+    <text x="438" y="86" font-size="11.5">-id: Long</text>
+    <text x="438" y="103" font-size="11.5">-companyName: String</text>
+    <text x="438" y="120" font-size="11.5">-taxCode: String</text>
+    <text x="438" y="137" font-size="11.5">-emailDomain: String</text>
+    <text x="438" y="154" font-size="11.5">-kybStatus: String</text>
+    <text x="438" y="171" font-size="11.5">-paymentMethod: String</text>
+    <text x="438" y="188" font-size="11.5">-isActive: Boolean</text>
+    <text x="438" y="224" font-size="11.5">+preUpdate(): void</text>
+
+    <!-- CLASS: TravelPolicy -->
+    <rect x="810" y="40" width="270" height="210" fill="#85d3f2" stroke="#000000" stroke-width="1.2"/>
+    <line x1="810" y1="68" x2="1080" y2="68" stroke="#000000" stroke-width="1"/>
+    <line x1="810" y1="204" x2="1080" y2="204" stroke="#000000" stroke-width="1"/>
+    <text x="945" y="59" font-size="13" font-weight="700" text-anchor="middle">TravelPolicy</text>
+    <text x="818" y="86" font-size="11.5">-id: Long</text>
+    <text x="818" y="103" font-size="11.5">-company: Company</text>
+    <text x="818" y="120" font-size="11.5">-policyName: String</text>
+    <text x="818" y="137" font-size="11.5">-maxAmountPerTrip: BigDecimal</text>
+    <text x="818" y="154" font-size="11.5">-requireApprovalAbove: BigDecimal</text>
+    <text x="818" y="171" font-size="11.5">-maxHotelStar: Integer</text>
+    <text x="818" y="188" font-size="11.5">-isDefault: Boolean</text>
+    <text x="818" y="224" font-size="11.5">+preUpdate(): void</text>
+
+    <!-- CLASS: CorporateUser -->
+    <rect x="40" y="390" width="260" height="210" fill="#85d3f2" stroke="#000000" stroke-width="1.2"/>
+    <line x1="40" y1="418" x2="300" y2="418" stroke="#000000" stroke-width="1"/>
+    <line x1="40" y1="556" x2="300" y2="556" stroke="#000000" stroke-width="1"/>
+    <text x="170" y="409" font-size="13" font-weight="700" text-anchor="middle">CorporateUser</text>
+    <text x="48" y="436" font-size="11.5">-id: Long</text>
+    <text x="48" y="453" font-size="11.5">-user: User</text>
+    <text x="48" y="470" font-size="11.5">-company: Company</text>
+    <text x="48" y="487" font-size="11.5">-corpRole: String</text>
+    <text x="48" y="504" font-size="11.5">-employeeGrade: String</text>
+    <text x="48" y="521" font-size="11.5">-department: String</text>
+    <text x="48" y="538" font-size="11.5">-manager: CorporateUser</text>
+    <text x="48" y="576" font-size="11.5">+isManager(): Boolean</text>
+
+    <!-- CLASS: CorporateBooking -->
+    <rect x="430" y="390" width="260" height="210" fill="#85d3f2" stroke="#000000" stroke-width="1.2"/>
+    <line x1="430" y1="418" x2="690" y2="418" stroke="#000000" stroke-width="1"/>
+    <line x1="430" y1="556" x2="690" y2="556" stroke="#000000" stroke-width="1"/>
+    <text x="560" y="409" font-size="13" font-weight="700" text-anchor="middle">CorporateBooking</text>
+    <text x="438" y="436" font-size="11.5">-id: Long</text>
+    <text x="438" y="453" font-size="11.5">-bookingCode: String</text>
+    <text x="438" y="470" font-size="11.5">-company: Company</text>
+    <text x="438" y="487" font-size="11.5">-booker: CorporateUser</text>
+    <text x="438" y="504" font-size="11.5">-policy: TravelPolicy</text>
+    <text x="438" y="521" font-size="11.5">-finalAmount: BigDecimal</text>
+    <text x="438" y="538" font-size="11.5">-isOverPolicy: Boolean</text>
+    <text x="438" y="576" font-size="11.5">+preUpdate(): void</text>
+
+    <!-- CLASS: ApprovalRequest -->
+    <rect x="810" y="390" width="270" height="210" fill="#85d3f2" stroke="#000000" stroke-width="1.2"/>
+    <line x1="810" y1="418" x2="1080" y2="418" stroke="#000000" stroke-width="1"/>
+    <line x1="810" y1="556" x2="1080" y2="556" stroke="#000000" stroke-width="1"/>
+    <text x="945" y="409" font-size="13" font-weight="700" text-anchor="middle">ApprovalRequest</text>
+    <text x="818" y="436" font-size="11.5">-id: Long</text>
+    <text x="818" y="453" font-size="11.5">-approvalCode: String</text>
+    <text x="818" y="470" font-size="11.5">-booking: CorporateBooking</text>
+    <text x="818" y="487" font-size="11.5">-requester: CorporateUser</text>
+    <text x="818" y="504" font-size="11.5">-approver: CorporateUser</text>
+    <text x="818" y="521" font-size="11.5">-exceededAmount: BigDecimal</text>
+    <text x="818" y="538" font-size="11.5">-status: String</text>
+    <text x="818" y="576" font-size="11.5">+isTokenExpired(): Boolean</text>
+  </svg>
+</body>
+</html>

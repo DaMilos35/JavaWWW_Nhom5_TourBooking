@@ -20,7 +20,8 @@ import {
   FaCrown,
   FaGem,
   FaMedal,
-  FaSearch
+  FaSearch,
+  FaBuilding
 } from 'react-icons/fa';
 import './Navbar.css';
 
@@ -159,18 +160,11 @@ const Navbar = () => {
               </Link>
             </li>
             {user && (
-              <>
-                <li>
-                  <Link to="/wishlist" className={location.pathname === '/wishlist' ? 'active' : ''}>
-                    Đã lưu ({savedTours.length})
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/my-orders" className={location.pathname === '/my-orders' ? 'active' : ''}>
-                    Đơn &amp; Cọc
-                  </Link>
-                </li>
-              </>
+              <li>
+                <Link to="/wishlist" className={location.pathname === '/wishlist' ? 'active' : ''}>
+                  Đã lưu ({savedTours.length})
+                </Link>
+              </li>
             )}
           </ul>
 
@@ -183,6 +177,16 @@ const Navbar = () => {
               className="btn btn-outline admin-quick-btn"
             >
               <FaShieldAlt /> Quản Trị
+            </Link>
+          )}
+
+          {/* Nút Đơn & Cọc đính riêng ở góc phải (giống Admin) */}
+          {user && (
+            <Link
+              to={(user.accountType === 'ENTERPRISE' || (user.username || '').includes('corp')) ? '/b2b-portal' : '/my-orders'}
+              className="btn btn-outline admin-quick-btn"
+            >
+              <FaBuilding /> Đơn &amp; Cọc
             </Link>
           )}
 
@@ -321,7 +325,17 @@ const Navbar = () => {
                       <FaCog /> <span>Trang Quản Trị Hệ Thống</span>
                     </Link>
                   )}
-                  <Link to="/my-orders" className="dropdown-item" role="menuitem" onClick={() => setOpenPanel(null)}>
+                  {(canAccessAdmin || user.accountType === 'ENTERPRISE' || (user.username || '').includes('corp')) && (
+                    <Link to="/b2b-portal" className="dropdown-item" role="menuitem" onClick={() => setOpenPanel(null)}>
+                      <FaBuilding /> <span>Cổng Điều Khiển B2B</span>
+                    </Link>
+                  )}
+                  <Link
+                    to={(user.accountType === 'ENTERPRISE' || (user.username || '').includes('corp')) ? '/b2b-portal' : '/my-orders'}
+                    className="dropdown-item"
+                    role="menuitem"
+                    onClick={() => setOpenPanel(null)}
+                  >
                     <FaClipboardList /> <span>Lịch Sử Đặt Tour</span>
                   </Link>
                   <Link to="/wishlist" className="dropdown-item" role="menuitem" onClick={() => setOpenPanel(null)}>

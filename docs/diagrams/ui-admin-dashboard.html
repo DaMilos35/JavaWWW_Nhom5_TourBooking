@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hình 3.16 · Giao diện Admin Dashboard — Du Lịch Việt</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif; background: #e9ecef; color: #14171a;
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    }
+    .caption { font-size: 13px; font-weight: 700; color: #2d3339; margin-bottom: 12px; }
+    .browser { width: 1200px; background: #f8fafc; border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; box-shadow: 0 20px 50px rgba(15,23,42,0.14); }
+    .chrome-bar { height: 40px; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; padding: 0 16px; gap: 14px; }
+    .dots { display: flex; gap: 7px; } .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot.r { background: #ef4444; } .dot.y { background: #f59e0b; } .dot.g { background: #10b981; }
+    .url-bar { flex: 1; max-width: 520px; height: 26px; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; display: flex; align-items: center; padding: 0 14px; font-size: 12px; color: #475569; }
+    .layout { display: grid; grid-template-columns: 240px 1fr; min-height: 640px; }
+    .sidebar { background: #0f172a; color: #cbd5e1; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .side-brand { color: #fff; font-size: 16px; font-weight: 800; padding: 6px 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 8px; }
+    .side-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: #64748b; padding: 6px 12px; }
+    .side-item { padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; display: flex; justify-content: space-between; align-items: center; }
+    .side-item.active { background: #0194f3; color: #fff; font-weight: 600; }
+    .side-badge { background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .content { padding: 24px 30px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+    .topbar h1 { font-size: 20px; font-weight: 700; color: #0f172a; }
+    .admin-pill { background: #fff; border: 1px solid #e2e8f0; padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+    .kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; }
+    .kpi-label { font-size: 11.5px; font-weight: 600; color: #64748b; margin-bottom: 6px; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+    .kpi-sub { font-size: 11.5px; font-weight: 600; color: #10b981; }
+    .mid-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 18px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; }
+    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 16px; color: #0f172a; }
+    .bars { height: 190px; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; padding-top: 20px; border-bottom: 1px solid #e2e8f0; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .bar { width: 100%; max-width: 36px; border-radius: 6px 6px 0 0; background: #bae6fd; }
+    .bar.active { background: #0194f3; }
+    .bar-lbl { font-size: 11px; color: #64748b; font-weight: 600; padding-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; padding: 10px 8px; color: #64748b; font-size: 11px; text-transform: uppercase; border-bottom: 1px solid #e2e8f0; }
+    td { padding: 11px 8px; border-bottom: 1px solid #f1f5f9; color: #1e293b; }
+    .st { padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+    .st.ok { background: #d1fae5; color: #065f46; }
+    .st.pend { background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+  <div class="caption">Hình 3.16: Giao diện Bảng điều khiển quản trị trung tâm (Admin Dashboard)</div>
+  <div class="browser">
+    <div class="chrome-bar">
+      <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+      <div class="url-bar">https://dulichviet.vn/admin</div>
+    </div>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="side-brand">Admin Panel</div>
+        <div class="side-label">QUẢN TRỊ HỆ THỐNG</div>
+        <div class="side-item active"><span>Dashboard</span></div>
+        <div class="side-item"><span>Quản Lý Tour</span></div>
+        <div class="side-item"><span>Danh Mục</span></div>
+        <div class="side-item"><span>Đơn Hàng</span><span class="side-badge">4</span></div>
+        <div class="side-item"><span>Khách Hàng</span></div>
+        <div class="side-item"><span>B2B Doanh Nghiệp</span></div>
+        <div class="side-item"><span>Kiến Trúc &amp; AST</span></div>
+        <div class="side-item"><span>Replica Design</span></div>
+      </aside>
+      <main class="content">
+        <div class="topbar">
+          <h1>Bảng điều khiển quản trị trung tâm</h1>
+          <div class="admin-pill">Quản trị viên: Vũ Trần Đức Nghĩa (ADMIN)</div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Tổng Doanh Thu (Tháng 10)</div>
+            <div class="kpi-val" style="color:#0194f3;">560.000.000 ₫</div>
+            <div class="kpi-sub">+24% so với tháng trước</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Tổng Đơn Đặt Tour</div>
+            <div class="kpi-val">62 đơn</div>
+            <div class="kpi-sub">4 đơn chờ xác nhận</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Tour Đang Mở Bán</div>
+            <div class="kpi-val">80 tuyến</div>
+            <div class="kpi-sub">8 danh mục chuẩn OTA</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Khách Hàng Hệ Thống</div>
+            <div class="kpi-val">142 tài khoản</div>
+            <div class="kpi-sub">Cá nhân &amp; B2B</div>
+          </div>
+        </div>
+        <div class="mid-grid">
+          <div class="card">
+            <div class="card-title">Biểu đồ Doanh thu 6 tháng gần nhất</div>
+            <div class="bars">
+              <div class="bar-col"><div class="bar" style="height:55%;"></div><span class="bar-lbl">T5</span></div>
+              <div class="bar-col"><div class="bar" style="height:74%;"></div><span class="bar-lbl">T6</span></div>
+              <div class="bar-col"><div class="bar" style="height:96%;"></div><span class="bar-lbl">T7</span></div>
+              <div class="bar-col"><div class="bar" style="height:84%;"></div><span class="bar-lbl">T8</span></div>
+              <div class="bar-col"><div class="bar" style="height:64%;"></div><span class="bar-lbl">T9</span></div>
+              <div class="bar-col"><div class="bar active" style="height:80%;"></div><span class="bar-lbl">T10</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Danh sách đơn đặt tour mới nhất</div>
+            <table>
+              <thead><tr><th>Mã</th><th>Khách hàng</th><th>Tuyến tour</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
+              <tbody>
+                <tr><td>#101</td><td>Nguyễn Văn Hùng</td><td>Đà Nẵng - Hội An 4N3Đ</td><td><strong>9.780.000 ₫</strong></td><td><span class="st ok">CONFIRMED</span></td></tr>
+                <tr><td>#102</td><td>Trần Thị Mai</td><td>Phú Quốc - Sunset Town 3N2Đ</td><td><strong>11.300.000 ₫</strong></td><td><span class="st pend">PENDING</span></td></tr>
+                <tr><td>#103</td><td>Lê Hoàng Nam</td><td>Hà Giang - Mã Pí Lèng 4N3Đ</td><td><strong>8.900.000 ₫</strong></td><td><span class="st ok">CONFIRMED</span></td></tr>
+                <tr><td>#104</td><td>Phạm Thu Trang</td><td>Thái Lan - Bangkok 5N4Đ</td><td><strong>13.980.000 ₫</strong></td><td><span class="st ok">CONFIRMED</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
+

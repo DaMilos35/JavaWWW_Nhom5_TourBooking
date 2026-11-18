@@ -473,6 +473,7 @@ public class OrderService {
         }
 
         TourOrder savedOrder = orderRepository.save(order);
+        String datePart = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("ddMMyyyy"));
         String standardContractCode = String.format("HD-%s-%03d", datePart, savedOrder.getId());
         if (!standardContractCode.equals(savedOrder.getOrderCode())) {
             savedOrder.setOrderCode(standardContractCode);

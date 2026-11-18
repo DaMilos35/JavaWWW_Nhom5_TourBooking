@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hình 3.17 · Quản trị Tour &amp; Cảnh báo Xóa an toàn (Safe Delete)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif; background: #e9ecef; color: #14171a;
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    }
+    .caption { font-size: 13px; font-weight: 700; color: #2d3339; margin-bottom: 12px; }
+    .browser { width: 1200px; background: #f8fafc; border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; box-shadow: 0 20px 50px rgba(15,23,42,0.14); }
+    .chrome-bar { height: 40px; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; padding: 0 16px; gap: 14px; }
+    .dots { display: flex; gap: 7px; } .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot.r { background: #ef4444; } .dot.y { background: #f59e0b; } .dot.g { background: #10b981; }
+    .url-bar { flex: 1; max-width: 520px; height: 26px; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; display: flex; align-items: center; padding: 0 14px; font-size: 12px; color: #475569; }
+    .layout { display: grid; grid-template-columns: 240px 1fr; min-height: 600px; }
+    .sidebar { background: #0f172a; color: #cbd5e1; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .side-brand { color: #fff; font-size: 16px; font-weight: 800; padding: 6px 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 8px; }
+    .side-item { padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+    .side-item.active { background: #0194f3; color: #fff; font-weight: 600; }
+    .content { padding: 24px 30px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .header-row h1 { font-size: 20px; font-weight: 700; color: #0f172a; }
+    .btn-add { background: #0194f3; color: #fff; border: none; border-radius: 8px; padding: 9px 16px; font-size: 12.5px; font-weight: 600; }
+    .table-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; margin-bottom: 22px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 12px 14px; background: #f8fafc; color: #475569; font-size: 11px; text-transform: uppercase; border-bottom: 1px solid #e2e8f0; }
+    td { padding: 13px 14px; border-bottom: 1px solid #f1f5f9; }
+    .pill { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #d1fae5; color: #065f46; }
+    .btn-act { padding: 5px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; border: 1px solid #cbd5e1; background: #fff; margin-right: 4px; }
+    .btn-del { border-color: #fecaca; color: #dc2626; background: #fef2f2; }
+    /* Safe Delete Alert Box */
+    .safe-delete-box {
+      background: #fef2f2; border: 1.5px solid #ef4444; border-radius: 12px; padding: 20px 24px;
+      display: flex; justify-content: space-between; align-items: center; gap: 20px;
+    }
+    .sd-title { font-size: 14px; font-weight: 800; color: #b91c1c; margin-bottom: 6px; }
+    .sd-desc { font-size: 13px; color: #7f1d1d; line-height: 1.55; }
+    .btn-ok { background: #dc2626; color: #fff; border: none; border-radius: 8px; padding: 10px 22px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="caption">Hình 3.17: Giao diện Quản trị Tour và Cảnh báo Xóa an toàn (Safe Delete Enforcement)</div>
+  <div class="browser">
+    <div class="chrome-bar">
+      <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+      <div class="url-bar">https://dulichviet.vn/admin/tours</div>
+    </div>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="side-brand">Admin Panel</div>
+        <div class="side-item">Dashboard</div>
+        <div class="side-item active">Quản Lý Tour</div>
+        <div class="side-item">Danh Mục</div>
+        <div class="side-item">Đơn Hàng</div>
+        <div class="side-item">Khách Hàng</div>
+        <div class="side-item">B2B Doanh Nghiệp</div>
+      </aside>
+      <main class="content">
+        <div class="header-row">
+          <h1>Quản lý Danh sách Tour &amp; Kiểm tra Safe Delete</h1>
+          <button class="btn-add">+ Thêm Tour Mới</button>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Tên Tuyến Tour</th><th>Danh Mục</th><th>Giá Bán</th><th>Chỗ Trống</th><th>Đơn Hàng</th><th>Trạng Thái</th><th>Thao Tác</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>#1</td><td><strong>Phú Quốc 3N2Đ Thị Trấn Hoàng Hôn</strong></td><td>Biển Đảo</td><td>5.490.000 ₫</td><td>18 chỗ</td><td>12 đơn</td>
+                <td><span class="pill">ACTIVE</span></td>
+                <td><button class="btn-act">Sửa</button><button class="btn-act btn-del">Xóa</button></td>
+              </tr>
+              <tr>
+                <td>#2</td><td><strong>Đà Nẵng – Bà Nà Hills – Hội An 4N3Đ</strong></td><td>Di Sản</td><td>4.890.000 ₫</td><td>15 chỗ</td><td>8 đơn</td>
+                <td><span class="pill">ACTIVE</span></td>
+                <td><button class="btn-act">Sửa</button><button class="btn-act btn-del">Xóa</button></td>
+              </tr>
+              <tr>
+                <td>#7</td><td><strong>Du Thuyền 5 Sao (Tour Demo Rỗng)</strong></td><td>Du Thuyền</td><td>9.900.000 ₫</td><td>20 chỗ</td><td>0 đơn</td>
+                <td><span class="pill">ACTIVE</span></td>
+                <td><button class="btn-act">Sửa</button><button class="btn-act" style="color:#059669;border-color:#a7f3d0;">Xóa sạch OK</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="safe-delete-box">
+          <div>
+            <div class="sd-title">CẢNH BÁO RÀNG BUỘC TOÀN VẸN DỮ LIỆU (SAFE DELETE · HTTP 400)</div>
+            <div class="sd-desc">
+              Không thể xóa Tour ID #1 ("Phú Quốc 3N2Đ Thị Trấn Hoàng Hôn") vì tour đã phát sinh <strong>12 đơn hàng</strong> trong lịch sử giao dịch!<br>
+              Hệ thống đã chặn lệnh <code>DELETE</code> để bảo toàn khóa ngoại MariaDB. Vui lòng chuyển trạng thái sang <strong>INACTIVE</strong> nếu muốn tạm ngưng nhận khách.
+            </div>
+          </div>
+          <button class="btn-ok">Đã Hiểu &amp; Đóng</button>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
+

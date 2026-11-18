@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hình 3.14 · Giao diện Trang chủ Web Desktop PC/Laptop — Du Lịch Việt</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #e9ecef; color: #14171a;
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    }
+    .caption { font-size: 13px; font-weight: 700; color: #2d3339; margin-bottom: 12px; }
+    .browser {
+      width: 1200px; background: #faf8f5; border-radius: 12px; overflow: hidden;
+      border: 1px solid #cbd5e1; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+    }
+    .chrome-bar {
+      height: 40px; background: #f1f5f9; border-bottom: 1px solid #e2e8f0;
+      display: flex; align-items: center; padding: 0 16px; gap: 14px;
+    }
+    .dots { display: flex; gap: 7px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot.r { background: #ef4444; } .dot.y { background: #f59e0b; } .dot.g { background: #10b981; }
+    .url-bar {
+      flex: 1; max-width: 520px; height: 26px; background: #ffffff; border: 1px solid #cbd5e1;
+      border-radius: 999px; display: flex; align-items: center; padding: 0 14px; font-size: 12px; color: #475569;
+    }
+    /* Navbar */
+    .navbar {
+      height: 64px; background: rgba(255,255,255,0.95); border-bottom: 1px solid #ede9e3;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 40px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; color: #0194f3; letter-spacing: -0.02em; }
+    .brand-badge { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #0194f3, #0284c7); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; }
+    .nav-links { display: flex; gap: 28px; font-size: 13.5px; font-weight: 600; color: #2d3339; }
+    .nav-links span.active { color: #0194f3; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .btn-ghost { padding: 7px 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; font-size: 12.5px; font-weight: 600; color: #2d3339; }
+    .btn-primary { padding: 8px 18px; border-radius: 8px; background: #0194f3; color: #fff; font-size: 12.5px; font-weight: 600; border: none; }
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0284c7 100%);
+      padding: 44px 40px 54px; color: #fff; position: relative;
+    }
+    .hero-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #7dd3fc; margin-bottom: 10px; }
+    .hero h1 { font-family: 'Playfair Display', Georgia, serif; font-size: 32px; font-weight: 700; line-height: 1.2; margin-bottom: 10px; }
+    .hero p { font-size: 14px; color: #cbd5e1; margin-bottom: 24px; max-width: 680px; }
+    .search-box {
+      background: #ffffff; border-radius: 14px; padding: 10px; display: grid;
+      grid-template-columns: 2fr 1.2fr 1.2fr auto; gap: 10px; box-shadow: 0 16px 36px rgba(15,23,42,0.22);
+    }
+    .search-field {
+      border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .search-field label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+    .search-field span { font-size: 13px; font-weight: 500; color: #1e293b; }
+    .btn-search {
+      background: #ff5e1f; color: #fff; border: none; border-radius: 10px;
+      padding: 0 26px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    /* Section */
+    .section { padding: 30px 40px 36px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .section-title { font-size: 20px; font-weight: 700; color: #14171a; display: flex; align-items: center; gap: 12px; }
+    .countdown { background: #fee2e2; color: #dc2626; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .card {
+      background: #ffffff; border: 1px solid #ede9e3; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 4px 18px rgba(20,23,26,0.05); display: flex; flex-direction: column;
+    }
+    .card-img { height: 158px; position: relative; background: linear-gradient(120deg, #0284c7, #38bdf8); display: flex; align-items: flex-end; padding: 12px; color: #fff; }
+    .card-img.c2 { background: linear-gradient(120deg, #0f766e, #2dd4bf); }
+    .card-img.c3 { background: linear-gradient(120deg, #b45309, #fbbf24); }
+    .badge { position: absolute; top: 12px; left: 12px; background: #ff5e1f; color: #fff; font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .rating { position: absolute; top: 12px; right: 12px; background: rgba(15,23,42,0.72); color: #fde047; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .card-title { font-size: 14.5px; font-weight: 700; color: #14171a; line-height: 1.38; }
+    .amenities { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 11px; background: #f5f2eb; color: #3d434a; padding: 4px 8px; border-radius: 6px; font-weight: 500; }
+    .card-footer {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid #f1f5f9;
+      display: flex; justify-content: space-between; align-items: flex-end;
+    }
+    .price-stack { display: flex; flex-direction: column; }
+    .price-old { font-size: 11px; color: #8a929c; text-decoration: line-through; }
+    .price-now { font-size: 17px; font-weight: 800; color: #ff5e1f; line-height: 1.2; }
+    .price-unit { font-size: 11px; color: #5e6670; font-weight: 500; }
+    .btn-book { background: #0194f3; color: #fff; border: none; border-radius: 8px; padding: 9px 15px; font-size: 12.5px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="caption">Hình 3.14: Giao diện Trang chủ Web Desktop PC/Laptop (Hero Banner &amp; Bộ lọc — Du Lịch Việt)</div>
+  <div class="browser">
+    <div class="chrome-bar">
+      <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+      <div class="url-bar">https://dulichviet.vn/</div>
+    </div>
+    <header class="navbar">
+      <div class="brand"><div class="brand-badge">DV</div> DU LỊCH VIỆT</div>
+      <nav class="nav-links">
+        <span class="active">Trang Chủ</span>
+        <span>Khám Phá Tour</span>
+        <span>Đoàn B2B</span>
+        <span>Trung Tâm Hỗ Trợ</span>
+      </nav>
+      <div class="nav-actions">
+        <div class="btn-ghost">Giỏ hàng (2)</div>
+        <div class="btn-primary">Đăng Nhập</div>
+      </div>
+    </header>
+    <section class="hero">
+      <div class="hero-kicker">TRAVELOKA OTA 2026 · SMART AI SEARCH</div>
+      <h1>Khám phá vẻ đẹp bất tận của Việt Nam &amp; Thế giới</h1>
+      <p>40+ hành trình thực tế chuẩn OTA · Chiết khấu đoàn doanh nghiệp B2B lên tới 10% · Tư vấn thông minh 24/7 cùng Google Gemini AI.</p>
+      <div class="search-box">
+        <div class="search-field">
+          <label>Điểm đến hoặc mong muốn (AI Semantic)</label>
+          <span>Tour nghỉ dưỡng Phú Quốc cho gia đình 4 người...</span>
+        </div>
+        <div class="search-field">
+          <label>Danh mục tour</label>
+          <span>Biển Đảo &amp; Nghỉ Dưỡng</span>
+        </div>
+        <div class="search-field">
+          <label>Ngân sách dự kiến</label>
+          <span>3.000.000 ₫ – 6.000.000 ₫</span>
+        </div>
+        <button class="btn-search">Tìm kiếm</button>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <div class="section-title">
+          Ưu Đãi Chớp Nhoáng Hôm Nay
+          <span class="countdown">Còn 08:42:15</span>
+        </div>
+        <span style="font-size:13px;font-weight:600;color:#0194f3;">Xem tất cả 40 tour →</span>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-img">
+            <span class="badge">Bán chạy nhất</span>
+            <span class="rating">★ 4.9 (148)</span>
+            <span style="font-size:11.5px;font-weight:600;">Phú Quốc · 3 Ngày 2 Đêm</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Phú Quốc 3N2Đ: Thị Trấn Hoàng Hôn – Cáp Treo Hòn Thơm – Cano 3 Đảo</div>
+            <div class="amenities">
+              <span class="chip">Vietnam Airlines</span>
+              <span class="chip">KS 4 sao biển</span>
+              <span class="chip">Từ TP.HCM</span>
+            </div>
+            <div class="card-footer">
+              <div class="price-stack">
+                <span class="price-old">6.290.000 ₫</span>
+                <span class="price-now">5.490.000 ₫</span>
+                <span class="price-unit">/ khách</span>
+              </div>
+              <button class="btn-book">Xem &amp; Đặt ngay</button>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img c2">
+            <span class="badge">Giảm 15%</span>
+            <span class="rating">★ 4.8 (96)</span>
+            <span style="font-size:11.5px;font-weight:600;">Đà Nẵng – Hội An · 4N3Đ</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Đà Nẵng – Bà Nà Hills – Phố Cổ Hội An – Rừng Dừa Bảy Mẫu 4N3Đ</div>
+            <div class="amenities">
+              <span class="chip">Bamboo Airways</span>
+              <span class="chip">Resort 5 sao</span>
+              <span class="chip">Từ Hà Nội</span>
+            </div>
+            <div class="card-footer">
+              <div class="price-stack">
+                <span class="price-old">5.800.000 ₫</span>
+                <span class="price-now">4.890.000 ₫</span>
+                <span class="price-unit">/ khách</span>
+              </div>
+              <button class="btn-book">Xem &amp; Đặt ngay</button>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img c3">
+            <span class="badge">Đoàn B2B -10%</span>
+            <span class="rating">★ 4.9 (112)</span>
+            <span style="font-size:11.5px;font-weight:600;">Vịnh Hạ Long · 2N1Đ</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Vịnh Hạ Long 2N1Đ: Du Thuyền 5 Sao Ambassador &amp; Hang Sửng Sốt</div>
+            <div class="amenities">
+              <span class="chip">Limousine VIP</span>
+              <span class="chip">Du thuyền 5 sao</span>
+              <span class="chip">Từ Hà Nội</span>
+            </div>
+            <div class="card-footer">
+              <div class="price-stack">
+                <span class="price-old">4.500.000 ₫</span>
+                <span class="price-now">3.850.000 ₫</span>
+                <span class="price-unit">/ khách</span>
+              </div>
+              <button class="btn-book">Xem &amp; Đặt ngay</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
+

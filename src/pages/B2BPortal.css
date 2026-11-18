@@ -1,0 +1,283 @@
+/* B2BPortal.css — Unslopped B2B Control Center */
+
+.b2b-shell {
+  display: flex;
+  height: 100vh;
+  background: #f8fafc;
+  color: #14171a;
+  overflow: hidden;
+  font-family: var(--font-sans, 'Be Vietnam Pro', system-ui, sans-serif);
+}
+
+/* Sidebar */
+.b2b-sidebar {
+  width: 248px;
+  background: #11161f;
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  transition: width 0.2s ease;
+}
+
+.b2b-sidebar.closed {
+  width: 68px;
+}
+
+.b2b-brand {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  text-decoration: none;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+}
+
+.b2b-brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #0194f3;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.b2b-nav-section {
+  padding: 20px 16px 8px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.b2b-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 10px;
+  flex: 1;
+}
+
+.b2b-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  width: 100%;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.b2b-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+}
+
+.b2b-nav-btn.active {
+  background: rgba(1, 148, 243, 0.16);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.b2b-nav-btn.active .b2b-nav-icon {
+  color: #38bdf8;
+}
+
+.b2b-nav-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9375rem;
+  flex-shrink: 0;
+}
+
+.b2b-nav-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.b2b-nav-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.10);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.b2b-sidebar-footer {
+  padding: 12px 10px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.b2b-nav-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+}
+
+/* Main Workspace */
+.b2b-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+}
+
+.b2b-topbar {
+  height: 56px;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(20, 23, 26, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+
+.b2b-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.b2b-toggle-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(20, 23, 26, 0.10);
+  background: #ffffff;
+  color: #5e6670;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.b2b-toggle-btn:hover {
+  background: #f8fafc;
+  color: #14171a;
+}
+
+.b2b-breadcrumb {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #5e6670;
+}
+
+.b2b-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 23, 26, 0.08);
+  background: #f8fafc;
+}
+
+.b2b-user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #14171a;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.b2b-user-name {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #14171a;
+}
+
+.b2b-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 32px 40px;
+}
+
+.b2b-container {
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+/* Stat Cards — clean numbers, no decorative icons */
+.b2b-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.b2b-kpi-card {
+  background: #ffffff;
+  border: 1px solid rgba(20, 23, 26, 0.08);
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.b2b-kpi-card:hover {
+  border-color: rgba(20, 23, 26, 0.20);
+}
+
+.b2b-kpi-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #5e6670;
+  margin-bottom: 8px;
+}
+
+.b2b-kpi-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #14171a;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.b2b-kpi-meta {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-top: 6px;
+}
+
+@media (max-width: 960px) {
+  .b2b-kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+

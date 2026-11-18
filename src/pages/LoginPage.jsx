@@ -19,6 +19,13 @@ import {
 } from 'react-icons/fa';
 import './AuthPages.css';
 
+const getDefaultRedirect = (u, fromPath) => {
+  if (fromPath) return fromPath;
+  if (u?.role === 'ADMIN') return '/admin';
+  if (u?.accountType === 'ENTERPRISE' || (u?.username || '').includes('corp')) return '/b2b-portal';
+  return '/';
+};
+
 const LoginPage = () => {
   const [credentials, setCredentials] = useState({ username: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
@@ -30,12 +37,10 @@ const LoginPage = () => {
   const { login, socialLogin, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  // Chuyển hướng an toàn sau khi đã đăng nhập (tránh navigate cứng '/' đè lên '/admin')
+  // Chuyển hướng an toàn sau khi đã đăng nhập (tránh navigate cứng '/' đè lên '/admin' hoặc '/b2b-portal')
   useEffect(() => {
     if (user) {
-      const redirectPath = location.state?.from?.pathname 
-        || (user.role === 'ADMIN' ? '/admin' : '/');
-      navigate(redirectPath, { replace: true });
+      navigate(getDefaultRedirect(user, location.state?.from?.pathname), { replace: true });
     }
   }, [user, navigate, location.state]);
 
@@ -88,10 +93,7 @@ const LoginPage = () => {
         }
         
         // Chuyển hướng thông minh: ưu tiên trang trước đó người dùng đang xem (ví dụ: /checkout, /tours/1)
-        const redirectPath = location.state?.from?.pathname 
-          || (result.user.role === 'ADMIN' ? '/admin' : '/');
-          
-        navigate(redirectPath, { replace: true });
+        navigate(getDefaultRedirect(result.user, location.state?.from?.pathname), { replace: true });
       } else {
         toast.error(result.error);
       }
@@ -361,7 +363,7 @@ const LoginPage = () => {
                   const res = await socialLogin('google', socialAccountType);
                   if (res.success) {
                     toast.success(`Đã đăng nhập Google (${socialAccountType === 'ENTERPRISE' ? 'Doanh nghiệp B2B' : 'Cá nhân'})!`);
-                    navigate(location.state?.from?.pathname || '/', { replace: true });
+                    navigate(getDefaultRedirect(res.user || { accountType: socialAccountType }, location.state?.from?.pathname), { replace: true });
                   }
                 }}
                 style={{
@@ -378,7 +380,7 @@ const LoginPage = () => {
                   const res = await socialLogin('facebook', socialAccountType);
                   if (res.success) {
                     toast.success(`Đã đăng nhập Facebook (${socialAccountType === 'ENTERPRISE' ? 'Doanh nghiệp B2B' : 'Cá nhân'})!`);
-                    navigate(location.state?.from?.pathname || '/', { replace: true });
+                    navigate(getDefaultRedirect(res.user || { accountType: socialAccountType }, location.state?.from?.pathname), { replace: true });
                   }
                 }}
                 style={{

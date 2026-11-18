@@ -17,10 +17,10 @@ const STATUS_BADGE = {
 };
 
 const CREDIT_STATUS_BADGE = {
-  ACTIVE:     { color: '#10b981', bg: '#d1fae5', label: 'Hoạt động' },
-  WARNING:    { color: '#f59e0b', bg: '#fef3c7', label: 'Cảnh báo' },
-  RESTRICTED: { color: '#ef4444', bg: '#fee2e2', label: 'Hạn chế' },
-  BLOCKED:    { color: '#7c3aed', bg: '#ede9fe', label: 'Bị khóa' },
+  ACTIVE:     { color: '#047857', bg: '#ecfdf5', label: 'Hoạt động' },
+  WARNING:    { color: '#b45309', bg: '#fffbeb', label: 'Cảnh báo' },
+  RESTRICTED: { color: '#b91c1c', bg: '#fef2f2', label: 'Hạn chế' },
+  BLOCKED:    { color: '#334155', bg: '#f1f5f9', label: 'Bị khóa' },
 };
 
 const APPROVAL_BADGE = {
@@ -107,6 +107,20 @@ export default function AdminB2B() {
       setCompanies(FALLBACK_COMPANIES);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleApprovalFilterChange = async (nextFilter) => {
+    setApprovalFilter(nextFilter);
+    if (!selectedCompany) return;
+    try {
+      const res = await api.get(`/corporate/companies/${selectedCompany.companyId}/approvals`, {
+        params: nextFilter ? { status: nextFilter } : {},
+      });
+      const apData = res.data;
+      setApprovals(apData?.data || (Array.isArray(apData) ? apData : []));
+    } catch {
+      setApprovals([]);
     }
   };
 
@@ -405,11 +419,17 @@ export default function AdminB2B() {
           <div className="detail-card" style={{ marginTop: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <h3 style={{ margin: 0 }}><FaClock /> Yêu cầu phê duyệt</h3>
-              <div style={{ display: 'flex', gap: 8 }}>
-                {['PENDING', 'APPROVED', 'REJECTED', 'EXPIRED', ''].map(s => (
-                  <button key={s} className={`filter-btn ${approvalFilter === s ? 'active' : ''}`}
-                    onClick={() => setApprovalFilter(s)}>
-                    {s || 'Tất cả'}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {[
+                  { key: 'PENDING', label: 'Chờ duyệt' },
+                  { key: 'APPROVED', label: 'Đã duyệt' },
+                  { key: 'REJECTED', label: 'Từ chối' },
+                  { key: 'EXPIRED', label: 'Hết hạn' },
+                  { key: '', label: 'Tất cả' },
+                ].map(f => (
+                  <button key={f.key || 'ALL'} className={`filter-btn ${approvalFilter === f.key ? 'active' : ''}`}
+                    onClick={() => handleApprovalFilterChange(f.key)}>
+                    {f.label}
                   </button>
                 ))}
               </div>
