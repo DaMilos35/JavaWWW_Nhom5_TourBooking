@@ -48,39 +48,78 @@ export const VIETNAM_ISLANDS = [
  * Tìm tọa độ điểm đến & điểm khởi hành cho 1 tour bất kỳ để vẽ lộ trình trên Leaflet Map
  */
 export function resolveTourCoordinates(tour) {
-  const text = `${tour?.name || tour?.tourName || ''} ${tour?.departureLocation || ''}`.toLowerCase();
+  const nameText = String(tour?.name || tour?.tourName || '').toLowerCase();
+  const descText = String(tour?.description || '').toLowerCase();
+  const text = `${nameText} ${descText}`;
   const depText = String(tour?.departureLocation || '').toLowerCase();
 
   let depCoords = [10.7769, 106.7009]; // mặc định TP.HCM
-  if (depText.includes('hà nội')) depCoords = [21.0285, 105.8542];
-  else if (depText.includes('đà nẵng')) depCoords = [16.0544, 108.2022];
-  else if (depText.includes('quy nhơn')) depCoords = [13.7829, 109.2197];
-  else if (depText.includes('quảng bình')) depCoords = [17.4676, 106.6223];
+  let depProvinceId = 'hcm';
+  if (depText.includes('hà nội')) { depCoords = [21.0285, 105.8542]; depProvinceId = 'hanoi'; }
+  else if (depText.includes('đà nẵng')) { depCoords = [16.0544, 108.2022]; depProvinceId = 'danang'; }
+  else if (depText.includes('quy nhơn')) { depCoords = [13.7829, 109.2197]; depProvinceId = 'gialai'; }
+  else if (depText.includes('quảng bình') || depText.includes('đồng hới')) { depCoords = [17.4676, 106.6223]; depProvinceId = 'quangtri'; }
+  else if (depText.includes('nha trang')) { depCoords = [12.2388, 109.1967]; depProvinceId = 'khanhhoa'; }
+  else if (depText.includes('cần thơ')) { depCoords = [10.0452, 105.7469]; depProvinceId = 'cantho'; }
 
-  // Tìm điểm đến quốc tế hoặc 34 tỉnh thành
-  const intlCoords = [
+  // 1. Điểm đến quốc tế & hải đảo đặc biệt
+  const specialCoords = [
+    { kw: 'hoàng sa', name: 'Quần đảo Hoàng Sa (Việt Nam)', lat: 16.5, lng: 112.0 },
+    { kw: 'trường sa', name: 'Quần đảo Trường Sa (Việt Nam)', lat: 10.7, lng: 114.8 },
+    { kw: 'đài loan', name: 'Đài Bắc, Đài Loan', lat: 25.0330, lng: 121.5654 },
+    { kw: 'đài bắc', name: 'Đài Bắc, Đài Loan', lat: 25.0330, lng: 121.5654 },
     { kw: 'bangkok', name: 'Bangkok, Thái Lan', lat: 13.7563, lng: 100.5018 },
+    { kw: 'thái lan', name: 'Bangkok, Thái Lan', lat: 13.7563, lng: 100.5018 },
     { kw: 'singapore', name: 'Singapore', lat: 1.3521, lng: 103.8198 },
     { kw: 'tokyo', name: 'Tokyo, Nhật Bản', lat: 35.6762, lng: 139.6503 },
     { kw: 'nhật bản', name: 'Tokyo, Nhật Bản', lat: 35.6762, lng: 139.6503 },
     { kw: 'seoul', name: 'Seoul, Hàn Quốc', lat: 37.5665, lng: 126.9780 },
     { kw: 'hàn quốc', name: 'Seoul, Hàn Quốc', lat: 37.5665, lng: 126.9780 },
     { kw: 'bắc kinh', name: 'Bắc Kinh, Trung Quốc', lat: 39.9042, lng: 116.4074 },
+    { kw: 'trương gia giới', name: 'Trương Gia Giới, Trung Quốc', lat: 29.1170, lng: 110.4792 },
     { kw: 'dubai', name: 'Dubai, UAE', lat: 25.2048, lng: 55.2708 },
     { kw: 'paris', name: 'Paris, Pháp', lat: 48.8566, lng: 2.3522 },
+    { kw: 'châu âu', name: 'Paris - Thụy Sĩ - Ý (Châu Âu)', lat: 46.8182, lng: 8.2275 },
     { kw: 'sydney', name: 'Sydney, Úc', lat: -33.8688, lng: 151.2093 },
+    { kw: 'châu úc', name: 'Sydney, Úc', lat: -33.8688, lng: 151.2093 },
     { kw: 'los angeles', name: 'Los Angeles, Hoa Kỳ', lat: 34.0522, lng: -118.2437 },
+    { kw: 'hoa kỳ', name: 'Los Angeles, Hoa Kỳ', lat: 34.0522, lng: -118.2437 },
+    { kw: 'nước mỹ', name: 'Los Angeles, Hoa Kỳ', lat: 34.0522, lng: -118.2437 },
+    // Địa danh du lịch nổi tiếng Việt Nam
+    { kw: 'phú quốc', name: 'Đảo Ngọc Phú Quốc (An Giang)', lat: 10.2899, lng: 103.9840 },
+    { kw: 'côn đảo', name: 'Côn Đảo (TP. HCM)', lat: 8.6869, lng: 106.6085 },
+    { kw: 'sa pa', name: 'Sa Pa (Lào Cai)', lat: 22.3364, lng: 103.8438 },
+    { kw: 'fansipan', name: 'Đỉnh Fansipan, Sa Pa', lat: 22.3033, lng: 103.7750 },
+    { kw: 'mù cang chải', name: 'Mù Cang Chải (Lào Cai)', lat: 21.8498, lng: 104.0853 },
+    { kw: 'hạ long', name: 'Vịnh Hạ Long (Quảng Ninh)', lat: 20.9101, lng: 107.1839 },
+    { kw: 'lan hạ', name: 'Vịnh Lan Hạ - Cát Bà', lat: 20.7277, lng: 107.0488 },
+    { kw: 'bái tử long', name: 'Vịnh Bái Tử Long', lat: 21.0200, lng: 107.4500 },
+    { kw: 'mộc châu', name: 'Mộc Châu (Sơn La)', lat: 20.8286, lng: 104.6791 },
+    { kw: 'đà lạt', name: 'Đà Lạt (Lâm Đồng)', lat: 11.9404, lng: 108.4583 },
+    { kw: 'mũi né', name: 'Mũi Né - Phan Thiết', lat: 10.9333, lng: 108.2872 },
+    { kw: 'nha trang', name: 'Nha Trang (Khánh Hòa)', lat: 12.2388, lng: 109.1967 },
+    { kw: 'vĩnh hy', name: 'Vịnh Vĩnh Hy (Khánh Hòa)', lat: 11.7167, lng: 109.2000 },
+    { kw: 'quy nhơn', name: 'Quy Nhơn - Kỳ Co', lat: 13.7829, lng: 109.2197 },
+    { kw: 'hội an', name: 'Phố Cổ Hội An (Đà Nẵng)', lat: 15.8801, lng: 108.3380 },
+    { kw: 'bà nà', name: 'Bà Nà Hills (Đà Nẵng)', lat: 15.9977, lng: 107.9881 },
+    { kw: 'lý sơn', name: 'Đảo Lý Sơn (Quảng Ngãi)', lat: 15.3806, lng: 109.1189 },
+    { kw: 'phong nha', name: 'Phong Nha - Kẻ Bàng', lat: 17.5900, lng: 106.2800 },
+    { kw: 'măng đen', name: 'Măng Đen (Quảng Ngãi)', lat: 14.5973, lng: 108.2886 },
   ];
-  const intlMatch = intlCoords.find((c) => text.includes(c.kw));
-  if (intlMatch) {
-    return { depCoords, destCoords: [intlMatch.lat, intlMatch.lng], destLabel: intlMatch.name };
+
+  const specialMatch = specialCoords.find((c) => nameText.includes(c.kw)) || specialCoords.find((c) => text.includes(c.kw));
+  if (specialMatch) {
+    return { depCoords, destCoords: [specialMatch.lat, specialMatch.lng], destLabel: specialMatch.name };
   }
 
-  const domMatch = VIETNAM_34_PROVINCES.find(
-    (p) => text.includes(p.keyword.toLowerCase()) || text.includes(p.name.replace('TP. ', '').toLowerCase())
+  // 2. Tìm trong 34 tỉnh/thành (ưu tiên tỉnh khác với điểm khởi hành)
+  const provinceMatches = VIETNAM_34_PROVINCES.filter(
+    (p) => nameText.includes(p.keyword.toLowerCase()) || nameText.includes(p.name.replace('TP. ', '').toLowerCase())
   );
-  if (domMatch) {
-    return { depCoords, destCoords: [domMatch.lat, domMatch.lng], destLabel: domMatch.name };
+  const nonDepMatch = provinceMatches.find((p) => p.id !== depProvinceId) || provinceMatches[0];
+  if (nonDepMatch) {
+    return { depCoords, destCoords: [nonDepMatch.lat, nonDepMatch.lng], destLabel: nonDepMatch.name };
   }
+
   return { depCoords, destCoords: depCoords, destLabel: tour?.departureLocation || 'Việt Nam' };
 }

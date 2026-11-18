@@ -399,17 +399,17 @@ const TourListPage = () => {
             2. THANH CÔNG CỤ BỘ LỌC TINH GỌN (1 DÒNG DUY NHẤT - KHÔNG TRÙNG Ô TÌM KIẾM HEADER)
            ======================================================== */}
         <section className="quick-filter-toolbar card-surface" style={{ position: 'relative', zIndex: 20 }}>
-          {/* Thanh kéo Mức Giá gọn gàng, rõ mốc giá + nút chọn nhanh */}
+          {/* Thanh kéo Mức Giá gọn gàng, rõ mốc giá + nút chọn nhanh nằm ngang */}
           <div style={{
-            display: 'flex', alignItems: 'center', gap: '10px', background: '#f8fafc',
-            border: '1px solid #e2e8f0', borderRadius: '10px', padding: '7px 12px',
-            width: '100%', maxWidth: '330px', flex: '0 1 310px'
+            display: 'flex', alignItems: 'center', gap: '12px', background: '#f8fafc',
+            border: '1px solid #e2e8f0', borderRadius: '12px', padding: '8px 14px',
+            width: '100%', maxWidth: '460px', flex: '1 1 340px'
           }}>
-            <FaMoneyBillWave style={{ color: '#0194F3', flexShrink: 0, fontSize: '0.95rem' }} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.73rem', fontWeight: 700, color: '#334155', marginBottom: '3px', gap: '6px' }}>
+            <FaMoneyBillWave style={{ color: '#0194F3', flexShrink: 0, fontSize: '1rem' }} />
+            <div style={{ flex: 1, minWidth: '170px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '4px', gap: '8px' }}>
                 <span>Ngân sách tối đa</span>
-                <span style={{ color: '#ff5e1f', background: '#fff7ed', padding: '1px 6px', borderRadius: '999px', border: '1px solid #fed7aa', whiteSpace: 'nowrap' }}>
+                <span style={{ color: '#ff5e1f', background: '#fff7ed', padding: '1px 8px', borderRadius: '999px', border: '1px solid #fed7aa', whiteSpace: 'nowrap' }}>
                   {sliderMaxPrice >= 40000000 ? 'Tất cả' : `≤ ${Math.round(sliderMaxPrice / 1000000)} Tr`}
                 </span>
               </div>
@@ -424,7 +424,7 @@ const TourListPage = () => {
                   setPriceTier('');
                   setSliderMaxPrice(Number(e.target.value));
                 }}
-                style={{ width: '100%', height: '5px', accentColor: '#0194F3', cursor: 'pointer', margin: '2px 0', display: 'block' }}
+                style={{ width: '100%', height: '6px', accentColor: '#0194F3', cursor: 'pointer', margin: '3px 0', display: 'block' }}
               />
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.66rem', color: '#64748b', fontWeight: 600 }}>
                 <span>2Tr</span>
@@ -433,19 +433,19 @@ const TourListPage = () => {
                 <span>40Tr+</span>
               </div>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', flexShrink: 0 }}>
+            <div style={{ display: 'flex', gap: '4px', flexShrink: 0, alignItems: 'center' }}>
               {[
                 { label: '≤5Tr', val: 5000000 },
                 { label: '≤10Tr', val: 10000000 },
-                { label: 'All', val: 40000000 },
+                { label: 'Tất cả', val: 40000000 },
               ].map((preset) => (
                 <button
                   key={preset.val}
                   type="button"
                   onClick={() => { setPriceTier(''); setSliderMaxPrice(preset.val); }}
                   style={{
-                    border: '1px solid #cbd5e1', borderRadius: '5px', padding: '1px 6px',
-                    fontSize: '0.66rem', fontWeight: 700, cursor: 'pointer',
+                    border: '1px solid #cbd5e1', borderRadius: '6px', padding: '4px 7px',
+                    fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap',
                     background: sliderMaxPrice === preset.val ? '#0194F3' : '#fff',
                     color: sliderMaxPrice === preset.val ? '#fff' : '#475569'
                   }}
