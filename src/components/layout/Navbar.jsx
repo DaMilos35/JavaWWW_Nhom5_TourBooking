@@ -59,7 +59,9 @@ const Navbar = () => {
   useEffect(() => {
     setOpenPanel(null);
     setMobileMenuOpen(false);
-  }, [location.pathname]);
+    const params = new URLSearchParams(location.search);
+    setHeaderQuery(params.get('keyword') || '');
+  }, [location.pathname, location.search]);
 
   const loadNotifications = async () => {
     if (!user) return;
@@ -174,19 +176,6 @@ const Navbar = () => {
 
         {/* Các nút chức năng bên phải */}
         <div className="nav-right">
-          {/* OmniSearch Spotlight Trigger (Ctrl + K) */}
-          <button
-            type="button"
-            className="nav-omni-btn"
-            onClick={() => window.dispatchEvent(new CustomEvent('open-omni-search'))}
-            aria-label="Tìm kiếm nhanh toàn hệ thống (Ctrl + K)"
-            title="Tìm kiếm nhanh (Ctrl + K)"
-          >
-            <FaSearch className="nav-omni-icon" aria-hidden="true" />
-            <span className="nav-omni-text">Tìm kiếm...</span>
-            <kbd className="nav-omni-kbd">⌘K</kbd>
-          </button>
-
           {/* Nút vào nhanh trang Quản Trị dành cho Admin và Đối Tác */}
           {canAccessAdmin && (
             <Link 
@@ -422,21 +411,23 @@ const Navbar = () => {
       )}
     </nav>
 
-    {/* Hàng 2: Thanh Danh mục nhanh + Hotline B2B */}
-    <div className="nav-substrip">
-      <div className="container nav-substrip-inner">
-        <div className="nav-substrip-pills">
-          <Link to="/tours" className={`sub-pill ${location.pathname === '/tours' && !location.search ? 'active' : ''}`}>Tất cả Tour (80)</Link>
-          <Link to="/tours?category=1" className={`sub-pill ${location.search.includes('category=1') ? 'active' : ''}`}>Biển Đảo 4★–5★</Link>
-          <Link to="/tours?category=6" className={`sub-pill ${location.search.includes('category=6') ? 'active' : ''}`}>Du Thuyền Hạ Long</Link>
-          <Link to="/tours?category=2" className={`sub-pill ${location.search.includes('category=2') ? 'active' : ''}`}>Tây Bắc &amp; Sa Pa</Link>
-          <Link to="/tours?category=8" className={`sub-pill ${location.search.includes('category=8') ? 'active' : ''}`}>Quốc Tế Chọn Lọc</Link>
-        </div>
-        <div className="nav-substrip-hotline">
-          <span className="live-dot" /> Hỗ trợ Đoàn B2B &amp; Đặt cọc 30% · Hotline: <b>1900 1177</b>
+    {/* Hàng 2: Thanh Danh mục nhanh + Hotline B2B (ẩn trên /tours để tránh trùng thanh chủ đề) */}
+    {!location.pathname.startsWith('/tours') && (
+      <div className="nav-substrip">
+        <div className="container nav-substrip-inner">
+          <div className="nav-substrip-pills">
+            <Link to="/tours" className={`sub-pill ${location.pathname === '/tours' && !location.search ? 'active' : ''}`}>Tất cả Tour (83)</Link>
+            <Link to="/tours?category=1" className={`sub-pill ${location.search.includes('category=1') ? 'active' : ''}`}>Biển Đảo 4★–5★</Link>
+            <Link to="/tours?category=6" className={`sub-pill ${location.search.includes('category=6') ? 'active' : ''}`}>Du Thuyền Hạ Long</Link>
+            <Link to="/tours?category=2" className={`sub-pill ${location.search.includes('category=2') ? 'active' : ''}`}>Tây Bắc &amp; Sa Pa</Link>
+            <Link to="/tours?category=8" className={`sub-pill ${location.search.includes('category=8') ? 'active' : ''}`}>Quốc Tế Chọn Lọc</Link>
+          </div>
+          <div className="nav-substrip-hotline">
+            <span className="live-dot" /> Hỗ trợ Đoàn B2B &amp; Đặt cọc 30% · Hotline: <b>1900 1177</b>
+          </div>
         </div>
       </div>
-    </div>
+    )}
 
     {/* Hàng 3: Dải Deal Tour Khởi Hành Nổi Bật */}
     <div className="nav-deal-ticker">
