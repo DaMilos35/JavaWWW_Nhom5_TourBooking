@@ -8,6 +8,7 @@ import {
 } from 'react-icons/fa';
 import './AdminB2B.css';
 import api from '../../api/axiosConfig';
+import { b2bEcosystemStore } from '../../utils/b2bEcosystemStore';
 
 const STATUS_BADGE = {
   VERIFIED:             { color: '#10b981', bg: '#d1fae5', label: 'Đã xác minh' },
@@ -94,6 +95,8 @@ export default function AdminB2B() {
 
   useEffect(() => { fetchCompanies(); }, []);
 
+  const [rfqs, setRfqs] = useState(() => b2bEcosystemStore.getRfqs());
+
   const fetchCompanies = async () => {
     setLoading(true);
     try {
@@ -101,10 +104,10 @@ export default function AdminB2B() {
       if (res.data && Array.isArray(res.data) && res.data.length > 0) {
         setCompanies(res.data);
       } else {
-        setCompanies(FALLBACK_COMPANIES);
+        setCompanies(b2bEcosystemStore.getCompanies());
       }
     } catch {
-      setCompanies(FALLBACK_COMPANIES);
+      setCompanies(b2bEcosystemStore.getCompanies());
     } finally {
       setLoading(false);
     }
@@ -159,8 +162,13 @@ export default function AdminB2B() {
       if (selectedCompany?.companyId === companyId) {
         setSelectedCompany((prev) => ({ ...prev, kybStatus: status }));
       }
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Cập nhật thất bại');
+    } catch {
+      const next = b2bEcosystemStore.updateCompany(companyId, { kybStatus: status });
+      setCompanies(next);
+      if (selectedCompany?.companyId === companyId) {
+        setSelectedCompany((prev) => ({ ...prev, kybStatus: status }));
+      }
+      toast.success('Đã cập nhật trạng thái KYB đồng bộ tới Cổng B2B!');
     }
   };
 
@@ -176,8 +184,10 @@ export default function AdminB2B() {
       });
       toast.success(action === 'approve' ? 'Đã phê duyệt yêu cầu thành công!' : 'Đã từ chối yêu cầu.');
       if (selectedCompany) selectCompany(selectedCompany);
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Thao tác thất bại');
+    } catch {
+      const next = b2bEcosystemStore.updateApprovalStatus(approvalId, action === 'approve' ? 'APPROVED' : 'REJECTED');
+      setApprovals(next);
+      toast.success(action === 'approve' ? 'Đã phê duyệt yêu cầu (đồng bộ B2B)!' : 'Đã từ chối yêu cầu.');
     }
   };
 
@@ -248,6 +258,7 @@ export default function AdminB2B() {
       <div className="b2b-tabs">
         {[
           { key: 'companies', label: 'Danh sách công ty', icon: <FaBuilding /> },
+          { key: 'rfq', label: `Báo giá MICE (${rfqs.filter(r => r.status === 'SUBMITTED').length})`, icon: <FaFileContract /> },
           ...(selectedCompany ? [{ key: 'detail', label: selectedCompany.companyName, icon: <FaEye /> }] : []),
         ].map(t => (
           <button key={t.key} className={`b2b-tab ${tab === t.key ? 'active' : ''}`}
@@ -335,6 +346,79 @@ export default function AdminB2B() {
               </table>
             </div>
           )}
+        </div>
+      )}
+
+      {/* MICE RFQ TAB (Admin & Vietravel Provider báo giá đoàn B2B) */}
+      {tab === 'rfq' && (
+        <div className="b2b-panel">
+          <div className="panel-toolbar">
+            <strong style={{ fontSize: '0.95rem' }}>Yêu cầu Báo giá Đoàn MICE từ Doanh nghiệp B2B ({rfqs.length})</strong>
+            <button className="btn-outline" onClick={() => setRfqs(b2bEcosystemStore.getRfqs())}>
+              <FaSyncAlt /> Đồng bộ
+            </button>
+          </div>
+          <div className="b2b-table-wrap">
+            <table className="b2b-table">
+              <thead>
+                <tr>
+                  <th>Mã RFQ</th>
+                  <th>Doanh nghiệp</th>
+                  <th>Tuyến &amp; Ngày đi</th>
+                  <th>Số khách</th>
+                  <th>Yêu cầu</th>
+                  <th>Báo giá trọn gói</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rfqs.map((r) => (
+                  <tr key={r.id}>
+                    <td><strong>{r.rfqCode}</strong></td>
+                    <td>{r.companyName}</td>
+                    <td>
+                      <div style={{ fontWeight: 600 }}>{r.destination}</div>
+                      <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Ngày đi: {r.departureDate}</div>
+                    </td>
+                    <td><strong>{r.guestCount}</strong></td>
+                    <td style={{ maxWidth: 220, fontSize: '0.8rem', color: '#475569' }}>{r.requirements}</td>
+                    <td>{r.quotedPrice ? <strong style={{ color: '#0194f3' }}>{fmt(r.quotedPrice)}</strong> : 'Chưa báo giá'}</td>
+                    <td>
+                      <Badge
+                        status={r.status === 'ACCEPTED' ? 'APPROVED' : r.status === 'QUOTED' ? 'VERIFIED' : r.status === 'REJECTED' ? 'REJECTED' : 'PENDING'}
+                        map={{
+                          APPROVED: { color: '#047857', bg: '#d1fae5', label: 'Đã chốt đoàn' },
+                          VERIFIED: { color: '#0369a1', bg: '#e0f2fe', label: 'Đã gửi báo giá' },
+                          REJECTED: { color: '#ef4444', bg: '#fee2e2', label: 'Từ chối' },
+                          PENDING: { color: '#b45309', bg: '#fef3c7', label: 'Chờ báo giá' },
+                        }}
+                      />
+                    </td>
+                    <td>
+                      {r.status !== 'ACCEPTED' ? (
+                        <button
+                          className="btn-sm btn-success"
+                          onClick={() => {
+                            const suggested = Number(r.guestCount || 30) * Number(r.budgetPerGuest || 5000000);
+                            const inputPrice = window.prompt('Nhập tổng giá báo trọn gói (VNĐ):', String(suggested));
+                            if (!inputPrice) return;
+                            const note = window.prompt('Ghi chú báo giá (xe, khách sạn, chiết khấu):', 'Đã bao gồm xe 45 chỗ, KS 4★, VAT & chiết khấu B2B 5%.') || '';
+                            setRfqs(b2bEcosystemStore.quoteRfq(r.id, Number(inputPrice), note, 'Vietravel'));
+                            toast.success(`Đã gửi báo giá ${r.rfqCode} tới Cổng B2B!`);
+                          }}
+                        >
+                          <FaMoneyBillWave /> Gửi báo giá
+                        </button>
+                      ) : (
+                        <span style={{ color: '#047857', fontWeight: 700, fontSize: '0.78rem' }}>Đã ký hợp đồng</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

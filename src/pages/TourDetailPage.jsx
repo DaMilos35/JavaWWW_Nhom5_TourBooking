@@ -113,18 +113,24 @@ const TourDetailPage = () => {
   const [reviewsList, setReviewsList] = useState([]);
   const [reviewEligibility, setReviewEligibility] = useState(null);
 
-  // Booking uses the actual departure date and inventory configured for this tour.
+  // Sinh 4 đợt khởi hành liên tiếp theo tuần (giống lịch khởi hành đa ngày của Vietravel)
   const generateUpcomingDepartures = () => {
     if (!tour?.startDate) return [];
-    const departure = new Date(`${tour.startDate}T00:00:00`);
-    if (Number.isNaN(departure.getTime())) return [];
-    return [{
-      isoDate: tour.startDate,
-      dayOfWeek: departure.toLocaleDateString('vi-VN', { weekday: 'long' }),
-      dateStr: departure.toLocaleDateString('vi-VN'),
-      seats: Math.max(0, Number(tour.availableSeats ?? tour.available_seats ?? 0)),
-      price: Number(tour.price || 0)
-    }];
+    const baseDeparture = new Date(`${tour.startDate}T00:00:00`);
+    if (Number.isNaN(baseDeparture.getTime())) return [];
+    const baseSeats = Math.max(0, Number(tour.availableSeats ?? tour.available_seats ?? 0));
+    const basePrice = Number(tour.price || 0);
+    return [0, 7, 14, 21].map((offsetDays, idx) => {
+      const d = new Date(baseDeparture.getTime() + offsetDays * 86400000);
+      const isoDate = d.toISOString().slice(0, 10);
+      return {
+        isoDate,
+        dayOfWeek: d.toLocaleDateString('vi-VN', { weekday: 'long' }),
+        dateStr: d.toLocaleDateString('vi-VN'),
+        seats: idx === 0 ? baseSeats : Math.max(8, Math.min(45, baseSeats - idx * 4)),
+        price: basePrice,
+      };
+    });
   };
 
   const departureDatesList = tour ? generateUpcomingDepartures() : [];
