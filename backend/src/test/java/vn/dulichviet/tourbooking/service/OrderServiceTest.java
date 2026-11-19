@@ -75,10 +75,18 @@ class OrderServiceTest {
         sampleTour.setStartDate(LocalDate.now().plusDays(10));
     }
 
+    private List<CreateOrderRequest.Passenger> makePassengers(int count) {
+        List<CreateOrderRequest.Passenger> list = new ArrayList<>();
+        for (int i = 1; i <= count; i++) {
+            list.add(new CreateOrderRequest.Passenger("Hành khách " + i, "Nam", "ADULT"));
+        }
+        return list;
+    }
+
     @Test
     @DisplayName("[ORD-TC01] Đặt tour cá nhân dưới 10 khách: Không áp dụng chiết khấu đoàn (0%)")
     void testCreateOrder_NoDiscount_Under10People() {
-        when(userRepository.findById(1)).thenReturn(Optional.of(sampleUser));
+        when(userRepository.findByIdForUpdate(1)).thenReturn(Optional.of(sampleUser));
         when(tourRepository.findByIdForUpdate(101)).thenReturn(Optional.of(sampleTour));
         when(orderRepository.save(any(TourOrder.class))).thenAnswer(invocation -> {
             TourOrder o = invocation.getArgument(0);
@@ -88,7 +96,8 @@ class OrderServiceTest {
 
         CreateOrderRequest request = new CreateOrderRequest(
                 "Nguyễn Văn A", "0901234567", "a@test.com", "Ghi chú thường",
-                List.of(new CreateOrderRequest.Item(101, 2))
+                false, null, null, "CASH", "FULL", 0, 0,
+                List.of(new CreateOrderRequest.Item(101, 2)), null, makePassengers(2)
         );
 
         OrderDto result = orderService.createOrder(request, 1);
@@ -102,7 +111,7 @@ class OrderServiceTest {
     @Test
     @DisplayName("[ORD-TC02] Đặt đoàn B2B từ 10-19 khách: Tự động chiết khấu đoàn 5%")
     void testCreateOrder_TieredDiscount_5Percent() {
-        when(userRepository.findById(1)).thenReturn(Optional.of(sampleUser));
+        when(userRepository.findByIdForUpdate(1)).thenReturn(Optional.of(sampleUser));
         when(tourRepository.findByIdForUpdate(101)).thenReturn(Optional.of(sampleTour));
         when(orderRepository.save(any(TourOrder.class))).thenAnswer(invocation -> {
             TourOrder o = invocation.getArgument(0);
@@ -112,7 +121,8 @@ class OrderServiceTest {
 
         CreateOrderRequest request = new CreateOrderRequest(
                 "FPT Telecom", "0909999888", "fpt@fpt.com", "Đoàn 12 khách",
-                List.of(new CreateOrderRequest.Item(101, 12))
+                true, "FPT Telecom", "0101248141", "CASH", "FULL", 0, 0,
+                List.of(new CreateOrderRequest.Item(101, 12)), null, makePassengers(12)
         );
 
         OrderDto result = orderService.createOrder(request, 1);
@@ -126,7 +136,7 @@ class OrderServiceTest {
     @Test
     @DisplayName("[ORD-TC03] Đặt đoàn B2B từ 20 khách trở lên: Tự động chiết khấu đoàn 10%")
     void testCreateOrder_TieredDiscount_10Percent() {
-        when(userRepository.findById(1)).thenReturn(Optional.of(sampleUser));
+        when(userRepository.findByIdForUpdate(1)).thenReturn(Optional.of(sampleUser));
         when(tourRepository.findByIdForUpdate(101)).thenReturn(Optional.of(sampleTour));
         when(orderRepository.save(any(TourOrder.class))).thenAnswer(invocation -> {
             TourOrder o = invocation.getArgument(0);
@@ -136,7 +146,8 @@ class OrderServiceTest {
 
         CreateOrderRequest request = new CreateOrderRequest(
                 "Tập đoàn Vingroup", "0908887776", "vin@vin.com", "Đoàn 20 khách",
-                List.of(new CreateOrderRequest.Item(101, 20))
+                true, "Vingroup", "0101245486", "CASH", "FULL", 0, 0,
+                List.of(new CreateOrderRequest.Item(101, 20)), null, makePassengers(20)
         );
 
         OrderDto result = orderService.createOrder(request, 1);
@@ -151,7 +162,7 @@ class OrderServiceTest {
     @DisplayName("[ORD-TC04] Đặt vượt quá số chỗ trống khả dụng: Ném ApiException chặn đơn")
     void testCreateOrder_ThrowsApiException_WhenInsufficientSeats() {
         sampleTour.setAvailableSeats(3);
-        when(userRepository.findById(1)).thenReturn(Optional.of(sampleUser));
+        when(userRepository.findByIdForUpdate(1)).thenReturn(Optional.of(sampleUser));
         when(tourRepository.findByIdForUpdate(101)).thenReturn(Optional.of(sampleTour));
 
         CreateOrderRequest request = new CreateOrderRequest(
@@ -186,7 +197,8 @@ class OrderServiceTest {
         detail.setUnitPrice(new BigDecimal("5000000"));
         order.getDetails().add(detail);
 
-        when(orderRepository.findByIdWithDetails(2001)).thenReturn(Optional.of(order));
+        when(orderRepository.findByIdForUpdateWithDetails(2001)).thenReturn(Optional.of(order));
+        when(tourRepository.findByIdForUpdate(101)).thenReturn(Optional.of(sampleTour));
         when(orderRepository.save(order)).thenReturn(order);
 
         OrderDto cancelled = orderService.cancelOrder(2001, 1);
@@ -195,7 +207,7 @@ class OrderServiceTest {
         assertEquals("CANCELLED", order.getStatus());
         assertEquals(25, sampleTour.getAvailableSeats()); // 20 + 5 = 25 chỗ
         verify(tourRepository).save(sampleTour);
-        verify(orderRepository).save(order);
+        verify(orderRepository, atLeastOnce()).save(order);
     }
 
     @Test
@@ -220,7 +232,8 @@ class OrderServiceTest {
         detail.setUnitPrice(new BigDecimal("5000000"));
         order.getDetails().add(detail);
 
-        when(orderRepository.findByIdWithDetails(2002)).thenReturn(Optional.of(order));
+        when(orderRepository.findByIdForUpdateWithDetails(2002)).thenReturn(Optional.of(order));
+        when(tourRepository.findByIdForUpdate(101)).thenReturn(Optional.of(sampleTour));
         when(orderRepository.save(order)).thenReturn(order);
 
         OrderDto cancelled = orderService.cancelOrder(2002, 1);
@@ -235,7 +248,7 @@ class OrderServiceTest {
         assertEquals(0, new BigDecimal("7000000").compareTo(order.getRefundAmount()));
         assertEquals(12, sampleTour.getAvailableSeats()); // 10 + 2 = 12 chỗ
         verify(tourRepository).save(sampleTour);
-        verify(orderRepository).save(order);
+        verify(orderRepository, atLeastOnce()).save(order);
     }
 
     @Test
@@ -259,7 +272,8 @@ class OrderServiceTest {
         detail.setUnitPrice(new BigDecimal("2500000"));
         order.getDetails().add(detail);
 
-        when(orderRepository.findByIdWithDetails(2003)).thenReturn(Optional.of(order));
+        when(orderRepository.findByIdForUpdateWithDetails(2003)).thenReturn(Optional.of(order));
+        when(tourRepository.findByIdForUpdate(101)).thenReturn(Optional.of(sampleTour));
         when(orderRepository.save(order)).thenReturn(order);
 
         OrderDto cancelled = orderService.cancelOrder(2003, 1);
@@ -297,7 +311,8 @@ class OrderServiceTest {
         detail.setUnitPrice(new BigDecimal("4000000"));
         order.getDetails().add(detail);
 
-        when(orderRepository.findByIdWithDetails(2004)).thenReturn(Optional.of(order));
+        when(orderRepository.findByIdForUpdateWithDetails(2004)).thenReturn(Optional.of(order));
+        when(tourRepository.findByIdForUpdate(101)).thenReturn(Optional.of(sampleTour));
         when(orderRepository.save(order)).thenReturn(order);
 
         OrderDto cancelled = orderService.cancelOrder(2004, 1);
@@ -310,6 +325,6 @@ class OrderServiceTest {
         assertEquals(0, new BigDecimal("8000000").compareTo(order.getRefundAmount())); // Hoàn 100%
         assertEquals(17, sampleTour.getAvailableSeats()); // 15 + 2 = 17 chỗ
         verify(tourRepository).save(sampleTour);
-        verify(orderRepository).save(order);
+        verify(orderRepository, atLeastOnce()).save(order);
     }
 }
