@@ -705,7 +705,7 @@ const TourListPage = () => {
                 Không có hành trình nào khớp hoàn toàn với các tiêu chí lọc hiện tại. Vui lòng thử nới lỏng mức giá, điểm khởi hành hoặc nhà tổ chức.
               </p>
               <button className="btn btn-primary" onClick={resetFilters}>
-                Xem tất cả 80+ hành trình
+                Đặt lại bộ lọc (Xem tất cả tour)
               </button>
             </div>
           )}
