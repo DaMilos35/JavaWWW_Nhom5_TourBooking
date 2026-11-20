@@ -5,15 +5,14 @@
 
 USE tourbookingdb;
 
-/*M!999999\- enable the sandbox mode */ 
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-INSERT INTO `approval_requests` VALUES
+INSERT IGNORE INTO `approval_requests` VALUES
 (1,'APR-2026-001',1,2,4,1,275600000.00,120000000.00,155600000.00,2,'tok_fpt_dir_europe_approved_2026','2026-09-17 14:20:00','APPROVED','Cổ đông đã phê duyệt ngân sách Hội nghị Châu Âu','2026-09-11 09:15:00','2026-09-10 14:20:00'),
 (2,'APR-2026-002',3,5,3,NULL,209700000.00,150000000.00,59700000.00,1,'tok_shopee_sales_thailand_pending_2026','2026-10-27 10:15:00','EXPIRED',NULL,NULL,'2026-10-20 10:15:00');
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-INSERT INTO `categories` VALUES
+INSERT IGNORE INTO `categories` VALUES
 (1,'Biển Đảo & Nghỉ Dưỡng','Khám phá các thiên đường biển đảo hàng đầu Việt Nam: Phú Quốc, Nha Trang, Côn Đảo, Quy Nhơn.','https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800','ACTIVE'),
 (2,'Miền Bắc & Tây Bắc Mùa Vàng','Chinh phục nóc nhà Đông Dương Fansipan, ruộng bậc thang Mù Cang Chải, thung lũng Mộc Châu hoa mận nở rộ.','https://images.unsplash.com/photo-1528127269322-539801943592?w=800','ACTIVE'),
 (3,'Di Sản & Văn Hóa Miền Trung','Con đường di sản Cố đô Huế, Phố cổ Hội An đèn lồng lung linh, Cầu Vàng Bà Nà Hills và Động Thiên Đường kỳ vĩ.','https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=800','ACTIVE'),
@@ -25,21 +24,21 @@ INSERT INTO `categories` VALUES
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-INSERT INTO `companies` VALUES
+INSERT IGNORE INTO `companies` VALUES
 (1,'Tập Đoàn FPT - FPT Software','0101248141','fpt.com.vn','Tòa nhà FPT Cầu Giấy, 10 Phạm Văn Bạch, Cầu Giấy, Hà Nội','Công nghệ thông tin','ENTERPRISE','VERIFIED',NULL,NULL,'CREDIT_LINE','finance@fpt.com.vn','MONTHLY','Công Ty Cổ Phần FPT','Tòa nhà FPT, Hà Nội',1,'2026-10-28 08:32:33','2026-10-28 08:32:33'),
 (2,'Tập Đoàn Vingroup','0101248225','vingroup.net','Số 7 Đường Bằng Lăng 1, Vinhomes Riverside, Long Biên, Hà Nội','Bất động sản','ENTERPRISE','VERIFIED',NULL,NULL,'CREDIT_LINE','congdoan@vingroup.net','MONTHLY','Tập Đoàn Vingroup JSC','Long Biên, Hà Nội',1,'2026-10-28 08:32:33','2026-10-28 08:32:33'),
 (3,'Công Ty TNHH Shopee Việt Nam','0314145919','shopee.vn','Tầng 17, Saigon Centre Tower 2, 67 Lê Lợi, Quận 1, TP. Hồ Chí Minh','Thương mại điện tử','ENTERPRISE','VERIFIED',NULL,NULL,'PAY_AS_YOU_GO','people@shopee.vn','MONTHLY','Công Ty TNHH Shopee Việt Nam','Quận 1, TP. Hồ Chí Minh',1,'2026-10-28 08:32:33','2026-10-28 08:32:33');
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-INSERT INTO `corporate_bookings` (`booking_id`, `booking_code`, `company_id`, `booker_corp_user_id`, `traveler_corp_user_id`, `policy_id`, `tour_id`, `passenger_count`, `total_amount`, `company_paid_amount`, `employee_paid_amount`, `requires_approval`, `booking_status`, `payment_status`, `payment_type`, `invoice_code`, `trip_purpose`, `contact_name`, `contact_phone`, `contact_email`, `notes`, `created_at`, `updated_at`, `confirmed_at`, `cancelled_at`, `cancellation_reason`, `tour_name`, `quantity`, `unit_price`, `discount_percent`, `final_amount`, `is_over_policy`, `payment_method`) VALUES
+INSERT IGNORE INTO `corporate_bookings` (`booking_id`, `booking_code`, `company_id`, `booker_corp_user_id`, `traveler_corp_user_id`, `policy_id`, `tour_id`, `passenger_count`, `total_amount`, `company_paid_amount`, `employee_paid_amount`, `requires_approval`, `booking_status`, `payment_status`, `payment_type`, `invoice_code`, `trip_purpose`, `contact_name`, `contact_phone`, `contact_email`, `notes`, `created_at`, `updated_at`, `confirmed_at`, `cancelled_at`, `cancellation_reason`, `tour_name`, `quantity`, `unit_price`, `discount_percent`, `final_amount`, `is_over_policy`, `payment_method`) VALUES
 (1,'CB-2026-001',1,1,4,1,34,8,80000000.00,80000000.00,0.00,0,'CONFIRMED','PAID','DIRECT_BILL','TXN-B2B-001','Hội thảo kết nối khách hàng FPT Software - Quy Nhơn 3N2Đ','Phạm Thu Hà','0987111222','ha.pham@fpt.com.vn','Yêu cầu phòng hội thảo 50 chỗ kèm máy chiếu','2026-08-15 09:00:00','2026-08-15 09:30:00','2026-08-15 09:30:00',NULL,NULL,'Hội thảo kết nối khách hàng FPT Software - Quy Nhơn 3N2Đ',8,10000000.00,0,80000000.00,0,'CREDIT_LINE'),
 (2,'CB-2026-002',1,1,1,2,6,1,275600000.00,120000000.00,155600000.00,1,'CONFIRMED','PAID','CREDIT_LINE','TXN-B2B-002','Đoàn Giám Đốc FPT tham dự Hội nghị Di động Toàn Cầu tại Châu Âu','Trần Đức Thắng','0903444555','thang.tran@fpt.com.vn','Yêu cầu khách sạn 5 sao trung tâm gần trung tâm triển lãm','2026-09-10 14:20:00','2026-09-11 09:15:00','2026-09-11 09:15:00',NULL,NULL,'Đoàn Giám Đốc FPT tham dự Hội nghị Di động Toàn Cầu tại Châu Âu',1,275600000.00,0,275600000.00,1,'CREDIT_LINE'),
 (3,'CB-2026-003',2,2,5,3,25,12,142500000.00,142500000.00,0.00,0,'CONFIRMED','PAID','CREDIT_LINE','TXN-B2B-003','Team Building Ban Quản Lý Vincom Retail - Miền Tây Sông Nước','Nguyễn Thị Mai','0912777888','mai.nt@vingroup.net','Tổ chức gala dinner trên du thuyền Cần Thơ','2026-09-22 10:00:00','2026-09-22 11:00:00','2026-09-22 11:00:00',NULL,NULL,'Team Building Ban Quản Lý Vincom Retail - Miền Tây Sông Nước',12,11875000.00,0,142500000.00,0,'CREDIT_LINE');
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-INSERT INTO `corporate_users` VALUES
+INSERT IGNORE INTO `corporate_users` VALUES
 (1,5,1,'COMPANY_ADMIN','Director','Finance',NULL,1,'2026-10-28 08:32:33'),
 (2,6,2,'COMPANY_ADMIN','Director','Operations',NULL,1,'2026-10-28 08:32:33'),
 (3,12,3,'BOOKER','Staff','HR',NULL,1,'2026-10-28 08:32:33'),
@@ -48,14 +47,14 @@ INSERT INTO `corporate_users` VALUES
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-INSERT INTO `credit_limits` VALUES
+INSERT IGNORE INTO `credit_limits` VALUES
 (1,1,500000000.00,245000000.00,0.00,0.00,NULL,NULL,NULL,'ACTIVE',80,100,'2026-10-28 08:32:33'),
 (2,2,1000000000.00,820000000.00,0.00,0.00,NULL,NULL,NULL,'WARNING',80,100,'2026-10-28 08:32:33'),
 (3,3,200000000.00,45000000.00,0.00,0.00,NULL,NULL,NULL,'ACTIVE',80,100,'2026-10-28 08:32:33');
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-INSERT INTO `orderdetails` VALUES
+INSERT IGNORE INTO `orderdetails` (`order_detail_id`, `order_id`, `tour_id`, `quantity`, `unit_price`) VALUES
 (1,1,1,650,4890000.00),
 (2,2,2,850,5650000.00),
 (3,3,3,800,3990000.00),
@@ -562,7 +561,7 @@ INSERT INTO `orderdetails` VALUES
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-INSERT INTO `orders` (`order_id`, `user_id`, `order_date`, `total_amount`, `status`, `contact_name`, `contact_phone`, `contact_email`, `notes`, `order_code`, `is_b2b`, `discount_percent`, `payment_method`, `payment_status`, `payment_transaction_id`, `cancellation_fee_percent`, `cancellation_fee`, `refund_amount`, `refund_bank_name`, `refund_account_number`, `refund_account_name`, `cancellation_reason`) VALUES
+INSERT IGNORE INTO `orders` (`order_id`, `user_id`, `order_date`, `total_amount`, `status`, `contact_name`, `contact_phone`, `contact_email`, `notes`, `order_code`, `is_b2b`, `discount_percent`, `payment_method`, `payment_status`, `payment_transaction_id`, `cancellation_fee_percent`, `cancellation_fee`, `refund_amount`, `refund_bank_name`, `refund_account_number`, `refund_account_name`, `cancellation_reason`) VALUES
 (1,5,'2026-10-21 09:40:00',2860650000.00,'CONFIRMED','Tập Đoàn FPT - FPT Software','02473007300','admin@fpt.com.vn','Company Trip thường niên 2026 FPT Software - Chuyến đi Đà Nẵng Hội An','ORD-20261021-0001',1,10,'CASH','UNPAID',NULL,0,0.00,0.00,NULL,NULL,NULL,NULL),
 (2,6,'2026-10-21 07:29:00',4322250000.00,'CONFIRMED','Tập Đoàn Vingroup - Khối Vận Hành','02439749999','contact@vingroup.net','Du lịch nghỉ dưỡng kết hợp Gala Dinner Vingroup tại Grand World Phú Quốc','ORD-20261021-0002',1,10,'CASH','UNPAID',NULL,0,0.00,0.00,NULL,NULL,NULL,NULL),
 (3,7,'2026-10-21 10:29:00',2872800000.00,'CONFIRMED','Tập Đoàn Công Nghiệp - Viễn Thông Quân Đội Viettel','02462556789','corp@viettel.com.vn','Hội nghị khách hàng và teambuilding biển Nha Trang tập đoàn Viettel','ORD-20261021-0003',1,10,'CASH','UNPAID',NULL,0,0.00,0.00,NULL,NULL,NULL,NULL),
@@ -1074,7 +1073,7 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-INSERT INTO `tours` (`tour_id`, `category_id`, `provider_id`, `tour_name`, `description`, `price`, `duration`, `departure_location`, `image_url`, `available_seats`, `start_date`, `end_date`, `status`, `rating`, `original_price`, `vehicle`, `hotel_star`, `badge`, `highlights`, `itinerary`, `inclusions`, `exclusions`, `created_at`) VALUES
+INSERT IGNORE INTO `tours` (`tour_id`, `category_id`, `provider_id`, `tour_name`, `description`, `price`, `duration`, `departure_location`, `image_url`, `available_seats`, `start_date`, `end_date`, `status`, `rating`, `original_price`, `vehicle`, `hotel_star`, `badge`, `highlights`, `itinerary`, `inclusions`, `exclusions`, `created_at`) VALUES
 (1,1,2,'Đà Nẵng - Bán Đảo Sơn Trà - Phố Cổ Hội An - Bà Nà Hills 4N3Đ','Khám phá miền di sản tuyệt đẹp: ngắm toàn cảnh Đà Nẵng từ Sơn Trà, check-in Cầu Vàng nổi tiếng thế giới tại Sun World Ba Na Hills, và thả đèn hoa đăng lung linh trên sông Hoài Phố cổ Hội An.',4890000.00,4,'TP. Hồ Chí Minh','https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=800',350,'2026-11-26','2026-11-28','ACTIVE',4.9,5890000.00,'Máy bay khứ hồi Vietnam Airlines & Xe Universe 45 chỗ đời mới',4,'BÁN CHẠY NHẤT','[\"Check-in Cầu Vàng lừng danh thế giới trên đỉnh Bà Nà Hills\", \"Du ngoạn phố cổ Hội An về đêm ngắm đèn lồng và thả hoa đăng sông Hoài\", \"Tắm biển Mỹ Khê - một trong những bãi biển quyến rũ nhất hành tinh\", \"Thưởng thức đặc sản mì Quảng, bánh tráng cuốn thịt heo hai đầu da\"]','[{\"day\": 1, \"title\": \"TP.HCM / Hà Nội - Đà Nẵng - Bán Đảo Sơn Trà\", \"content\": \"Đáp chuyến bay đến Đà Nẵng. Xe đón đoàn viếng Chùa Linh Ứng Bãi Bụt, chiêm ngưỡng tượng Phật Bà Quan Âm 67m cao nhất Việt Nam. Chiều tự do tắm biển Mỹ Khê.\"}, {\"day\": 2, \"title\": \"KDL Sun World Ba Na Hills - Check-in Cầu Vàng\", \"content\": \"Trải nghiệm cáp treo đạt 4 kỷ lục thế giới. Check-in Cầu Vàng bàn tay khổng lồ, Làng Pháp cổ kính, Hầm rượu Debay, Vườn hoa Le Jardin D\'Amour và Fantasy Park.\"}, {\"day\": 3, \"title\": \"Ngũ Hành Sơn - Làng Đá Non Nước - Đô Thị Cổ Hội An\", \"content\": \"Khám phá quần thể hang động Ngũ Hành Sơn. Chiều di chuyển về Phố Cổ Hội An: Chùa Cầu Nhật Bản, Nhà cổ Phùng Hưng, Hội quán Phúc Kiến. Ăn tối ẩm thực phố cổ.\"}, {\"day\": 4, \"title\": \"Chợ Hàn Mua Sắm Đặc Sản - Tiễn Sân Bay\", \"content\": \"Ghé Chợ Hàn mua sắm chả bò Đà Nẵng, mực một nắng, bánh khô mè. Xe đưa đoàn ra sân bay Đà Nẵng đáp chuyến bay về lại điểm đón ban đầu.\"}]','[\"Vé máy bay khứ hồi bao gồm 20kg hành lý ký gửi + 7kg xách tay\", \"Khách sạn 4 sao tiêu chuẩn quốc tế gần biển Mỹ Khê (2 khách/phòng)\", \"Xe du lịch đời mới Universe máy lạnh đón tiễn theo lịch trình\", \"Vé cáp treo và buffet trưa thượng hạng tại Bà Nà Hills\", \"Bảo hiểm du lịch nội địa mức bồi thường 100.000.000 VNĐ/khách\"]','[\"Chi phí cá nhân ngoài chương trình (giặt ủi, đồ uống minibar)\", \"Vé tham quan Bảo tàng Tượng sáp Bà Nà Hills\", \"Thuế VAT 8% (nếu xuất hóa đơn đỏ)\", \"Tiền bồi dưỡng cho Hướng dẫn viên và Tài xế\"]','2026-10-21 07:52:31'),
 (2,1,3,'Phú Quốc - Thành Phố Không Ngủ Grand World - Safari - Sunset Town 3N2Đ','Trải nghiệm kỳ nghỉ đảo ngọc thượng lưu: dạo thuyền Gondola sông Venice tại Grand World, khám phá thế giới động vật bán hoang dã Vinpearl Safari, check-in Cầu Hôn Kiss Bridge trứ danh.',5650000.00,3,'TP. Hồ Chí Minh','https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800',420,'2026-11-26','2026-11-28','ACTIVE',5.0,6890000.00,'Máy bay khứ hồi Bamboo Airways & Xe du lịch cao cấp',5,'5 SAO CAO CẤP','[\"Khám phá Vinpearl Safari - công viên chăm sóc động vật bán hoang dã lớn nhất VN\", \"Thưởng lãm show diễn triệu đô \'Sắc Màu Venice\' và \'Tinh Hoa Việt Nam\'\", \"Check-in Thị trấn Hoàng Hôn Sunset Town và Cầu Hôn Kiss Bridge biểu tượng\", \"Thưởng thức hải sản tươi sống tại Làng chài Hàm Ninh và Chợ đêm Phú Quốc\"]','[{\"day\": 1, \"title\": \"TP.HCM - Phú Quốc - Grand World - Show Sắc Màu Venice\", \"content\": \"Bay đến Phú Quốc. Nhận phòng resort 5 sao biển Bãi Dài. Khám phá thành phố không ngủ Grand World, du ngoạn kênh đào Venice, xem show nhạc nước ánh sáng đỉnh cao.\"}, {\"day\": 2, \"title\": \"Vinpearl Safari - Sunset Town - Cầu Hôn Kiss Bridge\", \"content\": \"Sáng tham quan Vinpearl Safari bằng xe chuyên dụng. Chiều di chuyển về Nam đảo check-in Thị trấn Hoàng Hôn Sunset Town, ngắm hoàng hôn rực rỡ tại Cầu Hôn.\"}, {\"day\": 3, \"title\": \"Cơ Sở Ngọc Trai - Nước Mắm Truyền Thống - Tiễn Sân Bay\", \"content\": \"Tham quan cơ sở nuôi cấy ngọc trai Phú Quốc và nhà thùng nước mắm truyền thống Khải Hoàn. Xe đưa đoàn ra sân bay Phú Quốc về lại TP.HCM.\"}]','[\"Vé máy bay khứ hồi Phú Quốc có 20kg hành lý\", \"Resort 5 sao Vinpearl / Mövenpick bao gồm buffet sáng chuẩn quốc tế\", \"Vé vào cổng Vinpearl Safari và Grand World Phú Quốc\", \"Bữa tối hải sản ghẹ Hàm Ninh tươi ngon\", \"Hướng dẫn viên nhiệt tình suốt hành trình\"]','[\"Vé cáp treo Hòn Thơm Sun World\", \"Show diễn Tinh Hoa Việt Nam (ban đêm)\", \"Chi phí cá nhân ngoài chương trình\", \"Phụ thu phòng đơn nếu đi 1 mình\"]','2026-10-21 07:52:31'),
 (3,1,4,'Nha Trang - VinWonders - Du Ngoạn 3 Đảo Vịnh San Hô - Tắm Khoáng 4N3Đ','Chiêm ngưỡng vịnh biển đẹp bậc nhất thế giới Nha Trang: vui chơi thỏa thích tại công viên giải trí VinWonders Hòn Tre, lặn ngắm san hô Vịnh San Hô, tắm bùn khoáng nóng I-Resort phục hồi sức khỏe.',3990000.00,4,'TP. Hồ Chí Minh','https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800',380,'2026-11-26','2026-11-28','ACTIVE',4.8,4890000.00,'Xe giường nằm VIP Limousine hoặc Máy bay',4,'ƯU ĐÃI ĐOÀN B2B','[\"Vui chơi trọn ngày tại VinWonders Nha Trang với Tata Show hoành tráng\", \"Cano cao tốc lướt sóng tham quan 3 đảo: Hòn Mun, Bãi Tranh, Làng Chài\", \"Thư giãn tắm bùn khoáng nóng thiên nhiên I-Resort trị liệu sức khỏe\", \"Thưởng thức buffet hải sản tôm hùm, cá nướng và nem nướng Ninh Hòa\"]','[{\"day\": 1, \"title\": \"Khởi Hành Đi Nha Trang - Nhận Phòng Khách Sạn 4 Sao\", \"content\": \"Xe đón đoàn di chuyển theo cao tốc Dầu Giây - Cam Lâm về phố biển Nha Trang. Tối tự do dạo phố biển Trần Phú và chợ đêm.\"}, {\"day\": 2, \"title\": \"Thiên Đường Giải Trí VinWonders Nha Trang\", \"content\": \"Qua đảo Hòn Tre trải nghiệm vòng quay bánh xe bầu trời, thủy cung Sea World, vịnh phao nổi lớn nhất thế giới và thưởng thức Tata Show triệu đô.\"}, {\"day\": 3, \"title\": \"Cano Du Ngoạn 3 Đảo - Bãi Tranh - Vịnh San Hô\", \"content\": \"Cano đưa quý khách lặn ngắm rạn san hô Bãi Tranh, dùng bữa trưa trên bè nổi hải sản Làng Chài. Chiều tắm bùn khoáng I-Resort.\"}, {\"day\": 4, \"title\": \"Tháp Bà Ponagar - Chùa Long Sơn - Khởi Hành Về\", \"content\": \"Viếng Chùa Long Sơn tượng Phật Trắng, tham quan quần thể kiến trúc Chăm Pa Tháp Bà Ponagar. Khởi hành về điểm đón ban đầu.\"}]','[\"Xe vận chuyển Universe / Limousine chất lượng cao suốt tuyến\", \"Khách sạn 4 sao sát biển mặt đường Trần Phú\", \"Vé cáp treo và trọn gói trò chơi VinWonders Hòn Tre\", \"Vé cano cao tốc và lặn ống thở ngắm san hô\", \"Bảo hiểm du lịch trọn tour\"]','[\"Dịch vụ lặn biển bằng bình dưỡng khí / dù bay cano\", \"Chi phí cá nhân minibar khách sạn\", \"Tiền tip tài xế và hướng dẫn viên\"]','2026-10-21 07:52:31'),
@@ -1158,14 +1157,14 @@ INSERT INTO `tours` (`tour_id`, `category_id`, `provider_id`, `tour_name`, `desc
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-INSERT INTO `travel_policies` (`policy_id`, `company_id`, `policy_name`, `description`, `is_default`, `applicable_grades`, `max_amount_per_trip`, `advance_booking_days_min`, `require_approval_above`, `created_by`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `travel_policies` (`policy_id`, `company_id`, `policy_name`, `description`, `is_default`, `applicable_grades`, `max_amount_per_trip`, `advance_booking_days_min`, `require_approval_above`, `created_by`, `created_at`, `updated_at`) VALUES
 (1,1,'FPT Standard Policy','Chính sách đặt tour tiêu chuẩn FPT',1,'["Staff","Junior"]',8000000.00,7,6000000.00,1,'2026-10-28 08:32:33','2026-10-28 08:32:33'),
 (2,1,'FPT Director Policy','Chính sách cho cấp Director trở lên',0,'["Director","C-Level"]',30000000.00,3,20000000.00,1,'2026-10-28 08:32:33','2026-10-28 08:32:33'),
 (3,2,'Vingroup Standard Policy','Chính sách đặt tour tiêu chuẩn Vingroup',1,NULL,10000000.00,5,8000000.00,2,'2026-10-28 08:32:33','2026-10-28 08:32:33');
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-INSERT INTO `user_activity_history` VALUES
+INSERT IGNORE INTO `user_activity_history` VALUES
 (1,17,'sess-17-677',16,'VIEW',1,'2026-10-20 11:29:00'),
 (2,17,'sess-17-885',16,'ADD_TO_CART',3,'2026-10-20 13:10:00'),
 (3,17,'sess-17-865',13,'VIEW',1,'2026-10-20 19:07:00'),
@@ -1345,7 +1344,7 @@ INSERT INTO `user_activity_history` VALUES
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-INSERT INTO `users` (`user_id`, `username`, `password`, `email`, `full_name`, `role`, `phone`, `address`, `is_active`, `created_at`) VALUES
+INSERT IGNORE INTO `users` (`user_id`, `username`, `password`, `email`, `full_name`, `role`, `phone`, `address`, `is_active`, `created_at`) VALUES
 (1,'admin','$2a$10$FEsz/NdIq9YdNF2Phjj0ueyN7d/.mbaBt.GlQsmCLeqX/lOaGIGLm','admin@dulichviet.vn','Quản Trị Viên Hệ Thống','ADMIN','0901234567','Tòa nhà TourBooking, 180 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh',1,'2026-10-21 07:52:31'),
 (2,'vietravel','$2a$10$FEsz/NdIq9YdNF2Phjj0ueyN7d/.mbaBt.GlQsmCLeqX/lOaGIGLm','partner@vietravel.com','Công Ty Cổ Phần Du Lịch Vietravel','PROVIDER','02838228898','190 Pasteur, Phường Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh',1,'2026-10-21 07:52:31'),
 (3,'saigontourist','$2a$10$FEsz/NdIq9YdNF2Phjj0ueyN7d/.mbaBt.GlQsmCLeqX/lOaGIGLm','contact@saigontourist.net','Tổng Công Ty Du Lịch Sài Gòn (Saigontourist Group)','PROVIDER','02838279279','23 Lê Lợi, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',1,'2026-10-21 07:52:31'),
