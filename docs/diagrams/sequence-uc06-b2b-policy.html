@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UC06 · Sequence Diagram — Đặt Tour Đoàn B2B &amp; Kiểm tra Chính sách</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; background: #ffffff; color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    svg { max-width: 1140px; width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <svg viewBox="0 0 1140 690" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="uml-sync" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <polygon points="0 0, 10 4, 0 8" fill="#1e293b"/>
+      </marker>
+      <marker id="uml-ret" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <polyline points="0 0, 9 4, 0 8" fill="none" stroke="#1e293b" stroke-width="1.3"/>
+      </marker>
+    </defs>
+
+    <!-- 1. Outer Frame & Lifelines -->
+    <rect x="8" y="8" width="1124" height="674" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+    <polygon points="8,8 420,8 420,26 404,38 8,38" fill="#f1f5f9" stroke="#334155" stroke-width="1.4"/>
+    <text x="20" y="27" font-size="12" font-weight="700" fill="#0f172a">sd [Đặt Tour Đoàn B2B &amp; Kiểm tra Chính sách - UC06]</text>
+    <line x1="80" y1="126" x2="80" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="238" y1="126" x2="238" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="405" y1="126" x2="405" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="575" y1="126" x2="575" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="745" y1="126" x2="745" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="905" y1="126" x2="905" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="1060" y1="126" x2="1060" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+
+    <!-- 2. Participant Headers -->
+    <circle cx="80" cy="58" r="9" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="80" y1="67" x2="80" y2="88" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="64" y1="75" x2="96" y2="75" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="80" y1="88" x2="67" y2="104" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="80" y1="88" x2="93" y2="104" stroke="#0f172a" stroke-width="1.6"/>
+    <text x="80" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">NhanVienB2B</text>
+    <line x1="210" y1="62" x2="210" y2="96" stroke="#1e3a5f" stroke-width="1.8"/>
+    <line x1="210" y1="79" x2="225" y2="79" stroke="#1e3a5f" stroke-width="1.8"/>
+    <circle cx="243" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="238" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">GDB2BPortal</text>
+    <circle cx="405" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="405" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">B2BController</text>
+    <circle cx="575" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="575" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">B2BService</text>
+    <circle cx="745" cy="77" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <line x1="725" y1="97" x2="765" y2="97" stroke="#1e3a5f" stroke-width="1.8"/>
+    <text x="745" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">e_Policy</text>
+    <circle cx="905" cy="77" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <line x1="885" y1="97" x2="925" y2="97" stroke="#1e3a5f" stroke-width="1.8"/>
+    <text x="905" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">e_Credit</text>
+    <circle cx="1060" cy="77" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <line x1="1040" y1="97" x2="1080" y2="97" stroke="#1e3a5f" stroke-width="1.8"/>
+    <text x="1060" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">e_Booking</text>
+
+    <!-- 3. Alt / Opt Frames -->
+    <rect x="520" y="408" width="582" height="148" fill="none" stroke="#1e3a5f" stroke-width="1.4"/>
+
+    <!-- 4. Activation Bars -->
+    <rect x="73" y="154" width="14" height="482" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="231" y="164" width="14" height="472" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="398" y="202" width="14" height="404" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="568" y="240" width="14" height="334" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="738" y="274" width="14" height="48" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="898" y="344" width="14" height="48" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="576" y="446" width="12" height="28" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.2"/>
+    <rect x="1053" y="494" width="14" height="44" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+
+    <!-- 5. Arrows -->
+    <polyline points="402,61 409,56 406,64" fill="none" stroke="#1e3a5f" stroke-width="1.6"/>
+    <polyline points="572,61 579,56 576,64" fill="none" stroke="#1e3a5f" stroke-width="1.6"/>
+    <line x1="87" y1="164" x2="229" y2="164" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="245" y1="202" x2="396" y2="202" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="412" y1="240" x2="566" y2="240" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="582" y1="274" x2="736" y2="274" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="736" y1="320" x2="582" y2="320" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="582" y1="348" x2="896" y2="348" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="896" y1="392" x2="582" y2="392" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <polyline points="582,442 630,442 630,466 590,466" fill="none" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="582" y1="494" x2="1051" y2="494" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="1051" y1="538" x2="582" y2="538" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="566" y1="574" x2="412" y2="574" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="396" y1="606" x2="245" y2="606" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="229" y1="636" x2="87" y2="636" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+
+    <!-- 6. Top Layer: Fragment Tabs & All Labels (Never Covered) -->
+    <polygon points="520,408 570,408 570,422 560,430 520,430" fill="#e2e8f0" stroke="#1e3a5f" stroke-width="1.2"/>
+    <text x="543" y="423" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">alt</text>
+    <text x="582" y="423" font-size="11" font-weight="700" fill="#1e3a5f">[Chiết khấu 5% (10-19 khách) | 10% (&gt;= 20 khách)]</text>
+    <text x="158" y="156" font-size="11" text-anchor="middle" fill="#0f172a">1: Chọn tour &amp; số lượng đoàn</text>
+    <text x="320" y="194" font-size="11" text-anchor="middle" fill="#0f172a">2: POST /api/corporate/companies/{id}/bookings</text>
+    <text x="489" y="232" font-size="11" text-anchor="middle" fill="#0f172a">2.1: createCorporateBooking(dto)</text>
+    <text x="659" y="266" font-size="11" text-anchor="middle" fill="#0f172a">3: checkTravelPolicy(companyId)</text>
+    <text x="659" y="312" font-size="11" text-anchor="middle" fill="#0f172a">3.1: return TravelPolicy</text>
+    <text x="744" y="341" font-size="11" text-anchor="middle" fill="#0f172a">4: checkCreditLimit(companyId, amt)</text>
+    <text x="744" y="385" font-size="11" text-anchor="middle" fill="#0f172a">4.1: return CreditLimit</text>
+    <text x="638" y="458" font-size="11" fill="#0f172a">5: Tính chiết khấu bậc thang</text>
+    <text x="825" y="487" font-size="11" text-anchor="middle" fill="#0f172a">6: save(CorporateBooking, ApprovalReq)</text>
+    <text x="825" y="531" font-size="11" text-anchor="middle" fill="#0f172a">6.1: return savedBooking</text>
+    <text x="489" y="566" font-size="11" text-anchor="middle" fill="#0f172a">7: return BookingDto</text>
+    <text x="320" y="598" font-size="11" text-anchor="middle" fill="#0f172a">7.1: return 201 Created</text>
+    <text x="158" y="628" font-size="11" text-anchor="middle" fill="#0f172a">8: Kết quả / Chờ Admin duyệt</text>
+  </svg>
+</body>
+</html>
+

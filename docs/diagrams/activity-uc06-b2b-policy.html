@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UC06 · Activity Diagram — Đặt Tour Đoàn B2B &amp; Kiểm tra Chính sách</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, Helvetica, sans-serif; background: #ffffff; color: #000000; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+    h2 { font-size: 16px; font-weight: 700; margin-bottom: 16px; text-align: center; }
+    svg { max-width: 1000px; width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <h2>Sơ đồ Activity quy trình Đặt tour đoàn B2B &amp; Kiểm tra chính sách (UC06)</h2>
+  <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="act-arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <polyline points="0 0, 9 4, 0 8" fill="none" stroke="#000000" stroke-width="1.2"/>
+      </marker>
+    </defs>
+
+    <rect width="100%" height="100%" fill="#ffffff"/>
+
+    <!-- SWIMLANE TABLE -->
+    <rect x="30" y="20" width="900" height="550" fill="none" stroke="#000000" stroke-width="1.5"/>
+    <line x1="30" y1="50" x2="930" y2="50" stroke="#000000" stroke-width="1.5"/>
+    <line x1="255" y1="20" x2="255" y2="570" stroke="#000000" stroke-width="1.5"/>
+    <line x1="480" y1="20" x2="480" y2="570" stroke="#000000" stroke-width="1.5"/>
+    <line x1="705" y1="20" x2="705" y2="570" stroke="#000000" stroke-width="1.5"/>
+
+    <!-- Swimlane Headers -->
+    <text x="142.5" y="40" font-size="12" font-weight="700" text-anchor="middle">Nhân Viên B2B</text>
+    <text x="367.5" y="40" font-size="12" font-weight="700" text-anchor="middle">B2B Portal (React)</text>
+    <text x="592.5" y="40" font-size="12" font-weight="700" text-anchor="middle">B2BController / Service</text>
+    <text x="817.5" y="40" font-size="12" font-weight="700" text-anchor="middle">MariaDB (CSDL)</text>
+
+    <!-- CONTROL FLOWS -->
+    <line x1="142.5" y1="98" x2="142.5" y2="128" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <line x1="222.5" y1="154" x2="287.5" y2="154" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <line x1="447.5" y1="154" x2="512.5" y2="154" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <line x1="672.5" y1="154" x2="737.5" y2="154" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <polyline points="817.5,180 817.5,250 612.5,250" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+
+    <!-- Decision [Đạt] -> Action 5 -> Action 6 -> Action 7 -> Final 1 -->
+    <line x1="592.5" y1="270" x2="592.5" y2="314" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <text x="600" y="294" font-size="11">Đạt</text>
+    <line x1="512.5" y1="340" x2="447.5" y2="340" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <line x1="287.5" y1="340" x2="222.5" y2="340" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <line x1="142.5" y1="366" x2="142.5" y2="496" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+
+    <!-- Decision [Vượt mức] -> Action 8 -> Action 9 -> Final 2 -->
+    <polyline points="572.5,250 494,250 494,440 512.5,440" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <text x="530" y="244" font-size="11">Vượt mức</text>
+    <line x1="512.5" y1="440" x2="447.5" y2="440" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <line x1="367.5" y1="466" x2="367.5" y2="496" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+
+    <!-- INITIAL NODE -->
+    <circle cx="142.5" cy="86" r="12" fill="#000000"/>
+
+    <!-- ACTIONS -->
+    <rect x="62.5" y="128" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="142.5" y="150" font-size="11" text-anchor="middle">Chọn tour &amp; nhập</text>
+    <text x="142.5" y="165" font-size="11" text-anchor="middle">số lượng đoàn B2B</text>
+
+    <rect x="287.5" y="128" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="367.5" y="150" font-size="11" text-anchor="middle">Gửi POST /api/</text>
+    <text x="367.5" y="165" font-size="11" text-anchor="middle">corporate/.../bookings</text>
+
+    <rect x="512.5" y="128" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="592.5" y="150" font-size="11" text-anchor="middle">Kiểm tra Policy &amp;</text>
+    <text x="592.5" y="165" font-size="11" text-anchor="middle">CreditLimit công ty</text>
+
+    <rect x="737.5" y="128" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="817.5" y="150" font-size="11" text-anchor="middle">Truy vấn bảng</text>
+    <text x="817.5" y="165" font-size="11" text-anchor="middle">POLICIES &amp; CREDITS</text>
+
+    <!-- DECISION NODE -->
+    <polygon points="592.5,230 612.5,250 592.5,270 572.5,250" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="592.5" y="220" font-size="11" text-anchor="middle">Đạt chính sách &amp; hạn mức?</text>
+
+    <!-- Happy Path Actions -->
+    <rect x="512.5" y="314" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="592.5" y="336" font-size="11" text-anchor="middle">Giảm 5%-10% &amp; Lưu</text>
+    <text x="592.5" y="351" font-size="11" text-anchor="middle">CorporateBooking</text>
+
+    <rect x="287.5" y="314" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="367.5" y="336" font-size="11" text-anchor="middle">Hiển thị hóa đơn</text>
+    <text x="367.5" y="351" font-size="11" text-anchor="middle">B2B &amp; Mã giữ chỗ</text>
+
+    <rect x="62.5" y="314" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="142.5" y="336" font-size="11" text-anchor="middle">Xác nhận hoàn tất</text>
+    <text x="142.5" y="351" font-size="11" text-anchor="middle">đặt tour đoàn</text>
+
+    <!-- Approval Fallback Actions -->
+    <rect x="512.5" y="414" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="592.5" y="436" font-size="11" text-anchor="middle">Tạo ApprovalRequest</text>
+    <text x="592.5" y="451" font-size="11" text-anchor="middle">trạng thái PENDING</text>
+
+    <rect x="287.5" y="414" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="367.5" y="436" font-size="11" text-anchor="middle">Thông báo chờ</text>
+    <text x="367.5" y="451" font-size="11" text-anchor="middle">Admin phê duyệt</text>
+
+    <!-- FINAL NODES -->
+    <circle cx="142.5" cy="512" r="14" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+    <circle cx="142.5" cy="512" r="9" fill="#000000"/>
+    <text x="142.5" y="544" font-size="11" text-anchor="middle">Đặt đoàn thành công</text>
+
+    <circle cx="367.5" cy="512" r="14" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+    <circle cx="367.5" cy="512" r="9" fill="#000000"/>
+    <text x="367.5" y="544" font-size="11" text-anchor="middle">Chờ phê duyệt B2B</text>
+  </svg>
+</body>
+</html>
