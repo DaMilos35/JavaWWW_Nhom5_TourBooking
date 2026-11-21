@@ -19,6 +19,7 @@ import {
 } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import { adminApi } from '../../api/axiosConfig';
+import { b2bEcosystemStore } from '../../utils/b2bEcosystemStore';
 import ErrorBoundary from '../../components/common/ErrorBoundary';
 import RouteProgressBar from '../../components/common/RouteProgressBar';
 import './AdminLayout.css';
@@ -27,6 +28,7 @@ const AdminLayout = () => {
   // Mặc định mở trên desktop, thu gọn trên mobile
   const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth > 768);
   const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
+  const [b2bAlertCount, setB2bAlertCount] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
@@ -35,20 +37,34 @@ const AdminLayout = () => {
   const isProvider = userRole === 'PROVIDER' || userRole.includes('PROVIDER');
   const roleBadgeText = isProvider ? 'Đối Tác Lữ Hành' : 'Quản Trị Viên';
 
-  // Tải số lượng đơn hàng đang chờ xử lý để hiển thị thông báo
+  // Tải số lượng đơn hàng chờ xử lý + yêu cầu B2B/MICE cần Admin/Đối tác duyệt để hiện báo đỏ
   useEffect(() => {
-    if (isProvider) return;
-    const fetchPendingOrders = async () => {
+    const fetchAdminAlerts = async () => {
       try {
         const res = await adminApi.getOrders();
-        const orders = Array.isArray(res.data) ? res.data : (res.data?.content || []);
-        const pending = Array.isArray(orders) ? orders.filter(o => o && o.status === 'PENDING').length : 0;
+        const apiOrders = Array.isArray(res.data) ? res.data : (res.data?.content || []);
+        let standaloneOrders = [];
+        try {
+          standaloneOrders = JSON.parse(localStorage.getItem('dlv_standalone_my_orders') || '[]');
+        } catch {}
+        const merged = [...(Array.isArray(standaloneOrders) ? standaloneOrders : []), ...(Array.isArray(apiOrders) ? apiOrders : [])];
+        const pending = merged.filter((o) => o && (o.status === 'PENDING' || o.status === 'DEPOSITED')).length;
         setPendingOrdersCount(pending);
-      } catch (err) {
-        // Im lặng nếu không tải được thông báo
+      } catch {
+        setPendingOrdersCount(0);
+      }
+
+      try {
+        const approvals = b2bEcosystemStore.getApprovals();
+        const rfqs = b2bEcosystemStore.getRfqs();
+        const pendingApprovals = approvals.filter((a) => a.status === 'PENDING').length;
+        const activeRfqs = rfqs.filter((r) => r.status === 'SUBMITTED' || r.status === 'ACCEPTED').length;
+        setB2bAlertCount(pendingApprovals + activeRfqs);
+      } catch {
+        setB2bAlertCount(0);
       }
     };
-    fetchPendingOrders();
+    fetchAdminAlerts();
   }, [location.pathname, isProvider]);
 
   // Đóng sidebar khi đổi trang trên màn hình di động
@@ -80,7 +96,12 @@ const AdminLayout = () => {
       badge: pendingOrdersCount > 0 ? pendingOrdersCount : null 
     },
     { path: '/admin/users', name: 'Khách Hàng', icon: <FaUsers /> },
-    { path: '/admin/b2b', name: 'B2B Doanh Nghiệp', icon: <FaBuilding /> },
+    {
+      path: '/admin/b2b',
+      name: 'B2B Doanh Nghiệp',
+      icon: <FaBuilding />,
+      badge: b2bAlertCount > 0 ? b2bAlertCount : null,
+    },
     { path: '/admin/fleet', name: 'Đội Xe & HDV', icon: <FaBus /> },
     { path: '/admin/accounting', name: 'Kế Toán & Đối Soát', icon: <FaCoins /> },
     { path: '/admin/activity-log', name: 'Nhật Ký Hệ Thống', icon: <FaHistory /> },
