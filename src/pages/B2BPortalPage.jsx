@@ -295,11 +295,11 @@ const B2BPortalPage = () => {
                   {companyInfo.companyName} · MST {companyInfo.taxCode} · Chiết khấu bậc thang 5%–10% &amp; Theo dõi cọc 30%
                 </p>
               </div>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" className="btn-outline" onClick={exportCsv}>
+              <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+                <button type="button" className="btn-outline" onClick={exportCsv} style={{ whiteSpace: 'nowrap' }}>
                   <FaFileDownload /> Xuất CSV
                 </button>
-                <Link to="/tours" className="btn-primary" style={{ textDecoration: 'none' }}>
+                <Link to="/tours" className="btn-primary" style={{ textDecoration: 'none', whiteSpace: 'nowrap' }}>
                   <FaPlus /> Đặt tour đoàn mới
                 </Link>
               </div>
@@ -645,7 +645,7 @@ const B2BPortalPage = () => {
                             </td>
                             <td>
                               <span style={{
-                                padding: '3px 10px', borderRadius: 999, fontSize: '0.75rem', fontWeight: 700,
+                                padding: '3px 10px', borderRadius: 999, fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap', display: 'inline-block',
                                 background: r.status === 'ACCEPTED' ? '#d1fae5' : r.status === 'QUOTED' ? '#e0f2fe' : '#fef3c7',
                                 color: r.status === 'ACCEPTED' ? '#047857' : r.status === 'QUOTED' ? '#0369a1' : '#b45309',
                               }}>

@@ -864,9 +864,11 @@ const TourDetailPage = () => {
                       const dayItem = itineraryDays.find((d) => d.day === selectedDayFilter);
                       if (!dayItem) return base;
                       const dayCoord = resolveTourCoordinates({ ...tour, name: dayItem.title, description: dayItem.content });
+                      const hasSpecificDayDest =
+                        dayCoord.destCoords[0] !== base.depCoords[0] || dayCoord.destCoords[1] !== base.depCoords[1];
                       return {
                         depCoords: base.depCoords,
-                        destCoords: dayCoord.destCoords,
+                        destCoords: hasSpecificDayDest ? dayCoord.destCoords : base.destCoords,
                         destLabel: `Ngày ${dayItem.day}: ${dayItem.title}`,
                       };
                     })()}

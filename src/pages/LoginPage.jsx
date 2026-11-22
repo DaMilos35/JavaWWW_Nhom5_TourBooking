@@ -20,10 +20,17 @@ import {
 import './AuthPages.css';
 
 const getDefaultRedirect = (u, fromPath) => {
-  if (fromPath) return fromPath;
   const role = String(u?.role || '').replace(/^ROLE_/, '').toUpperCase();
-  if (role === 'ADMIN' || role === 'PROVIDER') return '/admin';
-  if (u?.accountType === 'ENTERPRISE' || (u?.username || '').includes('corp')) return '/b2b-portal';
+  const isEnterprise = u?.accountType === 'ENTERPRISE' || (u?.username || '').includes('corp');
+  if (role === 'ADMIN' || role === 'PROVIDER') {
+    return fromPath && fromPath.startsWith('/admin') ? fromPath : '/admin';
+  }
+  if (isEnterprise) {
+    return fromPath && fromPath.startsWith('/b2b-portal') ? fromPath : '/b2b-portal';
+  }
+  if (fromPath && !fromPath.startsWith('/admin') && !fromPath.startsWith('/b2b-portal')) {
+    return fromPath;
+  }
   return '/';
 };
 

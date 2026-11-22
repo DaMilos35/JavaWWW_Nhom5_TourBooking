@@ -189,10 +189,11 @@ const AiChatWidget = () => {
         let matches = (searchRes.data || []).slice(0, 4);
         const unaccented = removeVietnameseTones(textToSend);
 
-        // 1. Kiểm tra Context7 Grounding (Chính sách hoàn hủy, cọc 30/50%, B2B, trẻ em, E-ticket)
-        const relevantPolicies = context7Engine.query(textToSend, 1);
+        // 1. Chỉ kích hoạt Context7 Policy khi người dùng thực sự hỏi về chính sách / quy định / cọc / hủy / visa
+        const isPolicyQuestion = /(chinh sach|quy dinh|huy|hoan tien|coc|dat coc|visa|ho chieu|tre em|e-ticket|ve dien tu|b2b|chiet khau)/.test(unaccented);
+        const relevantPolicies = isPolicyQuestion ? context7Engine.query(textToSend, 1) : [];
         const relevantPolicy = relevantPolicies[0];
-        
+
         // 2. Kiểm tra Agent-Reach Destination Ground Truth (Thời tiết, mùa đẹp, hành lý, văn hóa)
         const destinationIntel = travelReachEngine.getDestinationIntelligence(textToSend);
 
@@ -202,7 +203,10 @@ const AiChatWidget = () => {
         let replyIntro = 'Em xin gợi ý những hành trình phù hợp nhất với mong muốn của anh/chị:';
         const groundingSources = [];
 
-        if (relevantPolicy) {
+        if (destinationIntel && !isPolicyQuestion) {
+          replyIntro = `**[Cẩm Nang Du Lịch: ${destinationIntel.name}]**\n• **Thời điểm lý tưởng:** ${destinationIntel.bestSeasons}\n• **Khí hậu & Thời tiết:** ${destinationIntel.weatherProfile}\n• **Lưu ý hành lý:** ${destinationIntel.luggageTips}\n• **Văn hóa bản địa:** ${destinationIntel.cultureTips}\n\nDu Lịch Việt trân trọng gửi đến anh/chị các tour chọn lọc đến ${destinationIntel.name}:`;
+          groundingSources.push('destination-ground-truth');
+        } else if (relevantPolicy) {
           replyIntro = `**[Chính Sách & Quy Định - ${relevantPolicy.title}]**\n${relevantPolicy.content}\n\nDưới đây là một số hành trình đang áp dụng quy định này:`;
           groundingSources.push(relevantPolicy.id);
         } else if (destinationIntel) {
