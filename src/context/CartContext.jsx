@@ -6,7 +6,7 @@ import { useAuth } from './AuthContext';
 const CartContext = createContext();
 
 const CART_TOAST_CONFIG = {
-  autoClose: 3500,
+  autoClose: 8000,
   hideProgressBar: false,
   closeOnClick: true,
   pauseOnHover: true

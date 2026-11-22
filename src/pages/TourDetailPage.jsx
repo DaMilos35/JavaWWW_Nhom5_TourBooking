@@ -88,6 +88,7 @@ const TourDetailPage = () => {
   const [quantity, setQuantity] = useState(isEnterpriseAccount ? 10 : 1);
   const [childCount, setChildCount] = useState(0);
   const [singleRoom, setSingleRoom] = useState(false);
+  const [routeMapEngine, setRouteMapEngine] = useState('interactive'); // 'interactive' | 'google'
 
   useEffect(() => {
     if (isEnterpriseAccount) {
@@ -839,40 +840,91 @@ const TourDetailPage = () => {
                   </p>
                 </div>
 
-                {/* Bản đồ Google Maps Điểm Đến & Tuyến Đường */}
+                {/* Bản đồ Google Maps & Lộ trình Tích hợp Lịch trình Từng ngày */}
                 <div className="td-section mb-4">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-                    <h3 className="section-tab-heading" style={{ margin: 0 }}>
-                      <FaMapMarkerAlt style={{ color: '#ef4444', marginRight: '6px' }} />
-                      Bản đồ Google Maps điểm đến & Điểm đón
-                    </h3>
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(tour.name || tour.departureLocation || 'Việt Nam')}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ fontSize: '0.84rem', fontWeight: 700, color: '#0194F3', textDecoration: 'none' }}
-                    >
-                      Mở trên Google Maps ↗
-                    </a>
-                  </div>
-                  <VietnamInteractiveMap
-                    mode="tour"
-                    height="260px"
-                    tourRoute={(() => {
-                      const base = resolveTourCoordinates(tour);
-                      if (selectedDayFilter === null) return base;
-                      const dayItem = itineraryDays.find((d) => d.day === selectedDayFilter);
-                      if (!dayItem) return base;
-                      const dayCoord = resolveTourCoordinates({ ...tour, name: dayItem.title, description: dayItem.content });
-                      const hasSpecificDayDest =
-                        dayCoord.destCoords[0] !== base.depCoords[0] || dayCoord.destCoords[1] !== base.depCoords[1];
-                      return {
-                        depCoords: base.depCoords,
-                        destCoords: hasSpecificDayDest ? dayCoord.destCoords : base.destCoords,
-                        destLabel: `Ngày ${dayItem.day}: ${dayItem.title}`,
-                      };
-                    })()}
-                  />
+                  {(() => {
+                    const selectedDayObj = selectedDayFilter !== null ? itineraryDays.find((d) => d.day === selectedDayFilter) : null;
+                    const depPlace = tour.departureLocation || 'TP. Hồ Chí Minh, Việt Nam';
+                    const destPlace = selectedDayObj ? selectedDayObj.title : (tour.name || depPlace);
+                    const waypoints = itineraryDays
+                      .slice(0, 4)
+                      .map((d) => d.title)
+                      .filter(Boolean)
+                      .join('|');
+                    const gmapDirUrl = selectedDayObj
+                      ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(depPlace)}&destination=${encodeURIComponent(destPlace)}`
+                      : `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(depPlace)}&destination=${encodeURIComponent(tour.name || depPlace)}${waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ''}`;
+                    return (
+                      <>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                          <h3 className="section-tab-heading" style={{ margin: 0 }}>
+                            <FaMapMarkerAlt style={{ color: '#ef4444', marginRight: '6px' }} />
+                            {selectedDayObj ? `Bản đồ chặng Ngày ${selectedDayObj.day}: ${selectedDayObj.title}` : 'Bản đồ Lộ trình & Google Maps Điểm đến'}
+                          </h3>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <div style={{ display: 'inline-flex', background: '#f1f5f9', padding: '3px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                              <button
+                                type="button"
+                                onClick={() => setRouteMapEngine('interactive')}
+                                style={{
+                                  border: 'none', borderRadius: '6px', padding: '4px 10px', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer',
+                                  background: routeMapEngine === 'interactive' ? '#0194F3' : 'transparent',
+                                  color: routeMapEngine === 'interactive' ? '#fff' : '#475569',
+                                }}
+                              >
+                                🗺️ Tuyến đường
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setRouteMapEngine('google')}
+                                style={{
+                                  border: 'none', borderRadius: '6px', padding: '4px 10px', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer',
+                                  background: routeMapEngine === 'google' ? '#0194F3' : 'transparent',
+                                  color: routeMapEngine === 'google' ? '#fff' : '#475569',
+                                }}
+                              >
+                                📍 Google Maps
+                              </button>
+                            </div>
+                            <a
+                              href={gmapDirUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0194F3', textDecoration: 'none' }}
+                            >
+                              Chỉ đường Google Maps ↗
+                            </a>
+                          </div>
+                        </div>
+
+                        {routeMapEngine === 'google' ? (
+                          <GoogleMapEmbed
+                            query={`${destPlace}, Việt Nam`}
+                            title={selectedDayObj ? `Ngày ${selectedDayObj.day}: ${selectedDayObj.title}` : `Điểm đến: ${tour.name}`}
+                            subtitle={`Khởi hành từ ${depPlace} • Chọn từng ngày bên dưới để đổi điểm trên Google Maps`}
+                            height={260}
+                          />
+                        ) : (
+                          <VietnamInteractiveMap
+                            mode="tour"
+                            height="260px"
+                            tourRoute={(() => {
+                              const base = resolveTourCoordinates(tour);
+                              if (!selectedDayObj) return base;
+                              const dayCoord = resolveTourCoordinates({ ...tour, name: selectedDayObj.title, description: selectedDayObj.content });
+                              const hasSpecificDayDest =
+                                dayCoord.destCoords[0] !== base.depCoords[0] || dayCoord.destCoords[1] !== base.depCoords[1];
+                              return {
+                                depCoords: base.depCoords,
+                                destCoords: hasSpecificDayDest ? dayCoord.destCoords : base.destCoords,
+                                destLabel: `Ngày ${selectedDayObj.day}: ${selectedDayObj.title}`,
+                              };
+                            })()}
+                          />
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
 
                 <div
