@@ -192,11 +192,11 @@ it('Tài khoản admin tồn tại với role ADMIN và trạng thái active', (
 });
 
 it('Admin Dashboard hiển thị đầy đủ 4 KPI tài chính cốt lõi', () => {
-  const axiosCfg = fs.readFileSync('src/api/axiosConfig.js', 'utf8');
-  assert.ok(axiosCfg.includes('totalRevenue'));
-  assert.ok(axiosCfg.includes('totalOrders'));
-  assert.ok(axiosCfg.includes('totalTours'));
-  assert.ok(axiosCfg.includes('totalUsers'));
+  const adminData = fs.readFileSync('src/api/realAdminDataApi.js', 'utf8');
+  assert.ok(adminData.includes('totalRevenue'));
+  assert.ok(adminData.includes('totalOrders'));
+  assert.ok(adminData.includes('totalTours'));
+  assert.ok(adminData.includes('totalUsers'));
 });
 
 it('Safe Delete Invariant: Khóa xóa tour nếu đã có đơn đặt hàng (Bảo vệ dữ liệu)', () => {
