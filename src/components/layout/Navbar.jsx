@@ -167,25 +167,22 @@ const Navbar = () => {
 
         {/* Các nút chức năng bên phải */}
         <div className="nav-right">
-          {/* Nút vào nhanh trang Quản Trị dành cho Admin và Đối Tác */}
-          {canAccessAdmin && (
+          {/* Chỉ hiển thị 1 nút điều hướng cổng tương ứng vai trò (Quản Trị cho Admin/Đối tác, Đơn & Cọc cho B2B/Khách) */}
+          {canAccessAdmin ? (
             <Link 
               to="/admin" 
               className="btn btn-outline admin-quick-btn"
             >
               <FaShieldAlt /> Quản Trị
             </Link>
-          )}
-
-          {/* Nút Đơn & Cọc đính riêng ở góc phải (giống Admin) */}
-          {user && (
+          ) : user ? (
             <Link
               to={(user.accountType === 'ENTERPRISE' || (user.username || '').includes('corp')) ? '/b2b-portal' : '/my-orders'}
               className="btn btn-outline admin-quick-btn"
             >
               <FaBuilding /> Đơn &amp; Cọc
             </Link>
-          )}
+          ) : null}
 
           {/* Giỏ hàng (chỉ hiển thị số lượng của user đang đăng nhập) */}
           {user && (
