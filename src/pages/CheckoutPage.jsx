@@ -262,10 +262,10 @@ const CheckoutPage = () => {
       return;
     }
 
-    const phoneRegex = /^(0|\+84)[3|5|7|8|9][0-9]{8}$/;
+    const phoneRegex = /^(0|\+84)[0-9]{8,10}$/;
     const cleanPhone = formData.contactPhone.replace(/[\s.-]+/g, '');
     if (!phoneRegex.test(cleanPhone)) {
-      toast.warning('Số điện thoại không hợp lệ (Vui lòng nhập 10 số di động, VD: 0912345678)');
+      toast.warning('Số điện thoại không hợp lệ (Vui lòng nhập 10-11 số bắt đầu bằng 0, VD: 0912345678 hoặc 02473007300)');
       return;
     }
 
@@ -278,6 +278,11 @@ const CheckoutPage = () => {
     const emptyPassenger = passengers.find(p => !(p.name?.trim() || p.fullName?.trim()));
     if (emptyPassenger) {
       toast.warning('Vui lòng điền đầy đủ tên các hành khách trong danh sách.');
+      return;
+    }
+
+    if (isB2bInvoice && (!formData.companyName.trim() || !formData.taxId.trim())) {
+      toast.warning('Vui lòng nhập đầy đủ Tên công ty và Mã số thuế để xuất hóa đơn VAT.');
       return;
     }
 
@@ -320,7 +325,7 @@ const CheckoutPage = () => {
           formData.notes,
           `[Phương thức: ${paymentMethod}]`,
           `[Bảo hiểm: ${insuranceTier === 'PLUS' ? `Gói Toàn Diện Plus (+${formatPrice(insuranceFee)})` : 'Gói Cơ Bản (Đã bao gồm)'}]`,
-          formData.companyName ? `[Doanh nghiệp: ${formData.companyName} | MST: ${formData.taxId}]` : null
+          (isB2bInvoice && formData.companyName) ? `[Doanh nghiệp: ${formData.companyName} | MST: ${formData.taxId}]` : null
         ].filter(Boolean).join(' - '),
         isB2b: isB2bInvoice || b2bDiscountPercent > 0 || isCorporateAccount,
         companyName: isB2bInvoice ? formData.companyName : null,
@@ -329,6 +334,7 @@ const CheckoutPage = () => {
         paymentType: paymentPlan,
         depositPercent: paymentPlan === 'DEPOSIT' ? depositPercent : 100,
         pointsUsed: useLoyaltyPoints ? maxPointsUsable : 0,
+        insuranceFee,
         voucherCode: appliedVoucher?.code || null,
         passengers: passengers.map(p => ({
           fullName: (p.name || p.fullName || '').trim(),
@@ -338,7 +344,7 @@ const CheckoutPage = () => {
         items: items.map(item => ({
           tourId: item?.tour?.id || item?.tour?.tourId || item?.tourId || item?.id,
           quantity: item.quantity,
-          departureDate: item.selectedDepartureDate || item.departureDate || item.tour?.startDate || null
+          departureDate: item.selectedDepartureDate || item.departureDate || item.tour?.selectedDepartureDate || item.tour?.departureDate || item.tour?.startDate || null
         }))
       };
 
@@ -1546,7 +1552,9 @@ const CheckoutPage = () => {
 
                 <div className="breakdown-row">
                   <span>Phí dịch vụ & Bảo hiểm du lịch:</span>
-                  <span className="text-success font-bold">MIỄN PHÍ</span>
+                  <span className={insuranceFee > 0 ? 'font-bold text-dark' : 'text-success font-bold'}>
+                    {insuranceFee > 0 ? `+${formatPrice(insuranceFee)}` : 'MIỄN PHÍ'}
+                  </span>
                 </div>
 
                 <div className="breakdown-divider"></div>

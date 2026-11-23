@@ -86,6 +86,8 @@ export default function AdminB2B() {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [quoteModal, setQuoteModal] = useState(null);
+  const [rejectModal, setRejectModal] = useState(null);
   const [approvalFilter, setApprovalFilter] = useState('PENDING');
   const [newCompanyForm, setNewCompanyForm] = useState({
     companyName: '', taxCode: '', emailDomain: '', billingEmail: '',
@@ -172,15 +174,13 @@ export default function AdminB2B() {
     }
   };
 
-  const resolveApproval = async (approvalId, action) => {
-    const note = action === 'approve' ? 'Đã phê duyệt' : prompt('Lý do từ chối:');
-    if (action !== 'approve' && note === null) return;
+  const submitApprovalResolution = async (approvalId, action, noteValue = '') => {
     const endpoint = action === 'approve' ? 'approve' : 'reject';
     const key = action === 'approve' ? 'note' : 'reason';
     try {
       await api.post(`/corporate/approvals/${approvalId}/${endpoint}`, {
         approverCorpUserId: 1,
-        [key]: note || '',
+        [key]: noteValue || '',
       });
       toast.success(action === 'approve' ? 'Đã phê duyệt yêu cầu thành công!' : 'Đã từ chối yêu cầu.');
       if (selectedCompany) selectCompany(selectedCompany);
@@ -189,6 +189,55 @@ export default function AdminB2B() {
       setApprovals(next);
       toast.success(action === 'approve' ? 'Đã phê duyệt yêu cầu (đồng bộ B2B)!' : 'Đã từ chối yêu cầu.');
     }
+  };
+
+  const resolveApproval = async (approvalId, action) => {
+    if (action === 'approve') {
+      await submitApprovalResolution(approvalId, 'approve', 'Đã phê duyệt');
+      return;
+    }
+    setRejectModal({ approvalId, reason: '' });
+  };
+
+  const handleSubmitRejectModal = async (e) => {
+    e.preventDefault();
+    if (!rejectModal) return;
+    const { approvalId, reason } = rejectModal;
+    setRejectModal(null);
+    await submitApprovalResolution(approvalId, 'reject', reason.trim());
+  };
+
+  const openQuoteModal = (rfq) => {
+    const suggested = rfq.quotedPrice
+      ? Number(rfq.quotedPrice)
+      : Number(rfq.guestCount || 30) * Number(rfq.budgetPerGuest || 5000000);
+    setQuoteModal({
+      rfq,
+      quotedPrice: String(suggested),
+      providerName: rfq.providerName || 'Vietravel',
+      note: rfq.quoteNote || 'Đã bao gồm xe 45 chỗ, KS 4★, VAT & chiết khấu B2B 5%.',
+    });
+  };
+
+  const handleSubmitQuoteModal = (e) => {
+    e.preventDefault();
+    if (!quoteModal) return;
+    const numericPrice = Number(String(quoteModal.quotedPrice).replace(/[^\d]/g, ''));
+    if (!numericPrice || numericPrice < 1000) {
+      toast.warning('Vui lòng nhập tổng giá báo hợp lệ (tối thiểu 1.000 VNĐ).');
+      return;
+    }
+    const { rfq, note, providerName } = quoteModal;
+    setRfqs(
+      b2bEcosystemStore.quoteRfq(
+        rfq.id,
+        numericPrice,
+        note.trim(),
+        providerName.trim() || 'Vietravel'
+      )
+    );
+    setQuoteModal(null);
+    toast.success(`Đã gửi báo giá ${rfq.rfqCode} tới Cổng B2B!`);
   };
 
   const createCompany = async (e) => {
@@ -399,14 +448,7 @@ export default function AdminB2B() {
                       {r.status !== 'ACCEPTED' ? (
                         <button
                           className="btn-sm btn-success"
-                          onClick={() => {
-                            const suggested = Number(r.guestCount || 30) * Number(r.budgetPerGuest || 5000000);
-                            const inputPrice = window.prompt('Nhập tổng giá báo trọn gói (VNĐ):', String(suggested));
-                            if (!inputPrice) return;
-                            const note = window.prompt('Ghi chú báo giá (xe, khách sạn, chiết khấu):', 'Đã bao gồm xe 45 chỗ, KS 4★, VAT & chiết khấu B2B 5%.') || '';
-                            setRfqs(b2bEcosystemStore.quoteRfq(r.id, Number(inputPrice), note, 'Vietravel'));
-                            toast.success(`Đã gửi báo giá ${r.rfqCode} tới Cổng B2B!`);
-                          }}
+                          onClick={() => openQuoteModal(r)}
                         >
                           <FaMoneyBillWave /> Gửi báo giá
                         </button>
@@ -614,6 +656,102 @@ export default function AdminB2B() {
                 </div>
               )
             }
+          </div>
+        </div>
+      )}
+
+      {/* MICE Quote Modal */}
+      {quoteModal && (
+        <div className="modal-overlay" onClick={() => setQuoteModal(null)}>
+          <div className="modal-box" onClick={e => e.stopPropagation()}>
+            <h2>
+              <FaMoneyBillWave aria-hidden="true" style={{ marginRight: 8, fontSize: '1rem', color: '#0194f3' }} />
+              Gửi Báo Giá Tour Đoàn MICE ({quoteModal.rfq.rfqCode})
+            </h2>
+            <div className="quote-rfq-summary">
+              <div><strong>Doanh nghiệp:</strong> {quoteModal.rfq.companyName}</div>
+              <div>
+                <strong>Hành trình:</strong> {quoteModal.rfq.destination} •{' '}
+                <span>{quoteModal.rfq.guestCount} khách</span> •{' '}
+                <span>Khởi hành: {quoteModal.rfq.departureDate}</span>
+              </div>
+              {quoteModal.rfq.requirements && (
+                <div><strong>Yêu cầu:</strong> {quoteModal.rfq.requirements}</div>
+              )}
+            </div>
+            <form onSubmit={handleSubmitQuoteModal} className="modal-form">
+              <div className="form-row">
+                <label>Tổng giá báo trọn gói (VNĐ) *</label>
+                <input
+                  type="number"
+                  min="1000"
+                  step="any"
+                  required
+                  autoFocus
+                  value={quoteModal.quotedPrice}
+                  onChange={e => setQuoteModal(prev => ({ ...prev, quotedPrice: e.target.value }))}
+                  placeholder="Ví dụ: 330000000"
+                />
+                {Number(quoteModal.quotedPrice) > 0 && (
+                  <div className="quote-price-preview">
+                    Hiển thị: {fmt(Number(quoteModal.quotedPrice))}
+                    {Number(quoteModal.rfq.guestCount) > 0 && (
+                      <> (~ {fmt(Math.round(Number(quoteModal.quotedPrice) / Number(quoteModal.rfq.guestCount)))}/khách)</>
+                    )}
+                  </div>
+                )}
+              </div>
+              <div className="form-row">
+                <label>Đơn vị thực hiện</label>
+                <input
+                  type="text"
+                  value={quoteModal.providerName}
+                  onChange={e => setQuoteModal(prev => ({ ...prev, providerName: e.target.value }))}
+                  placeholder="Vietravel"
+                />
+              </div>
+              <div className="form-row">
+                <label>Ghi chú báo giá (xe, khách sạn, chiết khấu)</label>
+                <textarea
+                  rows={3}
+                  value={quoteModal.note}
+                  onChange={e => setQuoteModal(prev => ({ ...prev, note: e.target.value }))}
+                  placeholder="Đã bao gồm xe 45 chỗ, KS 4★, VAT & chiết khấu B2B 5%."
+                />
+              </div>
+              <div className="modal-actions">
+                <button type="button" className="btn-outline" onClick={() => setQuoteModal(null)}>Hủy</button>
+                <button type="submit" className="btn-primary">Gửi báo giá tới Cổng B2B</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Reject Approval Modal */}
+      {rejectModal && (
+        <div className="modal-overlay" onClick={() => setRejectModal(null)}>
+          <div className="modal-box" onClick={e => e.stopPropagation()}>
+            <h2>
+              <FaTimes aria-hidden="true" style={{ marginRight: 8, fontSize: '1rem', color: '#ef4444' }} />
+              Từ Chối Yêu Cầu Phê Duyệt
+            </h2>
+            <form onSubmit={handleSubmitRejectModal} className="modal-form">
+              <div className="form-row">
+                <label>Lý do từ chối</label>
+                <textarea
+                  rows={3}
+                  autoFocus
+                  value={rejectModal.reason}
+                  onChange={e => setRejectModal(prev => ({ ...prev, reason: e.target.value }))}
+                  placeholder="Nhập lý do từ chối yêu cầu công tác..."
+                />
+              </div>
+              <div className="modal-actions">
+                <button type="button" className="btn-outline" onClick={() => setRejectModal(null)}>Hủy</button>
+                <button type="submit" className="btn-primary">Xác nhận từ chối</button>
+              </div>
+            </form>
           </div>
         </div>
       )}

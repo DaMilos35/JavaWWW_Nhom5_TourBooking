@@ -80,15 +80,21 @@ export const CartProvider = ({ children }) => {
       return false;
     }
 
+    const selectedDep = tour.selectedDepartureDate || tour.departureDate || null;
     if (existingItem) {
       setItems((prevItems) => prevItems.map((item) =>
         String(item.tour.id || item.tour.tourId) === String(tourId)
-          ? { ...item, tour: { ...item.tour, ...tour }, quantity: nextQuantity }
+          ? {
+              ...item,
+              tour: { ...item.tour, ...tour },
+              quantity: nextQuantity,
+              selectedDepartureDate: selectedDep || item.selectedDepartureDate || null,
+            }
           : item
       ));
       toast.success('Đã cập nhật số lượng trong giỏ hàng', CART_TOAST_CONFIG);
     } else {
-      setItems((prevItems) => [...prevItems, { tour, quantity }]);
+      setItems((prevItems) => [...prevItems, { tour, quantity, selectedDepartureDate: selectedDep }]);
       toast.success('Đã thêm tour vào giỏ hàng', CART_TOAST_CONFIG);
     }
     return true;
