@@ -3,7 +3,12 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
-import { orderApi } from '../../api/axiosConfig';
+import { orderApi, tourApi } from '../../api/axiosConfig';
+import {
+  getPromoBannerConfig,
+  buildPromoTickerItems,
+  PROMO_BANNER_EVENT
+} from '../../utils/promoBannerStore';
 import { 
   FaCompass, 
   FaUserCircle, 
@@ -34,7 +39,36 @@ const Navbar = () => {
   const [notificationError, setNotificationError] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [headerQuery, setHeaderQuery] = useState('');
+  const [promoTours, setPromoTours] = useState([]);
+  const [promoConfig, setPromoConfig] = useState(() => getPromoBannerConfig());
   const navRef = useRef(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadPromoTours = async () => {
+      try {
+        const res = await tourApi.getAll();
+        if (mounted && Array.isArray(res?.data)) {
+          setPromoTours(res.data);
+        }
+      } catch {
+        // giữ fallback rỗng nếu lỗi mạng tạm thời
+      }
+    };
+    loadPromoTours();
+
+    const syncBannerConfig = () => {
+      setPromoConfig(getPromoBannerConfig());
+      loadPromoTours();
+    };
+    window.addEventListener(PROMO_BANNER_EVENT, syncBannerConfig);
+    window.addEventListener('storage', syncBannerConfig);
+    return () => {
+      mounted = false;
+      window.removeEventListener(PROMO_BANNER_EVENT, syncBannerConfig);
+      window.removeEventListener('storage', syncBannerConfig);
+    };
+  }, []);
 
   const userRole = String(user?.role || '').replace(/^ROLE_/, '').trim().toUpperCase();
   const canAccessAdmin = (typeof isStaff === 'function' && isStaff()) || (typeof isAdmin === 'function' && isAdmin()) || userRole === 'ADMIN' || userRole === 'PROVIDER';
@@ -108,6 +142,9 @@ const Navbar = () => {
   const pendingNotifications = user
     ? recentOrders.filter((order) => order.status === 'PENDING').length
     : 0;
+
+  const activeToursCount = promoTours.filter((t) => !t?.status || t.status === 'ACTIVE').length;
+  const tickerItems = buildPromoTickerItems(promoTours, promoConfig);
 
   return (
     <header className="dlv-header-shell" ref={navRef}>
@@ -395,7 +432,9 @@ const Navbar = () => {
       <div className="nav-substrip">
         <div className="container nav-substrip-inner">
           <div className="nav-substrip-pills">
-            <Link to="/tours" className={`sub-pill ${location.pathname === '/tours' && !location.search ? 'active' : ''}`}>Tất cả Tour (83)</Link>
+            <Link to="/tours" className={`sub-pill ${location.pathname === '/tours' && !location.search ? 'active' : ''}`}>
+              Tất cả Tour{activeToursCount > 0 ? ` (${activeToursCount})` : ''}
+            </Link>
             <Link to="/tours?category=1" className={`sub-pill ${location.search.includes('category=1') ? 'active' : ''}`}>Biển Đảo 4★–5★</Link>
             <Link to="/tours?category=6" className={`sub-pill ${location.search.includes('category=6') ? 'active' : ''}`}>Du Thuyền Hạ Long</Link>
             <Link to="/tours?category=2" className={`sub-pill ${location.search.includes('category=2') ? 'active' : ''}`}>Tây Bắc &amp; Sa Pa</Link>
@@ -408,35 +447,35 @@ const Navbar = () => {
       </div>
     )}
 
-    {/* Hàng 3: Banner Quảng Cáo Deal Tour Khởi Hành Nổi Bật (Marquee) */}
-    <div className="nav-deal-ticker">
-      <div className="container nav-deal-banner-wrap">
-        <span className="nav-deal-promo-tag">🔥 SIÊU SALE HÈ 2026</span>
-        <div className="nav-deal-marquee">
-          <div className="nav-deal-ticker-inner">
-            <Link to="/tours?keyword=Ph%C3%BA%20Qu%E1%BB%91c" className="ticker-item">
-              <span className="t-dot" /> Phú Quốc 3N2Đ <b>5.650.000đ</b> <span className="t-badge">-18%</span>
-            </Link>
-            <Link to="/tours?keyword=%C4%90%C3%A0%20N%E1%BA%B5ng" className="ticker-item">
-              <span className="t-dot" /> Đà Nẵng - Bà Nà 4N3Đ <b>4.890.000đ</b> <span className="t-badge">-17%</span>
-            </Link>
-            <Link to="/tours?keyword=H%E1%BA%A1%20Long" className="ticker-item">
-              <span className="t-dot" /> Du Thuyền Hạ Long 5★ <b>4.290.000đ</b> <span className="t-badge blue">Cọc 30%</span>
-            </Link>
-            <Link to="/tours?keyword=Nh%E1%BA%ADt%20B%E1%BA%A3n" className="ticker-item">
-              <span className="t-dot" /> Nhật Bản Tokyo - Phú Sĩ <b>29.900.000đ</b> <span className="t-badge">Visa trọn gói</span>
-            </Link>
-            <Link to="/tours?keyword=%C4%90%C3%A0i%20Loan" className="ticker-item">
-              <span className="t-dot" /> Đài Loan Đài Bắc - Cửu Phần <b>14.990.000đ</b> <span className="t-badge">Mới</span>
-            </Link>
-            <Link to="/tours?keyword=Ch%C3%A2u%20%C3%82u" className="ticker-item">
-              <span className="t-dot" /> Châu Âu 4 Nước 10N9Đ <b>68.900.000đ</b> <span className="t-badge blue">BH 1 Tỷ</span>
-            </Link>
+    {/* Hàng 3: Banner Quảng Cáo Deal Tour Khởi Hành Nổi Bật (Đồng bộ theo Data Tour & cấu hình Admin) */}
+    {promoConfig.enabled !== false && tickerItems.length > 0 && (
+      <div className="nav-deal-ticker">
+        <div className="container nav-deal-banner-wrap">
+          {promoConfig.tagText?.trim() && (
+            <span className="nav-deal-promo-tag">{promoConfig.tagText}</span>
+          )}
+          <div className="nav-deal-marquee">
+            <div className="nav-deal-ticker-inner">
+              {tickerItems.map((item) => (
+                <Link key={item.id} to={item.to} className="ticker-item" title={item.fullTitle}>
+                  <span className="t-dot" /> {item.title} <b>{item.priceFormatted}</b>{' '}
+                  {item.badgeText && (
+                    <span className={`t-badge ${item.badgeVariant === 'blue' ? 'blue' : ''}`}>
+                      {item.badgeText}
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </div>
           </div>
+          {promoConfig.ctaText?.trim() && (
+            <Link to={promoConfig.ctaLink || '/tours'} className="nav-deal-cta">
+              {promoConfig.ctaText}
+            </Link>
+          )}
         </div>
-        <Link to="/tours" className="nav-deal-cta">Săn Deal Ngay →</Link>
       </div>
-    </div>
+    )}
   </header>
   );
 };

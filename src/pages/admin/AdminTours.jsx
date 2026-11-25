@@ -1,7 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { adminApi, categoryApi } from '../../api/axiosConfig';
-import { FaPlus, FaEdit, FaTrash, FaEye, FaSearch, FaFilter, FaToggleOn, FaToggleOff, FaFileExcel, FaUndo, FaTimes, FaExclamationTriangle, FaMapMarkerAlt } from 'react-icons/fa';
+import { FaPlus, FaEdit, FaTrash, FaEye, FaSearch, FaFilter, FaToggleOn, FaToggleOff, FaFileExcel, FaUndo, FaTimes, FaExclamationTriangle, FaMapMarkerAlt, FaBullhorn } from 'react-icons/fa';
+import {
+  getPromoBannerConfig,
+  savePromoBannerConfig,
+  resetPromoBannerConfig,
+  buildPromoTickerItems,
+  getTourDiscountPercent
+} from '../../utils/promoBannerStore';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
@@ -20,6 +27,9 @@ const AdminTours = () => {
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [deleteModalTour, setDeleteModalTour] = useState(null);
   const [mapModalTour, setMapModalTour] = useState(null);
+  const [promoModalOpen, setPromoModalOpen] = useState(false);
+  const [promoDraft, setPromoDraft] = useState(() => getPromoBannerConfig());
+  const [promoSearch, setPromoSearch] = useState('');
   const navigate = useNavigate();
 
   // Tải danh sách tour và danh mục
@@ -209,7 +219,31 @@ const AdminTours = () => {
             Tổng cộng {tours.length} tour ({activeCount} đang mở bán · {inactiveCount} tạm ẩn)
           </p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => {
+              setPromoDraft(getPromoBannerConfig());
+              setPromoSearch('');
+              setPromoModalOpen(true);
+            }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '10px 16px',
+              borderRadius: '8px',
+              fontWeight: 600,
+              fontSize: '0.88rem',
+              borderColor: '#ea580c',
+              color: '#ea580c',
+              background: '#fff7ed'
+            }}
+            title="Tùy chỉnh thanh Banner Sale nổi bật trên Header"
+          >
+            <FaBullhorn /> Banner Sale Header
+          </button>
           <button 
             type="button"
             className="btn btn-outline"
@@ -638,6 +672,299 @@ const AdminTours = () => {
               height="340px"
               tourRoute={resolveTourCoordinates(mapModalTour)}
             />
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {promoModalOpen && createPortal(
+        <div
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.58)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1300, padding: '16px' }}
+          onClick={() => setPromoModalOpen(false)}
+        >
+          <div
+            style={{ background: '#ffffff', borderRadius: '16px', maxWidth: '820px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: '0 24px 50px rgba(15,23,42,0.28)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <FaBullhorn style={{ color: '#ea580c' }} /> Cấu Hình Banner Khuyến Mãi Header
+                </h3>
+                <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: '#64748b' }}>
+                  Giá bán và tên tour được lấy trực tiếp từ dữ liệu Tour đang mở bán, tự động đồng bộ ngay trên thanh Header.
+                </p>
+              </div>
+              <button type="button" onClick={() => setPromoModalOpen(false)} style={{ background: '#f1f5f9', border: 'none', borderRadius: '8px', padding: '8px 10px', cursor: 'pointer', fontWeight: 700 }}>
+                <FaTimes />
+              </button>
+            </div>
+
+            {/* Live Preview */}
+            <div style={{ background: '#0b192c', borderRadius: '10px', padding: '10px 14px', marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '12px', overflowX: 'auto', color: '#e2e8f0', fontSize: '0.82rem' }}>
+              {promoDraft.enabled ? (
+                <>
+                  {promoDraft.tagText?.trim() && (
+                    <span style={{ background: 'linear-gradient(135deg, #ea580c, #dc2626)', color: '#fff', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', whiteSpace: 'nowrap' }}>
+                      {promoDraft.tagText}
+                    </span>
+                  )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: 1, overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                    {buildPromoTickerItems(tours, promoDraft).slice(0, 4).map((item) => (
+                      <span key={item.id} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#38bdf8' }} />
+                        <span>{item.title}</span>
+                        <b style={{ color: '#fff' }}>{item.priceFormatted}</b>
+                        {item.badgeText && (
+                          <span style={{ background: item.badgeVariant === 'blue' ? 'rgba(56,189,248,0.22)' : 'rgba(248,113,113,0.22)', color: item.badgeVariant === 'blue' ? '#7dd3fc' : '#fca5a5', padding: '1px 6px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700 }}>
+                            {item.badgeText}
+                          </span>
+                        )}
+                      </span>
+                    ))}
+                  </div>
+                  {promoDraft.ctaText?.trim() && (
+                    <span style={{ background: '#facc15', color: '#0f172a', fontWeight: 700, padding: '4px 12px', borderRadius: '999px', whiteSpace: 'nowrap' }}>
+                      {promoDraft.ctaText}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>Banner đang tắt — thanh khuyến mãi sẽ ẩn trên Header.</span>
+              )}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginBottom: '16px' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.84rem', fontWeight: 600, color: '#334155' }}>
+                Nhãn chiến dịch
+                <input
+                  type="text"
+                  value={promoDraft.tagText || ''}
+                  onChange={(e) => setPromoDraft((prev) => ({ ...prev, tagText: e.target.value }))}
+                  placeholder="🔥 SIÊU SALE HÈ 2026"
+                  style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                />
+              </label>
+
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.84rem', fontWeight: 600, color: '#334155' }}>
+                Chữ nút CTA
+                <input
+                  type="text"
+                  value={promoDraft.ctaText || ''}
+                  onChange={(e) => setPromoDraft((prev) => ({ ...prev, ctaText: e.target.value }))}
+                  placeholder="Săn Deal Ngay →"
+                  style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                />
+              </label>
+
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.84rem', fontWeight: 600, color: '#334155' }}>
+                Đường dẫn nút CTA
+                <input
+                  type="text"
+                  value={promoDraft.ctaLink || '/tours'}
+                  onChange={(e) => setPromoDraft((prev) => ({ ...prev, ctaLink: e.target.value }))}
+                  placeholder="/tours"
+                  style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                />
+              </label>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '16px', padding: '12px', background: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 600, fontSize: '0.88rem', color: '#0f172a' }}>
+                <input
+                  type="checkbox"
+                  checked={promoDraft.enabled !== false}
+                  onChange={(e) => setPromoDraft((prev) => ({ ...prev, enabled: e.target.checked }))}
+                />
+                Hiển thị thanh Banner trên Header
+              </label>
+
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <button
+                  type="button"
+                  onClick={() => setPromoDraft((prev) => ({ ...prev, mode: 'AUTO' }))}
+                  style={{
+                    padding: '7px 14px',
+                    borderRadius: '8px',
+                    border: promoDraft.mode === 'AUTO' ? '2px solid #0284c7' : '1px solid #cbd5e1',
+                    background: promoDraft.mode === 'AUTO' ? '#e0f2fe' : '#ffffff',
+                    color: promoDraft.mode === 'AUTO' ? '#0369a1' : '#475569',
+                    fontWeight: 600,
+                    fontSize: '0.84rem',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Tự động theo Data Tour
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPromoDraft((prev) => ({ ...prev, mode: 'CUSTOM' }))}
+                  style={{
+                    padding: '7px 14px',
+                    borderRadius: '8px',
+                    border: promoDraft.mode === 'CUSTOM' ? '2px solid #ea580c' : '1px solid #cbd5e1',
+                    background: promoDraft.mode === 'CUSTOM' ? '#ffedd5' : '#ffffff',
+                    color: promoDraft.mode === 'CUSTOM' ? '#c2410c' : '#475569',
+                    fontWeight: 600,
+                    fontSize: '0.84rem',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Admin tự chọn Tour ({promoDraft.selectedTourIds?.length || 0})
+                </button>
+              </div>
+            </div>
+
+            {promoDraft.mode === 'AUTO' ? (
+              <div style={{ padding: '14px', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#ffffff', marginBottom: '16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '10px' }}>
+                  <span style={{ fontSize: '0.86rem', color: '#334155', fontWeight: 600 }}>
+                    Tự động lấy Top tour giảm giá sâu / nổi bật nhất từ CSDL Tour đang mở bán:
+                  </span>
+                  <select
+                    value={promoDraft.maxAutoItems || 6}
+                    onChange={(e) => setPromoDraft((prev) => ({ ...prev, maxAutoItems: Number(e.target.value) }))}
+                    style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem', fontWeight: 600 }}
+                  >
+                    {[3, 4, 5, 6, 8].map((n) => (
+                      <option key={n} value={n}>{n} tour nổi bật</option>
+                    ))}
+                  </select>
+                </div>
+                <div style={{ display: 'grid', gap: '6px' }}>
+                  {buildPromoTickerItems(tours, { ...promoDraft, mode: 'AUTO' }).map((item) => (
+                    <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', background: '#f8fafc', borderRadius: '8px', fontSize: '0.84rem' }}>
+                      <span style={{ fontWeight: 600, color: '#0f172a' }}>{item.fullTitle}</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                        <b style={{ color: '#0369a1' }}>{item.priceFormatted}</b>
+                        <span style={{ padding: '2px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700, background: item.badgeVariant === 'blue' ? '#dbeafe' : '#fee2e2', color: item.badgeVariant === 'blue' ? '#1d4ed8' : '#b91c1c' }}>
+                          {item.badgeText}
+                        </span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div style={{ border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px', marginBottom: '16px' }}>
+                <input
+                  type="text"
+                  value={promoSearch}
+                  onChange={(e) => setPromoSearch(e.target.value)}
+                  placeholder="Tìm nhanh tour đang mở bán để đưa lên Banner..."
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', marginBottom: '10px', fontSize: '0.86rem' }}
+                />
+                <div style={{ maxHeight: '260px', overflowY: 'auto', display: 'grid', gap: '8px' }}>
+                  {tours
+                    .filter((t) => (!t.status || t.status === 'ACTIVE') && (`${t.name || t.tourName || ''} ${t.departureLocation || ''}`).toLowerCase().includes(promoSearch.trim().toLowerCase()))
+                    .slice(0, 30)
+                    .map((tour) => {
+                      const tid = tour.id ?? tour.tourId;
+                      const isSelected = (promoDraft.selectedTourIds || []).some((id) => String(id) === String(tid));
+                      const override = promoDraft.customOverrides?.[tid] || {};
+                      const discount = getTourDiscountPercent(tour);
+                      return (
+                        <div key={tid} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '8px 10px', borderRadius: '8px', border: isSelected ? '1px solid #ea580c' : '1px solid #e2e8f0', background: isSelected ? '#fff7ed' : '#ffffff' }}>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', flex: '1 1 260px', fontSize: '0.84rem' }}>
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={(e) => {
+                                setPromoDraft((prev) => {
+                                  const prevIds = prev.selectedTourIds || [];
+                                  const nextIds = e.target.checked
+                                    ? [...prevIds, tid]
+                                    : prevIds.filter((id) => String(id) !== String(tid));
+                                  return { ...prev, selectedTourIds: nextIds };
+                                });
+                              }}
+                            />
+                            <span>
+                              <b style={{ color: '#0f172a' }}>{tour.name || tour.tourName}</b>
+                              <span style={{ color: '#64748b', marginLeft: '8px' }}>
+                                {Number(tour.price || 0).toLocaleString('vi-VN')}đ {discount > 0 ? `(-${discount}%)` : ''}
+                              </span>
+                            </span>
+                          </label>
+
+                          {isSelected && (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <input
+                                type="text"
+                                value={override.badge ?? ''}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setPromoDraft((prev) => ({
+                                    ...prev,
+                                    customOverrides: {
+                                      ...(prev.customOverrides || {}),
+                                      [tid]: { ...(prev.customOverrides?.[tid] || {}), badge: val }
+                                    }
+                                  }));
+                                }}
+                                placeholder={discount > 0 ? `-${discount}%` : (tour.badge || 'Cọc 30%')}
+                                style={{ width: '105px', padding: '5px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+                              />
+                              <select
+                                value={override.badgeVariant || (discount > 0 ? 'red' : 'blue')}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setPromoDraft((prev) => ({
+                                    ...prev,
+                                    customOverrides: {
+                                      ...(prev.customOverrides || {}),
+                                      [tid]: { ...(prev.customOverrides?.[tid] || {}), badgeVariant: val }
+                                    }
+                                  }));
+                                }}
+                                style={{ padding: '5px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+                              >
+                                <option value="red">Nhãn Đỏ</option>
+                                <option value="blue">Nhãn Xanh</option>
+                              </select>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  const reset = resetPromoBannerConfig();
+                  setPromoDraft(reset);
+                  toast.info('Đã khôi phục cấu hình Banner mặc định theo Data Tour');
+                }}
+                style={{ padding: '9px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#475569', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+              >
+                <FaUndo size={12} /> Khôi phục mặc định
+              </button>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => setPromoModalOpen(false)}
+                  style={{ padding: '9px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#475569', fontWeight: 600, fontSize: '0.86rem', cursor: 'pointer' }}
+                >
+                  Đóng
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    savePromoBannerConfig(promoDraft);
+                    toast.success('Đã lưu & cập nhật Banner Khuyến Mãi trên Header!');
+                    setPromoModalOpen(false);
+                  }}
+                  style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', background: '#ea580c', color: '#ffffff', fontWeight: 700, fontSize: '0.86rem', cursor: 'pointer' }}
+                >
+                  Lưu &amp; Áp Dụng Ngay
+                </button>
+              </div>
+            </div>
           </div>
         </div>,
         document.body
