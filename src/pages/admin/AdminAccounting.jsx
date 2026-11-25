@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { toast } from 'react-toastify';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { formatContractId } from '../../utils/contractDispatch';
+import { downloadCsv, formatCsvDateTime, formatCsvMoney } from '../../utils/csvExport';
 
 export default function AdminAccounting() {
   const { user } = useAuth();
@@ -42,24 +43,66 @@ export default function AdminAccounting() {
   const netDisbursedPartner = Math.max(0, gmvTotal - platformFeeTotal - vatTotal - thirdPartyTransportTotal - insurancePremiumTotal);
 
   const exportCsv = () => {
-    const header = 'MaHopDong,KhachHang,TongGMV,PhiSan5Pct,ThueVAT,VanTaiBenThu3_12Pct,BaoHiem_1.5Pct,ThucTraDoiTac,TrangThai\n';
-    const rows = validOrders.map((o) => {
+    const payLabel = (status) => ({
+      PAID: 'Đã thanh toán đủ',
+      PARTIALLY_PAID: 'Đã đặt cọc 30%',
+      DEPOSIT_PAID: 'Đã đặt cọc 30%',
+      UNPAID: 'Chờ thanh toán',
+    }[String(status || '').toUpperCase()] || status || 'Chờ thanh toán');
+
+    const rows = validOrders.map((o, idx) => {
       const tot = Number(o.totalAmount || 0);
       const fee = Math.round(tot * 0.05);
       const vat = Math.round(fee * 0.1);
       const fleet = Math.round(tot * 0.12);
       const ins = Math.round(tot * 0.015);
       const net = Math.max(0, tot - fee - vat - fleet - ins);
-      return `${formatContractId(o)},"${o.fullName || o.contactName || 'Khach'}",${tot},${fee},${vat},${fleet},${ins},${net},${o.paymentStatus || 'UNPAID'}`;
-    }).join('\n');
-    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `doi_soat_ke_toan_${ledgerView.toLowerCase()}_${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success('Đã xuất bảng kê đối soát CSV UTF-8!');
+      return [
+        idx + 1,
+        formatContractId(o),
+        o.fullName || o.contactName || 'Khách hàng',
+        formatCsvDateTime(o.orderDate || o.createdAt),
+        formatCsvMoney(tot),
+        formatCsvMoney(fee),
+        formatCsvMoney(vat),
+        formatCsvMoney(fleet),
+        formatCsvMoney(ins),
+        formatCsvMoney(net),
+        payLabel(o.paymentStatus),
+      ];
+    });
+
+    downloadCsv({
+      filename: `doi_soat_ke_toan_${ledgerView.toLowerCase()}_${new Date().toISOString().slice(0, 10)}.csv`,
+      headers: [
+        'STT',
+        'Mã Hợp Đồng',
+        'Khách Hàng / Doanh Nghiệp',
+        'Ngày Đặt',
+        'Tổng GMV (VNĐ)',
+        'Phí Sàn 5% (VNĐ)',
+        'Thuế VAT 10% Phí Sàn (VNĐ)',
+        'Vận Tải Bên Thứ 3 - 12% (VNĐ)',
+        'Bảo Hiểm - 1.5% (VNĐ)',
+        'Thực Trả Đối Tác (VNĐ)',
+        'Trạng Thái Thanh Toán',
+      ],
+      rows,
+      summaryRow: [
+        '',
+        'TỔNG CỘNG',
+        `${validOrders.length} hợp đồng hợp lệ`,
+        '',
+        formatCsvMoney(gmvTotal),
+        formatCsvMoney(platformFeeTotal),
+        formatCsvMoney(vatTotal),
+        formatCsvMoney(thirdPartyTransportTotal),
+        formatCsvMoney(insurancePremiumTotal),
+        formatCsvMoney(netDisbursedPartner),
+        '',
+      ],
+    });
+    toast.success('Đã xuất đầy đủ bảng kê đối soát CSV UTF-8!');
   };
 
   if (loading) return <LoadingSpinner />;

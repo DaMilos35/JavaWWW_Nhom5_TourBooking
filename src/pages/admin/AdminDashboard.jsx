@@ -18,6 +18,7 @@ import { Link } from 'react-router-dom';
 import { adminApi } from '../../api/axiosConfig';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { formatContractId } from '../../utils/contractDispatch';
+import { downloadCsv, formatCsvMoney } from '../../utils/csvExport';
 import './AdminDashboard.css';
 
 export const cleanCustomerName = (name) => {
@@ -110,25 +111,30 @@ const AdminDashboard = () => {
   ];
 
   const exportRevenueCsv = () => {
-    const headers = ['Thang', 'Doanh_Thu_VND', 'So_Don_Hang', 'Tang_Truong', 'Ty_Le_Lap_Day'];
-    const rows = [
-      ['Thang 5/2026', '385000000', '48', '+12%', '81%'],
-      ['Thang 6/2026', '520000000', '65', '+35%', '89%'],
-      ['Thang 7/2026', '680000000', '82', '+31%', '94%'],
-      ['Thang 8/2026', '590000000', '74', '-13%', '86%'],
-      ['Thang 9/2026', '450000000', '58', '-24%', '78%'],
-      ['Thang 10/2026', String(stats.totalRevenue || 560000000), String(stats.totalOrders || 62), '+24%', '85%']
+    const rawRows = [
+      { period: 'Tháng 5/2026', revenue: 385000000, orders: 48, growth: '+12%', fillRate: '81%' },
+      { period: 'Tháng 6/2026', revenue: 520000000, orders: 65, growth: '+35%', fillRate: '89%' },
+      { period: 'Tháng 7/2026', revenue: 680000000, orders: 82, growth: '+31%', fillRate: '94%' },
+      { period: 'Tháng 8/2026', revenue: 590000000, orders: 74, growth: '-13%', fillRate: '86%' },
+      { period: 'Tháng 9/2026', revenue: 450000000, orders: 58, growth: '-24%', fillRate: '78%' },
+      { period: 'Tháng 10/2026 (Hiện tại)', revenue: Number(stats.totalRevenue || 560000000), orders: Number(stats.totalOrders || 62), growth: '+24%', fillRate: '85%' },
     ];
-    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `BaoCao_DoanhThu_DuLichViet_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    const totalRev = rawRows.reduce((s, r) => s + r.revenue, 0);
+    const totalOrd = rawRows.reduce((s, r) => s + r.orders, 0);
+
+    downloadCsv({
+      filename: `BaoCao_DoanhThu_DuLichViet_${new Date().toISOString().slice(0, 10)}.csv`,
+      headers: ['STT', 'Kỳ Báo Cáo', 'Doanh Thu (VNĐ)', 'Số Đơn Hàng', 'Tăng Trưởng', 'Tỷ Lệ Lấp Đầy'],
+      rows: rawRows.map((r, idx) => [
+        idx + 1,
+        r.period,
+        formatCsvMoney(r.revenue),
+        r.orders,
+        r.growth,
+        r.fillRate,
+      ]),
+      summaryRow: ['', 'TỔNG CỘNG', formatCsvMoney(totalRev), totalOrd, '', ''],
+    });
   };
 
   return (
