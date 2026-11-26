@@ -40,13 +40,13 @@ COPY --from=builder /app/build/libs/*.jar app.jar
 RUN chown -R appuser:appgroup /app
 USER appuser
 
-# Biến môi trường JVM tối ưu hóa bộ nhớ cho môi trường chịu tải cao
+# Biến môi trường JVM tối ưu hóa bộ nhớ (phù hợp cả container 512MB như Render Free)
 ENV JAVA_OPTS="-XX:+UseG1GC \
                -XX:MaxGCPauseMillis=100 \
                -XX:+ParallelRefProcEnabled \
                -XX:+UseStringDeduplication \
-               -Xms512m \
-               -Xmx2048m \
+               -Xms128m \
+               -Xmx320m \
                -Djava.security.egd=file:/dev/./urandom"
 
 EXPOSE 8080

@@ -1,0 +1,15 @@
+backend/
+docs/
+scripts/
+security_lab/
+docker/
+postman/
+database/*.sql
+database/*.md
+*.docx
+*.pptx
+*.rar
+*.bak
+qr_*.png
+node_modules/
+dist/

@@ -10,7 +10,13 @@ services:
       - key: PORT
         value: "8080"
       - key: CORS_ORIGIN
-        value: https://java-www-nhom5-tour-booking.vercel.app
+        value: https://java-www-nhom5-tour-booking-three.vercel.app
+      - key: DB_POOL_MAX
+        value: "10"
+      - key: DB_POOL_MIN_IDLE
+        value: "2"
+      - key: JAVA_OPTS
+        value: "-XX:+UseG1GC -Xms128m -Xmx320m -Djava.security.egd=file:/dev/./urandom"
       - key: SESSION_COOKIE_SAMESITE
         value: none
       - key: SESSION_COOKIE_SECURE
