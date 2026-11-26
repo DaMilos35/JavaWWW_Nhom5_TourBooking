@@ -8,6 +8,7 @@ const KEYS = {
   COMPANIES: 'dlv_eco_companies_v1',
   APPROVALS: 'dlv_eco_approvals_v1',
   RFQS: 'dlv_eco_rfqs_v1',
+  EMPLOYEES: 'dlv_eco_employees_v1',
 };
 
 const DEFAULT_COMPANIES = [
@@ -107,6 +108,48 @@ const DEFAULT_RFQS = [
   },
 ];
 
+const DEFAULT_EMPLOYEES = [
+  {
+    id: 1,
+    companyId: 1,
+    name: 'Quản Lý Tài Khoản FPT',
+    email: 'fpt_corp@fpt.com',
+    phone: '0901234567',
+    idNumber: '001090012345',
+    department: 'Ban Điều Hành',
+    corpRole: 'CORP_ADMIN',
+    grade: 'L6',
+    accountStatus: 'ACTIVE',
+    username: 'fpt_corp',
+  },
+  {
+    id: 2,
+    companyId: 1,
+    name: 'Nguyễn Minh Tuấn',
+    email: 'tuan.nm@fpt.com',
+    phone: '0912345678',
+    idNumber: '001095023456',
+    department: 'Khối Kỹ Thuật',
+    corpRole: 'EMPLOYEE',
+    grade: 'L3',
+    accountStatus: 'ACTIVE',
+    username: 'tuan.nm',
+  },
+  {
+    id: 3,
+    companyId: 1,
+    name: 'Trần Lan Anh',
+    email: 'anh.tl@fpt.com',
+    phone: '0987654321',
+    idNumber: '001192034567',
+    department: 'Phòng Nhân Sự',
+    corpRole: 'MANAGER',
+    grade: 'L4',
+    accountStatus: 'ACTIVE',
+    username: 'anh.tl',
+  },
+];
+
 function readJson(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -121,12 +164,157 @@ function readJson(key, fallback) {
 function writeJson(key, data) {
   try {
     localStorage.setItem(key, JSON.stringify(data));
+    window.dispatchEvent(new CustomEvent('dlv_eco_updated', { detail: { key } }));
   } catch {}
 }
 
 export const b2bEcosystemStore = {
   getCompanies: () => readJson(KEYS.COMPANIES, DEFAULT_COMPANIES),
   saveCompanies: (list) => writeJson(KEYS.COMPANIES, list),
+
+  getCompanyByUser: (user) => {
+    const companies = readJson(KEYS.COMPANIES, DEFAULT_COMPANIES);
+    if (!user) return companies[0];
+    const emailDomain = String(user.email || '').split('@')[1]?.toLowerCase() || '';
+    const taxCode = String(user.taxCode || '').trim();
+    const companyName = String(user.companyName || '').trim().toLowerCase();
+    return (
+      companies.find((c) => Number(c.companyId) === Number(user.companyId)) ||
+      (taxCode ? companies.find((c) => String(c.taxCode).trim() === taxCode) : null) ||
+      (companyName ? companies.find((c) => String(c.companyName).toLowerCase().includes(companyName)) : null) ||
+      (emailDomain ? companies.find((c) => String(c.emailDomain || '').toLowerCase() === emailDomain) : null) ||
+      companies[0]
+    );
+  },
+
+  upsertCompanyFromAccount: (payload = {}) => {
+    const companies = readJson(KEYS.COMPANIES, DEFAULT_COMPANIES);
+    const taxCode = String(payload.taxCode || '').trim();
+    const companyName = String(payload.companyName || '').trim();
+    if (!companyName) return null;
+
+    const emailDomain = String(payload.email || '').split('@')[1]?.toLowerCase() || 'enterprise.vn';
+    let existing = companies.find(
+      (c) =>
+        (taxCode && String(c.taxCode).trim() === taxCode) ||
+        String(c.companyName).trim().toLowerCase() === companyName.toLowerCase()
+    );
+
+    if (!existing) {
+      const nextId = companies.reduce((max, c) => Math.max(max, Number(c.companyId) || 0), 0) + 1;
+      existing = {
+        companyId: nextId,
+        companyName,
+        taxCode: taxCode || '0300000000',
+        emailDomain,
+        billingEmail: payload.email || `accounting@${emailDomain}`,
+        registeredAddress: payload.address || 'Việt Nam',
+        industry: payload.industry || 'Doanh Nghiệp B2B',
+        companySize: 'ENTERPRISE',
+        kybStatus: 'PENDING_VERIFICATION',
+        isActive: true,
+        paymentMethod: 'BANK_TRANSFER',
+        creditLimit: 200000000,
+        usedCredit: 0,
+        reservedCredit: 0,
+      };
+      writeJson(KEYS.COMPANIES, [...companies, existing]);
+    }
+
+    // Thêm người đăng ký vào danh sách nhân sự làm Quản trị doanh nghiệp (CORP_ADMIN)
+    if (payload.fullName || payload.email) {
+      const emps = readJson(KEYS.EMPLOYEES, DEFAULT_EMPLOYEES);
+      const alreadyExists = emps.some(
+        (e) =>
+          Number(e.companyId) === Number(existing.companyId) &&
+          String(e.email || '').toLowerCase() === String(payload.email || '').toLowerCase()
+      );
+      if (!alreadyExists) {
+        const nextEmp = {
+          id: Date.now(),
+          companyId: existing.companyId,
+          name: payload.fullName || payload.username || 'Quản trị doanh nghiệp',
+          email: payload.email || `admin@${emailDomain}`,
+          phone: payload.phone || '',
+          idNumber: payload.idNumber || '',
+          department: payload.department || 'Ban Điều Hành',
+          corpRole: 'CORP_ADMIN',
+          grade: payload.grade || 'L6',
+          accountStatus: 'ACTIVE',
+          username: payload.username || '',
+          createdAt: new Date().toISOString(),
+        };
+        writeJson(KEYS.EMPLOYEES, [nextEmp, ...emps]);
+      }
+    }
+
+    return existing;
+  },
+
+  getEmployees: (companyId) => {
+    const all = readJson(KEYS.EMPLOYEES, DEFAULT_EMPLOYEES);
+    if (companyId === undefined || companyId === null) return all;
+    return all.filter((e) => Number(e.companyId) === Number(companyId));
+  },
+
+  addEmployee: (emp) => {
+    const all = readJson(KEYS.EMPLOYEES, DEFAULT_EMPLOYEES);
+    const created = {
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      companyId: Number(emp.companyId || 1),
+      name: String(emp.name || '').trim(),
+      email: String(emp.email || '').trim(),
+      phone: String(emp.phone || '').trim(),
+      idNumber: String(emp.idNumber || '').trim(),
+      department: String(emp.department || 'Phòng Tổng Hợp').trim(),
+      corpRole: emp.corpRole || 'EMPLOYEE',
+      grade: String(emp.grade || 'L3').trim(),
+      accountStatus: emp.createAccount ? 'ACTIVE' : (emp.accountStatus || 'INVITED'),
+      username: emp.username || (emp.email ? String(emp.email).split('@')[0] : ''),
+      createdAt: new Date().toISOString(),
+    };
+    const next = [created, ...all];
+    writeJson(KEYS.EMPLOYEES, next);
+    return next.filter((e) => Number(e.companyId) === Number(created.companyId));
+  },
+
+  updateEmployee: (id, patch) => {
+    const all = readJson(KEYS.EMPLOYEES, DEFAULT_EMPLOYEES);
+    const next = all.map((e) => (String(e.id) === String(id) ? { ...e, ...patch } : e));
+    writeJson(KEYS.EMPLOYEES, next);
+    return next;
+  },
+
+  removeEmployee: (id) => {
+    const all = readJson(KEYS.EMPLOYEES, DEFAULT_EMPLOYEES);
+    const next = all.filter((e) => String(e.id) !== String(id));
+    writeJson(KEYS.EMPLOYEES, next);
+    return next;
+  },
+
+  bulkAddEmployees: (companyId, entries = []) => {
+    const all = readJson(KEYS.EMPLOYEES, DEFAULT_EMPLOYEES);
+    const now = Date.now();
+    const additions = entries
+      .filter((item) => item && String(item.name || '').trim())
+      .map((item, idx) => ({
+        id: now + idx + 1,
+        companyId: Number(companyId || 1),
+        name: String(item.name).trim(),
+        email: String(item.email || '').trim(),
+        phone: String(item.phone || '').trim(),
+        idNumber: String(item.idNumber || '').trim(),
+        department: String(item.department || 'Phòng Nhân Sự').trim(),
+        corpRole: item.corpRole || 'EMPLOYEE',
+        grade: String(item.grade || 'L3').trim(),
+        accountStatus: 'ACTIVE',
+        username: item.email ? String(item.email).split('@')[0] : `staff_${now + idx}`,
+        createdAt: new Date().toISOString(),
+      }));
+    const next = [...additions, ...all];
+    writeJson(KEYS.EMPLOYEES, next);
+    return next.filter((e) => Number(e.companyId) === Number(companyId || 1));
+  },
 
   updateCompany: (companyId, patch) => {
     const next = readJson(KEYS.COMPANIES, DEFAULT_COMPANIES).map((c) =>
