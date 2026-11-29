@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { formatContractId } from '../../utils/contractDispatch';
 import { downloadCsv, formatCsvDateTime, formatCsvMoney } from '../../utils/csvExport';
+import { getPromoAdRevenueSummary, PROMO_BANNER_EVENT } from '../../utils/promoBannerStore';
 
 export default function AdminAccounting() {
   const { user } = useAuth();
@@ -13,6 +14,17 @@ export default function AdminAccounting() {
   const [ledgerView, setLedgerView] = useState(isProvider ? 'PROVIDER' : 'PLATFORM');
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [adRevenue, setAdRevenue] = useState(() => getPromoAdRevenueSummary());
+
+  useEffect(() => {
+    const syncAdRev = () => setAdRevenue(getPromoAdRevenueSummary());
+    window.addEventListener(PROMO_BANNER_EVENT, syncAdRev);
+    window.addEventListener('storage', syncAdRev);
+    return () => {
+      window.removeEventListener(PROMO_BANNER_EVENT, syncAdRev);
+      window.removeEventListener('storage', syncAdRev);
+    };
+  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -179,6 +191,11 @@ export default function AdminAccounting() {
               <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#be185d' }}>Thuế GTGT thu hộ (TK 3331)</div>
               <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: '6px 0 2px' }}>{formatPrice(vatTotal)}</div>
               <div style={{ fontSize: '0.74rem', color: '#64748b' }}>10% trên phí dịch vụ sàn</div>
+            </div>
+            <div style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: '12px', padding: '14px 16px' }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#c2410c' }}>Doanh thu Quảng cáo Banner</div>
+              <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: '6px 0 2px' }}>{formatPrice(adRevenue.totalRevenue)}</div>
+              <div style={{ fontSize: '0.74rem', color: '#64748b' }}>{adRevenue.approvedCount} gói đã duyệt · {adRevenue.pendingCount} chờ duyệt</div>
             </div>
           </>
         )}
