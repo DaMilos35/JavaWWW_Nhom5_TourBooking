@@ -44,6 +44,7 @@ export default function VietnamInteractiveMap({
   const layerGroupRef = useRef(null);
   const tileLayerRef = useRef(null);
   const [tileStyle, setTileStyle] = useState('voyager');
+  const [routeMetrics, setRouteMetrics] = useState(null);
 
   // Khởi tạo map 1 lần
   useEffect(() => {
@@ -165,38 +166,69 @@ export default function VietnamInteractiveMap({
         map.fitBounds(bounds, { padding: [30, 30], maxZoom: 7 });
       }
     } else if (mode === 'tour' && tourRoute) {
-      const { depCoords, destCoords, destLabel } = tourRoute;
-      if (depCoords && destCoords) {
-        L.circleMarker(depCoords, {
-          radius: 7,
-          color: '#ffffff',
-          fillColor: '#0194F3',
-          fillOpacity: 1,
-          weight: 2,
-        })
-          .bindTooltip('Điểm khởi hành', { permanent: true, direction: 'bottom' })
-          .addTo(group);
+      const points = Array.isArray(tourRoute.waypoints) && tourRoute.waypoints.length >= 2
+        ? tourRoute.waypoints
+        : [
+            { name: '🏨 Khách sạn / Điểm đón đoàn', coords: tourRoute.hotelCoords || tourRoute.depCoords, kind: 'hotel' },
+            { name: `📍 ${tourRoute.destLabel || 'Điểm tham quan'}`, coords: tourRoute.destCoords, kind: 'stop' },
+          ].filter((p) => Array.isArray(p.coords));
 
-        L.circleMarker(destCoords, {
-          radius: 9,
-          color: '#fde047',
-          fillColor: '#ff5e1f',
+      if (points.length === 0) return;
+
+      points.forEach((pt, idx) => {
+        const isHotel = pt.kind === 'hotel' || idx === 0;
+        const marker = L.circleMarker(pt.coords, {
+          radius: isHotel ? 8 : 8.5,
+          color: isHotel ? '#ffffff' : '#fde047',
+          fillColor: isHotel ? '#16a34a' : '#ff5e1f',
           fillOpacity: 1,
           weight: 2.5,
-        })
-          .bindTooltip(`Điểm đến: ${destLabel}`, { permanent: true, direction: 'top' })
-          .addTo(group);
-
-        if (depCoords[0] !== destCoords[0] || depCoords[1] !== destCoords[1]) {
-          L.polyline([depCoords, destCoords], {
-            color: '#0194F3',
-            weight: 3.5,
-            dashArray: '8 6',
-          }).addTo(group);
-          map.fitBounds([depCoords, destCoords], { padding: [45, 45], maxZoom: 9 });
-        } else {
-          map.setView(destCoords, 10);
+        }).addTo(group);
+        marker.bindPopup(`<b>${isHotel ? pt.name : `Điểm ${idx}: ${pt.name}`}</b>`);
+        if (isHotel || idx === points.length - 1) {
+          marker.bindTooltip(isHotel ? '🏨 Khách sạn' : pt.name, {
+            permanent: false,
+            direction: isHotel ? 'bottom' : 'top',
+          });
         }
+      });
+
+      const allCoords = points.map((p) => p.coords);
+      map.fitBounds(allCoords, { padding: [42, 42], maxZoom: 13 });
+
+      if (points.length >= 2) {
+        let cancelled = false;
+        const coordQuery = points.map((p) => `${p.coords[1]},${p.coords[0]}`).join(';');
+        setRouteMetrics(null);
+        fetch(`https://router.project-osrm.org/route/v1/driving/${coordQuery}?overview=full&geometries=geojson`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (cancelled) return;
+            const route = data?.routes?.[0];
+            if (route?.geometry?.coordinates?.length >= 2) {
+              const roadLatLngs = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+              L.polyline(roadLatLngs, {
+                color: '#0194F3',
+                weight: 4.5,
+                opacity: 0.92,
+              }).addTo(group);
+              map.fitBounds(roadLatLngs, { padding: [36, 36], maxZoom: 14 });
+              setRouteMetrics({
+                km: (route.distance / 1000).toFixed(1),
+                mins: Math.max(5, Math.round(route.duration / 60)),
+              });
+            } else {
+              L.polyline(allCoords, { color: '#0194F3', weight: 4, opacity: 0.85 }).addTo(group);
+            }
+          })
+          .catch(() => {
+            if (!cancelled) {
+              L.polyline(allCoords, { color: '#0194F3', weight: 4, opacity: 0.85 }).addTo(group);
+            }
+          });
+        return () => {
+          cancelled = true;
+        };
       }
     }
   }, [mode, selectedProvinceId, fleetRoutes, selectedVehicleId, tourRoute, onSelectProvince, onSelectVehicle]);
@@ -204,27 +236,39 @@ export default function VietnamInteractiveMap({
   return (
     <div style={{ position: 'relative', borderRadius: '14px', overflow: 'hidden', border: '1px solid #cbd5e1', height }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%', zIndex: 1 }} />
-      <div style={{
-        position: 'absolute', top: '10px', right: '10px', zIndex: 400,
-        display: 'flex', gap: '4px', background: 'rgba(255,255,255,0.94)',
-        padding: '4px', borderRadius: '8px', boxShadow: '0 2px 10px rgba(15,23,42,0.15)'
-      }}>
-        {Object.entries(TILE_LAYERS).map(([key, cfg]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTileStyle(key)}
-            style={{
-              border: 'none', borderRadius: '6px', padding: '4px 8px',
-              fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer',
-              background: tileStyle === key ? '#0194F3' : 'transparent',
-              color: tileStyle === key ? '#fff' : '#334155',
-            }}
-          >
-            {cfg.label}
-          </button>
-        ))}
-      </div>
+      {mode !== 'tour' && (
+        <div style={{
+          position: 'absolute', top: '10px', right: '10px', zIndex: 400,
+          display: 'flex', gap: '4px', background: 'rgba(255,255,255,0.94)',
+          padding: '4px', borderRadius: '8px', boxShadow: '0 2px 10px rgba(15,23,42,0.15)'
+        }}>
+          {Object.entries(TILE_LAYERS).map(([key, cfg]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTileStyle(key)}
+              style={{
+                border: 'none', borderRadius: '6px', padding: '4px 8px',
+                fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer',
+                background: tileStyle === key ? '#0194F3' : 'transparent',
+                color: tileStyle === key ? '#fff' : '#334155',
+              }}
+            >
+              {cfg.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {mode === 'tour' && routeMetrics && (
+        <div style={{
+          position: 'absolute', bottom: '10px', left: '10px', zIndex: 400,
+          background: 'rgba(15, 23, 42, 0.88)', color: '#fff',
+          padding: '5px 10px', borderRadius: '8px', fontSize: '0.74rem', fontWeight: 600,
+          boxShadow: '0 2px 8px rgba(15,23,42,0.22)'
+        }}>
+          🚌 Lộ trình xe dẫn đoàn: ~{routeMetrics.km} km · ~{routeMetrics.mins} phút
+        </div>
+      )}
     </div>
   );
 }

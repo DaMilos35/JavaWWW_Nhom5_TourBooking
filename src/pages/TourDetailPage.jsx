@@ -71,7 +71,7 @@ import { toast } from 'react-toastify';
 import { formatTourDate, hasTourDatePassed } from '../utils/tourDate';
 import TourCard from '../components/tours/TourCard';
 import VietnamInteractiveMap from '../components/common/VietnamInteractiveMap';
-import { resolveTourCoordinates } from '../utils/vietnam34Provinces';
+import { resolveTourCoordinates, resolveLocalDayRoute } from '../utils/vietnam34Provinces';
 import './TourDetailPage.css';
 
 const TourDetailPage = () => {
@@ -869,14 +869,10 @@ const TourDetailPage = () => {
                     const selectedDayObj = selectedDayFilter !== null ? itineraryDays.find((d) => d.day === selectedDayFilter) : null;
                     const depPlace = tour.departureLocation || 'TP. Hồ Chí Minh, Việt Nam';
                     const destPlace = selectedDayObj ? selectedDayObj.title : (tour.name || depPlace);
-                    const waypoints = itineraryDays
-                      .slice(0, 4)
-                      .map((d) => d.title)
-                      .filter(Boolean)
-                      .join('|');
-                    const gmapDirUrl = selectedDayObj
-                      ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(depPlace)}&destination=${encodeURIComponent(destPlace)}`
-                      : `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(depPlace)}&destination=${encodeURIComponent(tour.name || depPlace)}${waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ''}`;
+                    const localRoute = resolveLocalDayRoute(tour, selectedDayObj, itineraryDays);
+                    const originCoord = localRoute.hotelCoords ? `${localRoute.hotelCoords[0]},${localRoute.hotelCoords[1]}` : depPlace;
+                    const destCoord = localRoute.destCoords ? `${localRoute.destCoords[0]},${localRoute.destCoords[1]}` : destPlace;
+                    const gmapDirUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(originCoord)}&destination=${encodeURIComponent(destCoord)}&travelmode=driving`;
 
                     const tourNumId = Number(tour.id || tour.tourId || 1);
                     const driverNames = ['Lê Văn Hùng', 'Phạm Quốc Khánh', 'Nguyễn Thanh Tâm', 'Trần Hoàng Long'];
@@ -890,7 +886,7 @@ const TourDetailPage = () => {
                     };
 
                     const activityMilestones = activeDay ? [
-                      { key: 'morning', icon: <FaSun style={{ color: '#d97706' }} />, time: 'Sáng 08:00', title: `Đón đoàn tại ${depPlace} & di chuyển tới ${activeDay.title}` },
+                      { key: 'morning', icon: <FaSun style={{ color: '#d97706' }} />, time: 'Sáng 08:00', title: `Xe đón đoàn tại Khách sạn trung tâm & di chuyển tới ${activeDay.title}` },
                       { key: 'noon', icon: <FaUtensils style={{ color: '#059669' }} />, time: 'Trưa 12:00', title: 'Dùng bữa đặc sản địa phương & nhận phòng / nghỉ ngơi' },
                       { key: 'afternoon', icon: <FaCamera style={{ color: '#0284c7' }} />, time: 'Chiều 15:30', title: activeDay.content.split('\n')[0]?.slice(0, 110) || 'Tham quan các điểm nổi bật trong ngày' },
                     ] : [];
@@ -983,18 +979,7 @@ const TourDetailPage = () => {
                               <VietnamInteractiveMap
                                 mode="tour"
                                 height="300px"
-                                tourRoute={(() => {
-                                  const base = resolveTourCoordinates(tour);
-                                  if (!selectedDayObj) return base;
-                                  const dayCoord = resolveTourCoordinates({ ...tour, name: selectedDayObj.title, description: selectedDayObj.content });
-                                  const hasSpecificDayDest =
-                                    dayCoord.destCoords[0] !== base.depCoords[0] || dayCoord.destCoords[1] !== base.depCoords[1];
-                                  return {
-                                    depCoords: base.depCoords,
-                                    destCoords: hasSpecificDayDest ? dayCoord.destCoords : base.destCoords,
-                                    destLabel: `Ngày ${selectedDayObj.day}: ${selectedDayObj.title}`,
-                                  };
-                                })()}
+                                tourRoute={resolveLocalDayRoute(tour, selectedDayObj, itineraryDays)}
                               />
                             )}
                           </div>
