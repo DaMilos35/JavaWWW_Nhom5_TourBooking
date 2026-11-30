@@ -304,7 +304,7 @@ export const adminApi = {
   getDashboard: () => withFallback(() => api.get('/admin/dashboard'), () => realAdminApi.getDashboard()),
 
   // Quản lý Tours (dùng endpoint /api/tours với ADMIN, Smart Dual-Mode fallback)
-  getTours: () => tourApi.getAll(),
+  getTours: () => withFallback(() => api.get('/tours?includeInactive=true'), () => realTourApi.getAll({ includeInactive: true })),
   getTourById: (id) => tourApi.getById(id),
   createTour: (data) => api.post('/tours', data),
   updateTour: (id, data) => api.put('/tours/' + id, data),

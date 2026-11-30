@@ -418,7 +418,8 @@ const TourDetailPage = () => {
   const badge = tour.badge || (hasDiscount ? 'HOT DEAL' : null);
   const hotelStar = tour.hotelStar || tour.hotel_star || 4;
   const vehicle = tour.vehicle || 'Xe du lịch cao cấp';
-  const isTourActive = tour?.status ? tour.status === 'ACTIVE' : (tour?.isActive === false || tour?.is_active === 0 ? false : true);
+  const isCategoryInactive = tour?.category?.status && String(tour.category.status).toUpperCase() !== 'ACTIVE';
+  const isTourActive = !isCategoryInactive && (tour?.status ? String(tour.status).toUpperCase() === 'ACTIVE' : (tour?.isActive === false || tour?.is_active === 0 ? false : true));
 
   // Group / B2B discount: 10-19 (-5%), 20-49 (-10%), 50+ (-15%)
   const isB2bEligible = quantity >= 10;

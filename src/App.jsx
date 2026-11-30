@@ -13,7 +13,7 @@ import ScrollToTop from './components/common/ScrollToTop';
 import RouteProgressBar from './components/common/RouteProgressBar';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import OmniSearchModal from './components/common/OmniSearchModal';
-import { PrivateRoute, AdminRoute } from './components/common/PrivateRoute';
+import { PrivateRoute, AdminRoute, RoleRoute, CorporateRoute } from './components/common/PrivateRoute';
 
 // Public & User Pages (Direct imports prevent blank screen flashes when switching pages)
 import HomePage from './pages/HomePage';
@@ -118,9 +118,9 @@ function App() {
                 <Route path="/profile" element={<PrivateRoute><UserLayout><ProfilePage /></UserLayout></PrivateRoute>} />
                 <Route path="/settings" element={<PrivateRoute><UserLayout><ProfilePage /></UserLayout></PrivateRoute>} />
                 <Route path="/my-orders" element={<PrivateRoute><UserLayout><MyOrdersPage /></UserLayout></PrivateRoute>} />
-                <Route path="/b2b-portal" element={<PrivateRoute><B2BPortalPage /></PrivateRoute>} />
+                <Route path="/b2b-portal" element={<CorporateRoute><B2BPortalPage /></CorporateRoute>} />
 
-                {/* Admin Routes */}
+                {/* Admin & Provider Routes with Strict Role Guards */}
                 <Route
                   path="/admin"
                   element={
@@ -129,20 +129,20 @@ function App() {
                     </AdminRoute>
                   }
                 >
-                  <Route index element={<AdminDashboard />} />
-                  <Route path="tours" element={<AdminTours />} />
-                  <Route path="tours/new" element={<AdminTourForm />} />
-                  <Route path="tours/:id/edit" element={<AdminTourForm />} />
-                  <Route path="categories" element={<AdminCategories />} />
-                  <Route path="orders" element={<AdminOrders />} />
-                  <Route path="orders/:id" element={<AdminOrderDetail />} />
-                  <Route path="users" element={<AdminUsers />} />
-                  <Route path="b2b" element={<AdminB2B />} />
-                  <Route path="fleet" element={<AdminFleetAndGuides />} />
-                  <Route path="accounting" element={<AdminAccounting />} />
-                  <Route path="activity-log" element={<AdminActivityLog />} />
-                  <Route path="architecture" element={<AdminArchitectureGraph />} />
-                  <Route path="design-canvas" element={<AdminDesignCanvas />} />
+                  <Route index element={<RoleRoute allowedRoles={['ADMIN']}><AdminDashboard /></RoleRoute>} />
+                  <Route path="tours" element={<RoleRoute allowedRoles={['ADMIN', 'PROVIDER']}><AdminTours /></RoleRoute>} />
+                  <Route path="tours/new" element={<RoleRoute allowedRoles={['ADMIN', 'PROVIDER']}><AdminTourForm /></RoleRoute>} />
+                  <Route path="tours/:id/edit" element={<RoleRoute allowedRoles={['ADMIN', 'PROVIDER']}><AdminTourForm /></RoleRoute>} />
+                  <Route path="categories" element={<RoleRoute allowedRoles={['ADMIN']}><AdminCategories /></RoleRoute>} />
+                  <Route path="orders" element={<RoleRoute allowedRoles={['ADMIN']}><AdminOrders /></RoleRoute>} />
+                  <Route path="orders/:id" element={<RoleRoute allowedRoles={['ADMIN']}><AdminOrderDetail /></RoleRoute>} />
+                  <Route path="users" element={<RoleRoute allowedRoles={['ADMIN']}><AdminUsers /></RoleRoute>} />
+                  <Route path="b2b" element={<RoleRoute allowedRoles={['ADMIN', 'PROVIDER']}><AdminB2B /></RoleRoute>} />
+                  <Route path="fleet" element={<RoleRoute allowedRoles={['ADMIN', 'PROVIDER']}><AdminFleetAndGuides /></RoleRoute>} />
+                  <Route path="accounting" element={<RoleRoute allowedRoles={['ADMIN', 'PROVIDER']}><AdminAccounting /></RoleRoute>} />
+                  <Route path="activity-log" element={<RoleRoute allowedRoles={['ADMIN']}><AdminActivityLog /></RoleRoute>} />
+                  <Route path="architecture" element={<RoleRoute allowedRoles={['ADMIN']}><AdminArchitectureGraph /></RoleRoute>} />
+                  <Route path="design-canvas" element={<RoleRoute allowedRoles={['ADMIN']}><AdminDesignCanvas /></RoleRoute>} />
                 </Route>
 
                 {/* Catch-all 404 Route: Prevents Blank Screens on Unmatched Paths */}

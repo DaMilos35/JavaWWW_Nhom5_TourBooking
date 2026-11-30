@@ -55,7 +55,7 @@ public class SecurityConfig {
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/api/auth/**", "/api/ai", "/api/ai/**", "/api/activity", "/api/activity/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/corporate/approvals/token-action").permitAll()
-                .requestMatchers("/api/corporate/**").hasRole("ADMIN")
+                .requestMatchers("/api/corporate/**").hasAnyRole("ADMIN", "CUSTOMER")
                 .requestMatchers("/api/payment/vnpay/return").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/categories", "/api/categories/**", "/api/tours", "/api/tours/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/tours/*/activity", "/api/activity", "/api/activity/**").permitAll()

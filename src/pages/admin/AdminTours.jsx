@@ -54,7 +54,20 @@ const AdminTours = () => {
         adminApi.getTours(),
         categoryApi.getAll()
       ]);
-      setTours(toursRes.data || []);
+      let list = Array.isArray(toursRes.data) ? toursRes.data : [];
+      if (isProvider && user) {
+        const uName = String(user.username || '').toLowerCase();
+        const fName = String(user.fullName || '').toLowerCase();
+        list = list.filter((t) => {
+          const pName = String(t.providerName || t.provider?.fullName || t.provider?.name || '').toLowerCase();
+          const pUser = String(t.provider?.username || '').toLowerCase();
+          if (user.id && t.providerId && Number(t.providerId) === Number(user.id)) return true;
+          if (uName && (pUser === uName || pName.includes(uName))) return true;
+          if (fName && pName && (pName.includes(fName) || fName.includes(pName))) return true;
+          return false;
+        });
+      }
+      setTours(list);
       setCategories(catsRes.data || []);
     } catch (error) {
       setTours([]);

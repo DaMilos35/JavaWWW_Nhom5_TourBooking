@@ -137,6 +137,10 @@ public class OrderService {
             if (!"ACTIVE".equalsIgnoreCase(tour.getStatus())) {
                 throw new ApiException(400, "Tour '" + tour.getName() + "' hiện không mở bán");
             }
+            if (tour.getCategory() != null && tour.getCategory().getStatus() != null
+                    && !"ACTIVE".equalsIgnoreCase(tour.getCategory().getStatus())) {
+                throw new ApiException(400, "Danh mục của tour '" + tour.getName() + "' đang tạm ẩn, không thể đặt chỗ");
+            }
             java.time.LocalDate today = java.time.LocalDate.now();
             java.time.LocalDate baseStart = tour.getStartDate();
             if (baseStart == null) {
