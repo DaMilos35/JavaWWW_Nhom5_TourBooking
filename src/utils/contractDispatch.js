@@ -52,3 +52,15 @@ export const saveDispatchInfo = (orderId, data) => {
     return false;
   }
 };
+
+export const formatTourCode = (tour) => {
+  const id = tour?.id || tour?.tourId || 1;
+  return `TOUR-${String(id).padStart(3, '0')}`;
+};
+
+export const formatPartnerLicense = (providerName = '') => {
+  const n = String(providerName).toLowerCase();
+  if (n.includes('vietravel')) return 'GP-LHQT-79-0042/TCDL';
+  if (n.includes('saigontourist')) return 'GP-LHQT-79-0018/TCDL';
+  return 'GP-LHQT-79-1452/TCDL';
+};

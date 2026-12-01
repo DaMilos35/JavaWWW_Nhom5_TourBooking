@@ -13,7 +13,9 @@ import {
   FaUserShield,
   FaHome,
   FaBuilding,
-  FaHistory
+  FaHistory,
+  FaBus,
+  FaCoins
 } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import { adminApi } from '../../api/axiosConfig';
@@ -79,6 +81,8 @@ const AdminLayout = () => {
     },
     { path: '/admin/users', name: 'Khách Hàng', icon: <FaUsers /> },
     { path: '/admin/b2b', name: 'B2B Doanh Nghiệp', icon: <FaBuilding /> },
+    { path: '/admin/fleet', name: 'Đội Xe & HDV', icon: <FaBus /> },
+    { path: '/admin/accounting', name: 'Kế Toán & Đối Soát', icon: <FaCoins /> },
     { path: '/admin/activity-log', name: 'Nhật Ký Hệ Thống', icon: <FaHistory /> },
   ];
   const navItems = isProvider
