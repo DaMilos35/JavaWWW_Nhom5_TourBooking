@@ -60,7 +60,10 @@ export const formatTourCode = (tour) => {
 
 export const formatPartnerLicense = (providerName = '') => {
   const n = String(providerName).toLowerCase();
-  if (n.includes('vietravel')) return 'GP-LHQT-79-0042/TCDL';
-  if (n.includes('saigontourist')) return 'GP-LHQT-79-0018/TCDL';
-  return 'GP-LHQT-79-1452/TCDL';
+  if (n.includes('vietravel')) return 'GP-LHQT số 79-042/2026/TCDL-GP LHQT';
+  if (n.includes('saigontourist') || n.includes('sài gòn')) return 'GP-LHQT số 79-012/2026/TCDL-GP LHQT';
+  if (n.includes('bến thành') || n.includes('benthanh')) return 'GP-LHQT số 79-058/2026/TCDL-GP LHQT';
+  if (n.includes('hà nội') || n.includes('hanoi')) return 'GP-LHQT số 01-095/2026/TCDL-GP LHQT';
+  if (n.includes('bestprice')) return 'GP-LHQT số 01-126/2026/TCDL-GP LHQT';
+  return 'GP-LHQT số 79-052/2026/TCDL-GP LHQT';
 };

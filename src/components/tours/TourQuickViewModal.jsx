@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { FaTimes, FaMapMarkerAlt, FaShieldAlt, FaUsers, FaCalendarAlt, FaHotel, FaCheckCircle } from 'react-icons/fa';
 import FallbackImage from '../common/FallbackImage';
@@ -31,7 +32,7 @@ export default function TourQuickViewModal({ tour, onClose }) {
   const depositNow = Math.round(totalAfterDiscount * depositPct / 100);
   const formatPrice = (v) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(v);
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -203,6 +204,7 @@ export default function TourQuickViewModal({ tour, onClose }) {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
