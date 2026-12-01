@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
+import GoogleMapEmbed from '../components/common/GoogleMapEmbed';
 import {
   FaMapMarkerAlt,
   FaClock,
@@ -890,6 +891,16 @@ const TourDetailPage = () => {
                         );
                       })}
                   </div>
+                </div>
+
+                {/* Bản đồ Google Maps Điểm khởi hành & Điểm đến */}
+                <div style={{ marginTop: '24px' }}>
+                  <GoogleMapEmbed
+                    query={`${tour.name || ''} ${tour.departureLocation || 'Việt Nam'}`}
+                    title={`Bản đồ Điểm khởi hành (${tour.departureLocation || 'TP. Hồ Chí Minh'}) & Điểm đến`}
+                    subtitle={`Tuyến hành trình: ${tour.departureLocation || 'TP. Hồ Chí Minh'} → ${tour.name}`}
+                    height={290}
+                  />
                 </div>
               </div>
             )}

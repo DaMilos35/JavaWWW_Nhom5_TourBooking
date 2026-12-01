@@ -82,7 +82,8 @@ const AdminOrders = () => {
     setExporting(true);
     try {
       const res = await adminApi.exportOrdersCsv();
-      const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8;' });
+      const rawData = typeof res.data === 'string' && !res.data.startsWith('\uFEFF') ? '\uFEFF' + res.data : res.data;
+      const blob = new Blob([rawData], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;

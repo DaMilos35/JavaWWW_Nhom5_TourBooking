@@ -460,6 +460,75 @@ const MyOrdersPage = () => {
                         })}
                       </ul>
 
+                      {/* TRACKER THEO DÕI HÀNH TRÌNH CHUYẾN ĐI & BẢO HIỂM (CHUẨN VAI TRÒ KHÁCH HÀNG) */}
+                      {(() => {
+                        const firstDetail = (order.details || order.orderDetails || [])[0] || {};
+                        const firstTour = firstDetail.tour || {};
+                        const depLocation = firstTour.departureLocation || 'TP. Hồ Chí Minh';
+                        const isIntlOrder = Boolean(order.notes && order.notes.includes('Quốc Tế')) || /nhật|hàn|thái|singapore|châu âu|mỹ|úc|pháp|đài loan/i.test(firstTour.name || firstTour.tourName || '');
+                        const isPlusIns = Boolean(order.notes && order.notes.includes('Toàn Diện Plus'));
+                        const policyNo = `${isIntlOrder ? 'CHUBB' : 'BV'}-TB-${order.id}-${isPlusIns ? 'PLUS' : 'STD'}`;
+                        const stepIdx = isCancelled ? -1
+                          : order.status === 'COMPLETED' ? 3
+                          : order.status === 'CONFIRMED' ? 2
+                          : (isPaid || isDeposited) ? 1 : 0;
+                        const journeySteps = ['Đã đặt chỗ', isDeposited ? 'Đã đặt cọc' : 'Đã thanh toán', 'Xác nhận đoàn & HDV', 'Hoàn thành'];
+                        return (
+                          <div style={{
+                            background: '#f8fafc',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: '12px',
+                            padding: '16px 18px',
+                            marginBottom: '16px'
+                          }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+                              <strong style={{ color: '#0f172a', fontSize: '0.95rem' }}>
+                                🧭 Theo dõi chuyến đi & Điều hành đoàn
+                              </strong>
+                              <span style={{ fontSize: '0.8rem', padding: '4px 10px', borderRadius: '999px', background: isCancelled ? '#fee2e2' : '#dbeafe', color: isCancelled ? '#b91c1c' : '#1d4ed8', fontWeight: 700 }}>
+                                {isCancelled ? 'Đơn hàng đã hủy' : `Trạng thái: ${journeySteps[stepIdx]}`}
+                              </span>
+                            </div>
+
+                            {!isCancelled && (
+                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginBottom: '14px' }}>
+                                {journeySteps.map((label, sIdx) => {
+                                  const active = sIdx <= stepIdx;
+                                  return (
+                                    <div key={label} style={{ textAlign: 'center' }}>
+                                      <div style={{
+                                        height: '6px',
+                                        borderRadius: '999px',
+                                        background: active ? '#0284c7' : '#cbd5e1',
+                                        marginBottom: '6px'
+                                      }} />
+                                      <span style={{ fontSize: '0.76rem', fontWeight: active ? 700 : 500, color: active ? '#0369a1' : '#64748b' }}>
+                                        {sIdx + 1}. {label}
+                                      </span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', fontSize: '0.84rem', color: '#334155' }}>
+                              <div style={{ background: '#fff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                                <div style={{ color: '#64748b', fontSize: '0.76rem' }}>Điểm đón & Tập trung</div>
+                                <b>{depLocation}</b> · Có mặt trước 06:30 sáng
+                              </div>
+                              <div style={{ background: '#fff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                                <div style={{ color: '#64748b', fontSize: '0.76rem' }}>Hướng dẫn viên & Điều hành</div>
+                                <b>{order.status === 'CONFIRMED' || order.status === 'COMPLETED' ? 'HDV Minh Tuấn · Hotline 1900 1234' : 'Phân công trước khởi hành 24h · 1900 1234'}</b>
+                              </div>
+                              <div style={{ background: '#fff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                                <div style={{ color: '#64748b', fontSize: '0.76rem' }}>Chứng nhận Bảo hiểm Du lịch</div>
+                                <b style={{ color: '#15803d' }}>🛡️ {policyNo}</b> ({isPlusIns ? 'Gói Plus' : 'Cơ Bản'})
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })()}
+
                       {/* BENTO TRACKER: TIẾN ĐỘ ĐẶT CỌC & TẤT TOÁN */}
                       {isDeposited && (
                         <div style={{

@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
+import GoogleMapEmbed from '../components/common/GoogleMapEmbed';
 import { useSearchParams } from 'react-router-dom';
 import { FaChevronDown, FaSearch } from 'react-icons/fa';
 import './HelpCenterPage.css';
@@ -167,6 +168,30 @@ const HelpCenterPage = () => {
               <p>Không tìm thấy câu trả lời phù hợp với từ khóa của bạn.</p>
             </div>
           )}
+        </section>
+
+        {/* Thông tin Văn phòng Giao dịch, Pháp lý Doanh nghiệp & Bản đồ Google Maps */}
+        <section style={{ marginTop: '36px', background: '#ffffff', borderRadius: '16px', padding: '24px', border: '1px solid #e2e8f0' }}>
+          <h2 style={{ margin: '0 0 8px', fontSize: '1.25rem', fontWeight: 700, color: '#0f172a' }}>
+            Văn Phòng Giao Dịch & Thông Tin Pháp Lý Doanh Nghiệp
+          </h2>
+          <p style={{ margin: '0 0 18px', fontSize: '0.92rem', color: '#475569' }}>
+            <b>Công ty TNHH Lữ Hành Du Lịch Việt (TourBooking)</b> · MST: <b>0318236950</b> · Giấy phép Kinh doanh Lữ hành Quốc tế: <b>79-1452/2025/TCDL-GP LHQT</b> · Hotline 24/7: <b>1900 1234</b>
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '18px' }}>
+            <GoogleMapEmbed
+              query="239 Ba Tháng Hai, Phường 10, Quận 10, TP. Hồ Chí Minh"
+              title="Trụ sở chính TP. Hồ Chí Minh"
+              subtitle="239 Ba Tháng Hai, P.10, Q.10, TP.HCM · 08:00 - 18:30 (T2–T7)"
+              height={240}
+            />
+            <GoogleMapEmbed
+              query="Số 10 Phạm Văn Bạch, Cầu Giấy, Hà Nội"
+              title="Chi nhánh Thủ Đô Hà Nội"
+              subtitle="Tòa nhà FPT, Số 10 Phạm Văn Bạch, Cầu Giấy, Hà Nội · 08:30 - 17:30 (T2–T6)"
+              height={240}
+            />
+          </div>
         </section>
       </div>
     </section>

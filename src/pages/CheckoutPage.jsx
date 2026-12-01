@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import GoogleMapEmbed from '../components/common/GoogleMapEmbed';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { orderApi, paymentApi } from '../api/axiosConfig';
@@ -195,8 +196,11 @@ const CheckoutPage = () => {
   const [useLoyaltyPoints, setUseLoyaltyPoints] = useState(false);
   const pointsDiscountAmount = useLoyaltyPoints ? (maxPointsUsable * 1000) : 0;
 
-  // 3. Tổng giá trị đơn sau toàn bộ chiết khấu
-  const finalTotalAmount = Math.max(0, afterGroupDiscount - memberDiscountAmount - voucherDiscountAmount - pointsDiscountAmount);
+  // 3. Gói bảo hiểm du lịch (BASIC 0đ vs PLUS +150.000đ/khách) & Tổng giá trị đơn
+  const [insuranceTier, setInsuranceTier] = useState('BASIC'); // 'BASIC' | 'PLUS'
+  const totalPassengersCount = useMemo(() => items.reduce((s, it) => s + (it.quantity || 1), 0), [items]);
+  const insuranceFee = insuranceTier === 'PLUS' ? totalPassengersCount * 150000 : 0;
+  const finalTotalAmount = Math.max(0, afterGroupDiscount - memberDiscountAmount - voucherDiscountAmount - pointsDiscountAmount + insuranceFee);
 
   // 4. Kế hoạch thanh toán: FULL (100%) vs DEPOSIT (30%)
   const [paymentPlan, setPaymentPlan] = useState('FULL'); // 'FULL' or 'DEPOSIT'
@@ -314,6 +318,7 @@ const CheckoutPage = () => {
         notes: [
           formData.notes,
           `[Phương thức: ${paymentMethod}]`,
+          `[Bảo hiểm: ${insuranceTier === 'PLUS' ? `Gói Toàn Diện Plus (+${formatPrice(insuranceFee)})` : 'Gói Cơ Bản (Đã bao gồm)'}]`,
           formData.companyName ? `[Doanh nghiệp: ${formData.companyName} | MST: ${formData.taxId}]` : null
         ].filter(Boolean).join(' - '),
         isB2b: isB2bInvoice || b2bDiscountPercent > 0 || isCorporateAccount,
@@ -494,7 +499,7 @@ const CheckoutPage = () => {
 
               <div className="eticket-divider-dashed"></div>
 
-              {/* Footer vé: Mã QR tra cứu & Tổng tiền */}
+              {/* Footer vé: Mã QR tra cứu, Bảo hiểm & Tổng tiền */}
               <div className="eticket-footer-row">
                 <div className="barcode-box">
                   <img
@@ -505,6 +510,10 @@ const CheckoutPage = () => {
                   <div className="barcode-caption">
                     <span>Mã tra cứu đơn đặt tour, chưa phải vé lên tour</span>
                     <strong>{createdOrder.orderCode || `ORD-${createdOrder.id}`}</strong>
+                    <span style={{ display: 'block', marginTop: '4px', color: '#0369a1', fontWeight: 600, fontSize: '0.82rem' }}>
+                      🛡️ Mã HĐ Bảo Hiểm: {`${hasIntlTour ? 'CHUBB' : 'BV'}-TB-${createdOrder.id || '2026'}-${insuranceTier === 'PLUS' ? 'PLUS' : 'STD'}`}
+                      {' '}({insuranceTier === 'PLUS' ? (hasIntlTour ? 'Gói Plus 2 Tỷ VNĐ' : 'Gói Plus 200 Tr VNĐ') : (hasIntlTour ? '1 Tỷ VNĐ' : '100 Tr VNĐ')})
+                    </span>
                   </div>
                 </div>
 
@@ -913,6 +922,49 @@ const CheckoutPage = () => {
                 <div className="payment-strategy-bento">
                   <div className="strategy-title-row">
                     <h4 className="strategy-title">
+                      <FaShieldAlt style={{ color: '#16a34a' }} /> Gói Bảo Hiểm Du Lịch Hành Khách ({totalPassengersCount} khách)
+                    </h4>
+                    <span style={{ fontSize: '0.82rem', color: '#64748b' }}>Cấp mã chứng nhận bảo hiểm điện tử kèm E-Ticket</span>
+                  </div>
+                  <div className="strategy-grid" style={{ marginBottom: '18px' }}>
+                    <div
+                      className={`payment-plan-card ${insuranceTier === 'BASIC' ? 'selected' : ''}`}
+                      onClick={() => setInsuranceTier('BASIC')}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <div className="plan-header">
+                        <span className="plan-name">
+                          <input type="radio" name="insuranceTier" checked={insuranceTier === 'BASIC'} onChange={() => setInsuranceTier('BASIC')} />
+                          Bảo hiểm Cơ Bản (Mặc định)
+                        </span>
+                        <span className="badge-pill-soft" style={{ background: '#dcfce7', color: '#15803d' }}>Miễn phí 0đ</span>
+                      </div>
+                      <p style={{ margin: '6px 0 0', fontSize: '0.82rem', color: '#475569' }}>
+                        {hasIntlTour ? 'Bảo hiểm Chubb Toàn cầu tối đa 1 Tỷ VNĐ/vụ.' : 'Bảo hiểm Bảo Việt Nội địa tối đa 100 Triệu VNĐ/vụ.'}
+                      </p>
+                    </div>
+                    <div
+                      className={`payment-plan-card ${insuranceTier === 'PLUS' ? 'selected' : ''}`}
+                      onClick={() => setInsuranceTier('PLUS')}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <div className="plan-header">
+                        <span className="plan-name">
+                          <input type="radio" name="insuranceTier" checked={insuranceTier === 'PLUS'} onChange={() => setInsuranceTier('PLUS')} />
+                          Bảo hiểm Toàn Diện Plus
+                        </span>
+                        <span className="badge-pill-soft" style={{ background: '#dbeafe', color: '#1d4ed8' }}>+{formatPrice(150000)}/khách</span>
+                      </div>
+                      <p style={{ margin: '6px 0 0', fontSize: '0.82rem', color: '#475569' }}>
+                        Gấp đôi hạn mức ({hasIntlTour ? '2 Tỷ' : '200 Triệu'}), bồi thường trễ chuyến & hủy bất khả kháng. Tổng: <b>{formatPrice(totalPassengersCount * 150000)}</b>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="payment-strategy-bento">
+                  <div className="strategy-title-row">
+                    <h4 className="strategy-title">
                       <FaCreditCard style={{ color: '#0ea5e9' }} /> Lựa chọn hình thức thanh toán
                     </h4>
                     <span style={{ fontSize: '0.82rem', color: '#64748b' }}>Linh hoạt tài chính cho chuyến đi</span>
@@ -1286,47 +1338,49 @@ const CheckoutPage = () => {
                   {/* 5. Thanh toán tại văn phòng */}
                   <div
                     className={`payment-option-card ${paymentMethod === 'OFFICE' ? 'selected' : ''}`}
-                    style={{ opacity: 0.55, cursor: 'not-allowed' }}
+                    onClick={() => setPaymentMethod('OFFICE')}
+                    style={{ cursor: 'pointer' }}
                   >
                     <div className="option-radio-col">
                       <input
                         type="radio"
                         name="payment"
                         checked={paymentMethod === 'OFFICE'}
-                        disabled
+                        onChange={() => setPaymentMethod('OFFICE')}
                       />
                     </div>
                     <div className="option-info-col">
                       <div className="option-title-row">
-                        <span className="option-name">Thanh toán tại văn phòng (chưa tích hợp)</span>
-                        <span className="badge-pill-soft">Chưa khả dụng</span>
+                        <span className="option-name">Thanh toán trực tiếp tại văn phòng</span>
+                        <span className="badge-pill-soft" style={{ background: '#dcfce7', color: '#15803d' }}>Giữ chỗ 24h</span>
                       </div>
-                      <p className="option-desc">Phương thức này chưa nhận thanh toán trong hệ thống.</p>
+                      <p className="option-desc">Đến trực tiếp Trụ sở TP.HCM hoặc Chi nhánh Hà Nội để thanh toán tiền mặt/quẹt thẻ và nhận hợp đồng.</p>
                     </div>
                     <div className="option-logo-col">
-                      <FaMoneyBillWave className="payment-icon text-muted" />
+                      <FaMoneyBillWave className="payment-icon text-success" />
                     </div>
                   </div>
 
                   {/* Chi tiết hiển thị khi chọn OFFICE */}
                   {paymentMethod === 'OFFICE' && (
                     <div className="vietqr-details-box animate-fade-in" style={{ borderLeft: '4px solid #16a34a' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px', flexWrap: 'wrap' }}>
                         <div style={{ background: '#dcfce7', color: '#15803d', padding: '6px 12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '13px' }}>
                           Thanh toán tại quầy giao dịch
                         </div>
                         <span style={{ fontSize: '14px', color: '#1e293b', fontWeight: '600' }}>
-                          Thời hạn giữ chỗ đảm bảo: 24 giờ
+                          Thời hạn giữ chỗ đảm bảo: 24 giờ · MST: 0318236950
                         </span>
                       </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px', marginBottom: '16px' }}>
                         <div style={{ background: '#f8fafc', padding: '12px 16px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                           <strong style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#0f172a', marginBottom: '4px' }}>
                             <FaMapMarkerAlt className="text-primary" /> Trụ sở chính TP. Hồ Chí Minh
                           </strong>
                           <p style={{ margin: 0, fontSize: '13px', color: '#475569', lineHeight: '1.5' }}>
                             239 Ba Tháng Hai, Phường 10, Quận 10, TP.HCM<br />
-                            <b>Giờ làm việc:</b> 08:00 - 18:30 (Thứ 2 - Thứ 7)
+                            <b>Giờ làm việc:</b> 08:00 - 18:30 (Thứ 2 - Thứ 7)<br />
+                            <b>Hotline quầy:</b> 1900 1234 (Nhánh 1)
                           </p>
                         </div>
                         <div style={{ background: '#f8fafc', padding: '12px 16px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
@@ -1335,10 +1389,17 @@ const CheckoutPage = () => {
                           </strong>
                           <p style={{ margin: 0, fontSize: '13px', color: '#475569', lineHeight: '1.5' }}>
                             Tòa nhà FPT, Số 10 Phạm Văn Bạch, Cầu Giấy, Hà Nội<br />
-                            <b>Giờ làm việc:</b> 08:30 - 17:30 (Thứ 2 - Thứ 6)
+                            <b>Giờ làm việc:</b> 08:30 - 17:30 (Thứ 2 - Thứ 6)<br />
+                            <b>Hotline quầy:</b> 1900 1234 (Nhánh 2)
                           </p>
                         </div>
                       </div>
+                      <GoogleMapEmbed
+                        query="239 Ba Tháng Hai, Phường 10, Quận 10, TP. Hồ Chí Minh"
+                        title="Bản đồ Trụ sở Giao dịch Du Lịch Việt (TP.HCM)"
+                        subtitle="239 Ba Tháng Hai, Phường 10, Quận 10, TP. Hồ Chí Minh"
+                        height={240}
+                      />
                       <p style={{ margin: '14px 0 0 0', fontSize: '13px', color: '#64748b', fontStyle: 'italic' }}>
                         * Quý khách vui lòng cung cấp mã đơn hàng <b>(E-Ticket)</b> hoặc số điện thoại đăng ký cho nhân viên thu ngân để in hợp đồng và phiếu thu.
                       </p>

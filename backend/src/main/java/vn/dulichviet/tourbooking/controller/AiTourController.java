@@ -81,4 +81,10 @@ public class AiTourController {
                 "Tour quốc tế khám phá Nhật Bản hoặc Thái Lan"
         ));
     }
+
+    /** Sinh lịch trình tour chi tiết theo từng ngày bằng AI (dùng cho Admin/Provider & Customer) */
+    @PostMapping("/itinerary")
+    public ResponseEntity<Map<String, Object>> generateItinerary(@RequestBody Map<String, Object> request) {
+        return ResponseEntity.ok(aiTourService.generateItinerary(request));
+    }
 }
