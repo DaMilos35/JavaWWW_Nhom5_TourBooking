@@ -212,7 +212,7 @@ const TourListPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [searchTerm, selectedCategory, selectedProvider, selectedDeparture, priceTier, durationTier, hotelStar, sortBy, allTours.length]);
+  }, [searchTerm, selectedCategory, selectedProvider, selectedDeparture, priceTier, sliderMaxPrice, durationTier, hotelStar, sortBy, allTours.length]);
 
   // Kích hoạt fetch mỗi khi filter thay đổi
   useEffect(() => {
