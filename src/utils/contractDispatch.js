@@ -3,6 +3,9 @@
  */
 export const formatContractId = (order) => {
   if (!order) return 'HD-01122026-001';
+  if (typeof order.orderCode === 'string' && /^HD-\d{8}-\d{3,}$/.test(order.orderCode.trim())) {
+    return order.orderCode.trim();
+  }
   const rawDate = order.createdAt || order.orderDate;
   const d = rawDate ? new Date(rawDate) : new Date();
   const validDate = Number.isNaN(d.getTime()) ? new Date() : d;

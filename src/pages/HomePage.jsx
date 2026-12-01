@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import TourCard from '../components/tours/TourCard';
+import TourQuickViewModal from '../components/tours/TourQuickViewModal';
+import HeroInteractiveShowcase from '../components/home/HeroInteractiveShowcase';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import SelectDropdown from '../components/common/SelectDropdown';
 import FallbackImage from '../components/common/FallbackImage';
@@ -20,6 +22,7 @@ const HomePage = () => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [quickViewTour, setQuickViewTour] = useState(null);
   
   // Unified Smart Search state
   const [searchKeyword, setSearchKeyword] = useState('');
@@ -295,6 +298,9 @@ const HomePage = () => {
         </div>
       </section>
 
+      {/* Bản đồ Tuyến Điểm Đến Tương Tác & Carousel Tour/Resort Nổi Bật */}
+      <HeroInteractiveShowcase tours={tours} onQuickView={setQuickViewTour} />
+
       {/* Kết Quả Tìm Kiếm Ngữ Nghĩa Vector */}
       {semanticResults && (
         <section id="semantic-results-section" className="semantic-results-section container animate-fade-in">
@@ -470,6 +476,8 @@ const HomePage = () => {
           ))}
         </div>
       </section>
+
+      <TourQuickViewModal tour={quickViewTour} onClose={() => setQuickViewTour(null)} />
     </div>
   );
 };
