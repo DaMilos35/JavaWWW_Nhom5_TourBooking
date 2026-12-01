@@ -1,17 +1,24 @@
 package vn.dulichviet.tourbooking.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 import vn.dulichviet.tourbooking.config.CustomUserDetails;
 import vn.dulichviet.tourbooking.dto.ForgotPasswordRequest;
+import vn.dulichviet.tourbooking.dto.OAuthLoginRequest;
 import vn.dulichviet.tourbooking.dto.RegisterRequest;
 import vn.dulichviet.tourbooking.dto.ResetPasswordRequest;
 import vn.dulichviet.tourbooking.dto.VerifyOtpRequest;
+import vn.dulichviet.tourbooking.entity.User;
 import vn.dulichviet.tourbooking.service.AuthService;
 import vn.dulichviet.tourbooking.service.PasswordResetService;
 
@@ -45,6 +52,39 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<Map<String, String>> register(@Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.ok(authService.register(request));
+    }
+
+    @PostMapping("/oauth/{provider}")
+    public ResponseEntity<Map<String, Object>> oauthLogin(
+            @PathVariable String provider,
+            @Valid @RequestBody OAuthLoginRequest request,
+            HttpServletRequest servletRequest,
+            HttpServletResponse servletResponse) {
+        User user = authService.authenticateOAuth(provider, request);
+        CustomUserDetails details = new CustomUserDetails(user);
+        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+            details, null, details.getAuthorities()
+        );
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(auth);
+        SecurityContextHolder.setContext(context);
+        new HttpSessionSecurityContextRepository().saveContext(context, servletRequest, servletResponse);
+
+        String accountType = "ENTERPRISE".equalsIgnoreCase(request.accountType()) ? "ENTERPRISE" : "PERSONAL";
+        return ResponseEntity.ok(Map.ofEntries(
+            Map.entry("userId", user.getId()),
+            Map.entry("username", user.getUsername()),
+            Map.entry("email", user.getEmail()),
+            Map.entry("role", user.getRole()),
+            Map.entry("fullName", user.getFullName() != null ? user.getFullName() : user.getUsername()),
+            Map.entry("phone", user.getPhone() != null ? user.getPhone() : ""),
+            Map.entry("address", user.getAddress() != null ? user.getAddress() : ""),
+            Map.entry("membershipTier", user.getMembershipTier() != null ? user.getMembershipTier() : "STANDARD"),
+            Map.entry("loyaltyPoints", user.getLoyaltyPoints() != null ? user.getLoyaltyPoints() : 0),
+            Map.entry("totalSpent", user.getTotalSpent() != null ? user.getTotalSpent() : java.math.BigDecimal.ZERO),
+            Map.entry("accountType", accountType),
+            Map.entry("oauthProvider", "facebook".equalsIgnoreCase(provider) ? "Facebook" : "Google")
+        ));
     }
 
     /**

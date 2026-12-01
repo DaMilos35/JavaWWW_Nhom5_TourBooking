@@ -47,7 +47,14 @@ public class SecurityConfig {
                 // The SPA sends the raw cookie value in X-XSRF-TOKEN.
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
                 .ignoringRequestMatchers(
-                    "/api/corporate/approvals/token-action"))
+                    "/api/corporate/approvals/token-action",
+                    "/api/auth/send-otp",
+                    "/api/auth/register",
+                    "/api/auth/oauth/**",
+                    "/api/auth/password/**",
+                    "/api/auth/forgot-password",
+                    "/api/auth/verify-otp",
+                    "/api/auth/reset-password"))
             .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .authorizeHttpRequests(auth -> auth

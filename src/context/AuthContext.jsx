@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { authApi } from '../api/axiosConfig';
 import { DEMO_AUTH_ACCOUNTS } from '../api/realAdminDataApi';
+import { requestOAuthToken, OAuthConfigError } from '../utils/socialOAuth';
 
 const AuthContext = createContext();
 
@@ -164,31 +165,43 @@ export const AuthProvider = ({ children }) => {
   const socialLogin = async (provider, accountType = 'PERSONAL') => {
     const isEnterprise = accountType === 'ENTERPRISE';
     const providerLabel = provider === 'facebook' ? 'Facebook' : 'Google';
-    const socialUser = {
-      id: provider === 'facebook' ? 202 : 201,
-      username: isEnterprise ? `${provider}_b2b` : `${provider}_user`,
-      email: isEnterprise ? `b2b.${provider}@company.com.vn` : `khachhang.${provider}@gmail.com`,
-      role: 'CUSTOMER',
-      accountType: isEnterprise ? 'ENTERPRISE' : 'PERSONAL',
-      oauthProvider: providerLabel,
-      companyName: isEnterprise ? `Doanh Nghiệp Đối Tác (${providerLabel})` : '',
-      taxCode: isEnterprise ? '0312456789' : '',
-      fullName: isEnterprise ? `Đại Diện Doanh Nghiệp (${providerLabel})` : `Nguyễn Minh Anh (${providerLabel})`,
-      phone: '0909 888 777',
-      membershipTier: isEnterprise ? 'PLATINUM' : 'GOLD',
-      loyaltyPoints: isEnterprise ? 5000 : 1200,
-      totalSpent: 0
-    };
-    setUser(socialUser);
-    sessionStorage.setItem('demo_auth_user', JSON.stringify(socialUser));
-    localStorage.setItem('user_display', JSON.stringify({
-      username: socialUser.username,
-      fullName: socialUser.fullName,
-      role: socialUser.role,
-      accountType: socialUser.accountType,
-      membershipTier: socialUser.membershipTier
-    }));
-    return { success: true, user: socialUser, isOfflineDemo: true };
+    try {
+      const token = await requestOAuthToken(provider);
+      const res = await authApi.oauthLogin(provider, { token, accountType });
+      const data = res.data || {};
+      const cleanRole = (data.role || 'CUSTOMER').replace(/^ROLE_/, '').trim().toUpperCase();
+      const socialUser = {
+        id: data.userId,
+        username: data.username,
+        email: data.email,
+        role: cleanRole,
+        accountType: data.accountType || (isEnterprise ? 'ENTERPRISE' : 'PERSONAL'),
+        oauthProvider: data.oauthProvider || providerLabel,
+        companyName: isEnterprise ? (data.companyName || `Doanh Nghiệp (${providerLabel})`) : '',
+        fullName: data.fullName || data.username,
+        phone: data.phone || '',
+        address: data.address || '',
+        membershipTier: data.membershipTier || (isEnterprise ? 'PLATINUM' : 'STANDARD'),
+        loyaltyPoints: data.loyaltyPoints || 0,
+        totalSpent: data.totalSpent || 0
+      };
+      sessionStorage.removeItem('demo_auth_user');
+      setUser(socialUser);
+      localStorage.setItem('user_display', JSON.stringify({
+        username: socialUser.username,
+        fullName: socialUser.fullName,
+        role: socialUser.role,
+        accountType: socialUser.accountType,
+        membershipTier: socialUser.membershipTier
+      }));
+      return { success: true, user: socialUser };
+    } catch (error) {
+      if (error instanceof OAuthConfigError) {
+        return { success: false, needsConfig: true, error: error.message };
+      }
+      const message = error?.response?.data?.message || error?.message || `Đăng nhập ${providerLabel} thất bại.`;
+      return { success: false, error: message };
+    }
   };
 
   const logout = async () => {

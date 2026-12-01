@@ -39,6 +39,7 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [socialLoading, setSocialLoading] = useState(null);
   const [selectedRole, setSelectedRole] = useState(null);
   const [socialAccountType, setSocialAccountType] = useState('PERSONAL');
   
@@ -367,37 +368,55 @@ const LoginPage = () => {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <button
                 type="button"
+                disabled={Boolean(socialLoading)}
                 onClick={async () => {
-                  const res = await socialLogin('google', socialAccountType);
-                  if (res.success) {
-                    toast.success(`Đã đăng nhập Google (${socialAccountType === 'ENTERPRISE' ? 'Doanh nghiệp B2B' : 'Cá nhân'})!`);
-                    navigate(getDefaultRedirect(res.user || { accountType: socialAccountType }, location.state?.from?.pathname), { replace: true });
+                  setSocialLoading('google');
+                  try {
+                    const res = await socialLogin('google', socialAccountType);
+                    if (res.success) {
+                      toast.success(`Đã đăng nhập Google (${socialAccountType === 'ENTERPRISE' ? 'Doanh nghiệp B2B' : 'Cá nhân'})!`);
+                      navigate(getDefaultRedirect(res.user || { accountType: socialAccountType }, location.state?.from?.pathname), { replace: true });
+                    } else {
+                      toast.error(res.error);
+                    }
+                  } finally {
+                    setSocialLoading(null);
                   }
                 }}
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                   padding: '10px 12px', borderRadius: '10px', border: '1px solid #e2e8f0',
-                  background: '#ffffff', color: '#0f172a', fontWeight: 700, fontSize: '0.86rem', cursor: 'pointer'
+                  background: '#ffffff', color: '#0f172a', fontWeight: 700, fontSize: '0.86rem',
+                  cursor: socialLoading ? 'wait' : 'pointer', opacity: socialLoading && socialLoading !== 'google' ? 0.6 : 1
                 }}
               >
-                <FaGoogle style={{ color: '#ea4335' }} /> Google
+                <FaGoogle style={{ color: '#ea4335' }} /> {socialLoading === 'google' ? 'Đang kết nối...' : 'Google'}
               </button>
               <button
                 type="button"
+                disabled={Boolean(socialLoading)}
                 onClick={async () => {
-                  const res = await socialLogin('facebook', socialAccountType);
-                  if (res.success) {
-                    toast.success(`Đã đăng nhập Facebook (${socialAccountType === 'ENTERPRISE' ? 'Doanh nghiệp B2B' : 'Cá nhân'})!`);
-                    navigate(getDefaultRedirect(res.user || { accountType: socialAccountType }, location.state?.from?.pathname), { replace: true });
+                  setSocialLoading('facebook');
+                  try {
+                    const res = await socialLogin('facebook', socialAccountType);
+                    if (res.success) {
+                      toast.success(`Đã đăng nhập Facebook (${socialAccountType === 'ENTERPRISE' ? 'Doanh nghiệp B2B' : 'Cá nhân'})!`);
+                      navigate(getDefaultRedirect(res.user || { accountType: socialAccountType }, location.state?.from?.pathname), { replace: true });
+                    } else {
+                      toast.error(res.error);
+                    }
+                  } finally {
+                    setSocialLoading(null);
                   }
                 }}
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                   padding: '10px 12px', borderRadius: '10px', border: '1px solid #1877f2',
-                  background: '#1877f2', color: '#ffffff', fontWeight: 700, fontSize: '0.86rem', cursor: 'pointer'
+                  background: '#1877f2', color: '#ffffff', fontWeight: 700, fontSize: '0.86rem',
+                  cursor: socialLoading ? 'wait' : 'pointer', opacity: socialLoading && socialLoading !== 'facebook' ? 0.6 : 1
                 }}
               >
-                <FaFacebookF /> Facebook
+                <FaFacebookF /> {socialLoading === 'facebook' ? 'Đang kết nối...' : 'Facebook'}
               </button>
             </div>
           </div>
