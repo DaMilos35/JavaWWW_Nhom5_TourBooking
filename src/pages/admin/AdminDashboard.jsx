@@ -17,6 +17,7 @@ import {
 import { Link } from 'react-router-dom';
 import { adminApi } from '../../api/axiosConfig';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { formatContractId } from '../../utils/contractDispatch';
 import './AdminDashboard.css';
 
 export const cleanCustomerName = (name) => {
@@ -373,7 +374,7 @@ const AdminDashboard = () => {
                 {Array.isArray(stats?.recentOrders) && stats.recentOrders.length > 0 ? (
                   stats.recentOrders.filter(o => o && o.id).map(order => (
                     <tr key={order.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '10px 8px', fontWeight: 700, color: '#0284c7' }}>#{order.id}</td>
+                      <td style={{ padding: '10px 8px', fontWeight: 700, color: '#0284c7', fontFamily: 'monospace', fontSize: '0.82rem' }}>{formatContractId(order)}</td>
                       <td style={{ padding: '10px 10px' }}>
                         <div style={{ fontWeight: 600, color: '#1e293b', fontSize: '0.88rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '160px' }}>
                           {cleanCustomerName(order.fullName || order.contactName)}

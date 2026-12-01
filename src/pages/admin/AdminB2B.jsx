@@ -41,6 +41,7 @@ const FALLBACK_COMPANIES = [
     industry: 'Công Nghệ Thông Tin & Viễn Thông',
     companySize: 'ENTERPRISE',
     kybStatus: 'VERIFIED',
+    isActive: true,
     paymentMethod: 'CREDIT_LINE'
   },
   {
@@ -53,6 +54,7 @@ const FALLBACK_COMPANIES = [
     industry: 'Bất Động Sản & Công Nghệ',
     companySize: 'ENTERPRISE',
     kybStatus: 'VERIFIED',
+    isActive: true,
     paymentMethod: 'CREDIT_LINE'
   },
   {
@@ -65,6 +67,7 @@ const FALLBACK_COMPANIES = [
     industry: 'Viễn Thông Quốc Gia',
     companySize: 'ENTERPRISE',
     kybStatus: 'VERIFIED',
+    isActive: true,
     paymentMethod: 'CREDIT_LINE'
   }
 ];
