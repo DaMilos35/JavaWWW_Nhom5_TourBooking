@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="dlvBg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0194F3"/>
+      <stop offset="55%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="dlvSun" x1="68" y1="24" x2="102" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff8a4c"/>
+      <stop offset="100%" stop-color="#ff5e1f"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded App Tile -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#dlvBg)"/>
+  <!-- Subtle Compass Ring -->
+  <circle cx="64" cy="64" r="42" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <!-- Rising Sun Accent -->
+  <circle cx="88" cy="40" r="14" fill="url(#dlvSun)"/>
+  <!-- Stylized Paper Plane / Wing + Coastal Wave -->
+  <path d="M28 69L94 38L71 96L59 71L28 69Z" fill="#ffffff"/>
+  <path d="M59 71L94 38L66 78L59 71Z" fill="#bae6fd"/>
+  <path d="M26 95C42 86 58 102 74 93C86 86 96 90 104 95" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-opacity="0.9"/>
+</svg>

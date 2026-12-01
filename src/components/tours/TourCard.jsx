@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   FaHeart,
@@ -13,9 +13,11 @@ import {
   FaBolt,
   FaFire,
   FaBuilding,
-  FaCheckCircle
+  FaCheckCircle,
+  FaEye
 } from 'react-icons/fa';
 import FallbackImage from '../common/FallbackImage';
+import TourQuickViewModal from './TourQuickViewModal';
 import { useWishlist } from '../../context/WishlistContext';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -28,6 +30,7 @@ import { FaGlobeAsia } from 'react-icons/fa';
 import './TourCard.css';
 
 const TourCard = ({ tour }) => {
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
   const { isSaved, toggleSaved } = useWishlist();
   const { addToCart } = useCart();
   const { user } = useAuth();
@@ -225,7 +228,24 @@ const TourCard = ({ tour }) => {
               <div className="tc-price-unit">/ khách</div>
             </div>
 
-            <div className="tc-action-btns">
+            <div className="tc-action-btns" style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setQuickViewOpen(true);
+                }}
+                title="Xem nhanh & Tính cọc 30%/50%"
+                aria-label="Xem nhanh tour"
+                style={{
+                  background: '#f0f9ff', color: '#0284c7', border: '1px solid #bae6fd',
+                  borderRadius: '8px', padding: '8px 10px', cursor: 'pointer',
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem'
+                }}
+              >
+                <FaEye />
+              </button>
               <button
                 type="button"
                 className="btn-quick-add"
@@ -251,6 +271,9 @@ const TourCard = ({ tour }) => {
       >
         <FaHeart aria-hidden="true" />
       </button>
+      {quickViewOpen && (
+        <TourQuickViewModal tour={tour} onClose={() => setQuickViewOpen(false)} />
+      )}
     </div>
   );
 };

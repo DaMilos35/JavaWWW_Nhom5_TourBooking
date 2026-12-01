@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { FaEye, FaSearch, FaFilter, FaCheck, FaTimes, FaClock, FaExclamationTriangle, FaFileExcel, FaDownload, FaBus } from 'react-icons/fa';
 import { adminApi } from '../../api/axiosConfig';
@@ -438,7 +439,7 @@ const AdminOrders = () => {
       </div>
 
       {/* Modal Đối Soát Dòng Tiền Hợp Đồng */}
-      {reconcileOrder && (() => {
+      {reconcileOrder && createPortal((() => {
         const totalAmt = Number(reconcileOrder.totalAmount || 0);
         const paidAmt = reconcileOrder.paymentStatus === 'PAID'
           ? totalAmt
@@ -448,7 +449,7 @@ const AdminOrders = () => {
         const netProvider = Math.max(0, totalAmt - platformFee - vatFee);
         return (
           <div
-            style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: '16px' }}
+            style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1300, padding: '16px' }}
             onClick={() => setReconcileOrder(null)}
           >
             <div
@@ -485,15 +486,15 @@ const AdminOrders = () => {
             </div>
           </div>
         );
-      })()}
+      })(), document.body)}
 
       {/* Modal Điều phối Chuyến xe, Khách sạn, Số lượng khách & HDV */}
-      {dispatchOrder && (
+      {dispatchOrder && createPortal(
         <div
           style={{
             position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            zIndex: 1200, padding: '16px'
+            zIndex: 1300, padding: '16px'
           }}
           onClick={() => setDispatchOrder(null)}
         >
@@ -589,7 +590,8 @@ const AdminOrders = () => {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
