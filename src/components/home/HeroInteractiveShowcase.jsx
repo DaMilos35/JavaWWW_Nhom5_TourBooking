@@ -4,11 +4,11 @@ import { FaMapMarkerAlt, FaChevronLeft, FaChevronRight, FaBolt, FaEye, FaHotel }
 import FallbackImage from '../common/FallbackImage';
 
 const HOTSPOTS = [
-  { id: 'hanoi', label: 'Hà Nội & Miền Bắc', keyword: 'Hà Nội', x: 52, y: 18, badge: 'Sa Pa · Hạ Long' },
-  { id: 'danang', label: 'Đà Nẵng & Hội An', keyword: 'Đà Nẵng', x: 64, y: 45, badge: 'Bà Nà · Phố Cổ' },
-  { id: 'dalat', label: 'Đà Lạt & Tây Nguyên', keyword: 'Đà Lạt', x: 58, y: 67, badge: 'Săn mây · Resort' },
-  { id: 'hcm', label: 'TP. Hồ Chí Minh', keyword: 'Hồ Chí Minh', x: 48, y: 78, badge: 'Trụ sở chính' },
-  { id: 'phuquoc', label: 'Đảo Ngọc Phú Quốc', keyword: 'Phú Quốc', x: 30, y: 85, badge: 'Resort 5★ · Biển' },
+  { id: 'hanoi', label: 'Hà Nội & Miền Bắc', keyword: 'Hà Nội', x: 46, y: 20, badge: 'Sa Pa · Hạ Long' },
+  { id: 'danang', label: 'Đà Nẵng & Hội An', keyword: 'Đà Nẵng', x: 63, y: 46, badge: 'Bà Nà · Phố Cổ' },
+  { id: 'dalat', label: 'Đà Lạt & Tây Nguyên', keyword: 'Đà Lạt', x: 61, y: 69, badge: 'Săn mây · Resort' },
+  { id: 'hcm', label: 'TP. Hồ Chí Minh', keyword: 'Hồ Chí Minh', x: 48, y: 79, badge: 'Trụ sở chính' },
+  { id: 'phuquoc', label: 'Đảo Ngọc Phú Quốc', keyword: 'Phú Quốc', x: 28, y: 86, badge: 'Resort 5★ · Biển' },
 ];
 
 /**
@@ -68,16 +68,41 @@ export default function HeroInteractiveShowcase({ tours = [], onQuickView }) {
           <div
             style={{
               position: 'relative',
-              background: 'rgba(15, 23, 42, 0.42)',
-              border: '1px solid rgba(255,255,255,0.18)',
+              background: 'radial-gradient(circle at 55% 45%, rgba(14, 165, 233, 0.22), rgba(15, 23, 42, 0.58))',
+              border: '1px solid rgba(255,255,255,0.22)',
               borderRadius: '14px',
-              height: '250px',
+              height: '280px',
               overflow: 'hidden',
             }}
           >
-            {/* Đường nối tuyến bay/xe du lịch */}
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.45 }}>
-              <path d="M52,18 Q62,32 64,45 T58,67 T48,78 T30,85" fill="none" stroke="#38bdf8" strokeWidth="0.9" strokeDasharray="2.5 2" />
+            {/* Bản đồ Việt Nam hình chữ S + Hoàng Sa & Trường Sa + Tuyến du lịch */}
+            <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
+              <defs>
+                <linearGradient id="vnSMapFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.45" />
+                  <stop offset="50%" stopColor="#0ea5e9" stopOpacity="0.38" />
+                  <stop offset="100%" stopColor="#0284c7" stopOpacity="0.48" />
+                </linearGradient>
+              </defs>
+              {/* Đường bờ biển hình chữ S Việt Nam */}
+              <path
+                d="M42,8 L50,8 L57,14 L54,21 L50,24 L48,30 L55,37 L63,44 L66,53 L68,64 L63,74 L54,80 L47,84 L41,92 L37,89 L40,81 L44,75 L46,66 L54,56 L51,45 L44,34 L38,24 L35,15 Z"
+                fill="url(#vnSMapFill)"
+                stroke="#7dd3fc"
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+              />
+              {/* Đảo Phú Quốc */}
+              <ellipse cx="29" cy="86" rx="2.4" ry="3.2" fill="#38bdf8" fillOpacity="0.65" stroke="#bae6fd" strokeWidth="0.7" />
+              {/* Quần đảo Hoàng Sa & Trường Sa (Việt Nam) */}
+              <circle cx="82" cy="44" r="1.3" fill="#fde047" />
+              <circle cx="84.5" cy="45.5" r="0.9" fill="#fde047" />
+              <text x="82" y="49.5" textAnchor="middle" fill="#bae6fd" fontSize="3.2" fontWeight="700">Hoàng Sa</text>
+              <circle cx="84" cy="76" r="1.3" fill="#fde047" />
+              <circle cx="86.5" cy="78" r="0.9" fill="#fde047" />
+              <text x="84" y="82.5" textAnchor="middle" fill="#bae6fd" fontSize="3.2" fontWeight="700">Trường Sa</text>
+              {/* Tuyến kết nối du lịch */}
+              <path d="M46,20 Q60,33 63,46 T61,69 T48,79 T28,86" fill="none" stroke="#fde047" strokeWidth="0.9" strokeDasharray="2.5 2" opacity="0.85" />
             </svg>
 
             {HOTSPOTS.map((spot) => {

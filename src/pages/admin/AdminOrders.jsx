@@ -223,219 +223,159 @@ const AdminOrders = () => {
         </div>
       </div>
 
-      {/* Bảng danh sách đơn hàng */}
-      <div className="admin-card" style={{ background: '#fff', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
-        <div className="card-body p-0">
-          <div className="table-responsive" style={{ overflowX: 'auto' }}>
-            <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
-                <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 600, color: '#475569', fontSize: '0.85rem' }}>Mã ĐH</th>
-                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 600, color: '#475569', fontSize: '0.85rem' }}>Khách hàng</th>
-                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 600, color: '#475569', fontSize: '0.85rem' }}>Ngày đặt</th>
-                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 600, color: '#475569', fontSize: '0.85rem' }}>Tổng tiền</th>
-                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 600, color: '#475569', fontSize: '0.85rem' }}>Trạng thái</th>
-                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 600, color: '#475569', fontSize: '0.85rem' }}>Cập nhật</th>
-                  <th style={{ padding: '12px 16px', textAlign: 'center', fontWeight: 600, color: '#475569', fontSize: '0.85rem' }}>Chi tiết</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredOrders.length > 0 ? filteredOrders.map(order => (
-                  <tr key={order.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '14px 16px' }}>
-                      <div style={{ fontWeight: 700, color: '#0284c7', fontSize: '0.88rem' }}>{formatContractId(order)}</div>
-                      <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>
-                        {getOrderGuestCount(order)} khách · {getDispatchInfo(order).vehicleCode.split('(')[0].trim()}
-                      </div>
-                    </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <div style={{ fontWeight: 600, color: '#1e293b' }}>{cleanCustomerName(order.fullName || order.contactName)}</div>
-                      <div style={{ fontSize: '0.85rem', color: '#64748b' }}>{order.phone || order.contactPhone || '—'}</div>
-                    </td>
-                    <td style={{ padding: '14px 16px', color: '#475569', fontSize: '0.9rem' }}>
-                      {new Date(order.createdAt || order.orderDate).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}
-                    </td>
-                    <td style={{ padding: '14px 16px', fontWeight: 700, color: '#e8400c' }}>
-                      {formatPrice(order.totalAmount)}
-                    </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <div style={{ marginBottom: '4px' }}>
-                        <span style={{
-                          display: 'inline-block',
-                          padding: '3px 8px',
-                          borderRadius: '6px',
-                          fontSize: '0.75rem',
+      {/* Danh sách Hợp Đồng Trực Quan 1 Khối (Executive Contract Cards - Responsive 100%) */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        {filteredOrders.length > 0 ? filteredOrders.map((order) => {
+          const dispatch = getDispatchInfo(order);
+          const guestCount = getOrderGuestCount(order);
+          const detail = order.orderDetails?.[0];
+          const tourObj = detail?.tour || {};
+          const tourName = tourObj.name || tourObj.tourName || `Hành trình Du Lịch Việt #${order.id}`;
+          const tourCode = `TOUR-${String(tourObj.id || tourObj.tourId || order.id).padStart(3, '0')}`;
+          const unitPrice = Number(detail?.price || tourObj.price || 0);
+          const activeStep = order.status === 'COMPLETED' ? 6 : order.status === 'CONFIRMED' ? 4 : order.status === 'CANCELLED' ? 0 : 1;
+          const milestones = ['1. Chốt & Cọc', '2. Xác nhận KS', '3. Xếp Xe & HDV', '4. Bảo hiểm', '5. Khởi hành', '6. Quyết toán'];
+
+          return (
+            <div
+              key={order.id}
+              style={{
+                background: '#ffffff',
+                borderRadius: '16px',
+                border: '1px solid #e2e8f0',
+                borderTop: `4px solid ${order.status === 'COMPLETED' ? '#16a34a' : order.status === 'CONFIRMED' ? '#0194F3' : order.status === 'CANCELLED' ? '#dc2626' : '#f59e0b'}`,
+                boxShadow: '0 4px 16px rgba(15, 23, 42, 0.05)',
+                padding: '18px 20px',
+              }}
+            >
+              {/* Header Hợp Đồng */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span style={{ fontWeight: 800, fontSize: '1.02rem', color: '#0f172a', fontFamily: 'monospace' }}>
+                    {formatContractId(order)}
+                  </span>
+                  <span style={{ background: '#f1f5f9', color: '#334155', fontSize: '0.75rem', fontWeight: 700, padding: '3px 8px', borderRadius: '6px', fontFamily: 'monospace', border: '1px solid #e2e8f0' }}>
+                    {tourCode}
+                  </span>
+                  <span style={{
+                    fontSize: '0.74rem', fontWeight: 800, padding: '3px 10px', borderRadius: '999px',
+                    background: order.paymentStatus === 'PAID' ? '#dcfce7' : order.paymentStatus === 'DEPOSITED' ? '#e0f2fe' : order.paymentStatus === 'REFUNDED' ? '#f3e8ff' : '#fef3c7',
+                    color: order.paymentStatus === 'PAID' ? '#15803d' : order.paymentStatus === 'DEPOSITED' ? '#0369a1' : order.paymentStatus === 'REFUNDED' ? '#7e22ce' : '#b45309',
+                  }}>
+                    {order.paymentStatus === 'PAID' ? '✓ ĐÃ TẤT TOÁN 100%' : order.paymentStatus === 'DEPOSITED' ? '● ĐÃ CỌC GIỮ CHỖ' : order.paymentStatus === 'REFUNDED' ? '● ĐÃ HOÀN TIỀN' : '● CHỜ THANH TOÁN'}
+                  </span>
+                  <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                    Ngày tạo: {new Date(order.createdAt || order.orderDate).toLocaleDateString('vi-VN')}
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <select
+                    value={order.status}
+                    onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                    style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', fontWeight: 600, background: '#fff', color: '#334155' }}
+                  >
+                    <option value="PENDING">Chờ xử lý</option>
+                    <option value="CONFIRMED">Đã xác nhận</option>
+                    <option value="COMPLETED">Hoàn thành</option>
+                    <option value="CANCELLED">Đã hủy</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => { setDispatchOrder(order); setDispatchForm(getDispatchInfo(order)); }}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', borderRadius: '8px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 700 }}
+                  >
+                    <FaBus /> Điều phối
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReconcileOrder(order)}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', background: '#0f172a', color: '#ffffff', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 700 }}
+                  >
+                    Đối soát B2B
+                  </button>
+                  <Link
+                    to={`/admin/orders/${order.id}`}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 10px', background: '#f1f5f9', color: '#0284c7', borderRadius: '8px', textDecoration: 'none', fontSize: '0.8rem', fontWeight: 700 }}
+                  >
+                    <FaEye /> Xem
+                  </Link>
+                </div>
+              </div>
+
+              {/* 3 Khối Thông Tin Chi Tiết */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginTop: '14px' }}>
+                <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px 14px' }}>
+                  <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Tour & Quy Mô Đoàn</div>
+                  <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '0.9rem', marginBottom: '8px', lineHeight: 1.35 }}>{tourName}</div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#475569', marginBottom: '3px' }}>
+                    <span>Số lượng khách:</span><b>{guestCount} khách</b>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#475569', marginBottom: '3px' }}>
+                    <span>Đơn giá:</span><b>{unitPrice > 0 ? formatPrice(unitPrice) : 'Theo gói'}</b>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.92rem', color: '#ff5e1f', fontWeight: 800, marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed #cbd5e1' }}>
+                    <span>Tổng giá trị HĐ:</span><span>{formatPrice(order.totalAmount)}</span>
+                  </div>
+                </div>
+
+                <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px 14px' }}>
+                  <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Khách Hàng / Doanh Nghiệp</div>
+                  <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '0.92rem', marginBottom: '6px' }}>{cleanCustomerName(order.fullName || order.contactName)}</div>
+                  <div style={{ fontSize: '0.8rem', color: '#475569', marginBottom: '4px' }}>📞 {order.phone || order.contactPhone || '—'}</div>
+                  <div style={{ fontSize: '0.8rem', color: '#475569', marginBottom: '4px', wordBreak: 'break-word' }}>✉️ {order.customerEmail || 'support@dulichviet.com.vn'}</div>
+                  <div style={{ fontSize: '0.78rem', color: '#0369a1', fontWeight: 700, marginTop: '6px' }}>
+                    Thanh toán: {order.paymentMethod || 'VNPAY'}
+                  </div>
+                </div>
+
+                <div style={{ background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: '12px', padding: '12px 14px' }}>
+                  <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#0369a1', textTransform: 'uppercase', marginBottom: '4px' }}>Điều Phối Xe · Khách Sạn · HDV</div>
+                  <div style={{ fontSize: '0.8rem', color: '#0f172a', marginBottom: '3px' }}>🚌 <b>{dispatch.vehicleCode}</b></div>
+                  <div style={{ fontSize: '0.8rem', color: '#334155', marginBottom: '3px' }}>🏨 {dispatch.hotelName}</div>
+                  <div style={{ fontSize: '0.8rem', color: '#334155', marginBottom: '3px' }}>🪪 HDV: <b>{dispatch.guideName}</b> ({dispatch.guidePhone})</div>
+                  <div style={{ fontSize: '0.76rem', color: '#0369a1', fontWeight: 600 }}>🛡️ Bảo hiểm: BV-TB-{order.id}-STD</div>
+                </div>
+              </div>
+
+              {/* Tiến trình 6 mốc vận hành */}
+              <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid #f1f5f9' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', fontSize: '0.76rem', color: '#64748b' }}>
+                  <span style={{ fontWeight: 700 }}>Tiến Trình Vận Hành & Quyết Toán ({order.status === 'CANCELLED' ? 'Đã hủy' : `Mốc ${activeStep}/6`})</span>
+                  <span>{order.status === 'COMPLETED' ? 'Hoàn tất bàn giao' : order.status === 'CONFIRMED' ? 'Đủ điều kiện khởi hành' : 'Đang xử lý'}</span>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '6px' }}>
+                  {milestones.map((label, idx) => {
+                    const stepNum = idx + 1;
+                    const isDone = activeStep > 0 && stepNum < activeStep;
+                    const isCurrent = activeStep > 0 && stepNum === activeStep;
+                    return (
+                      <div
+                        key={label}
+                        style={{
+                          padding: '6px 8px',
+                          borderRadius: '8px',
+                          fontSize: '0.72rem',
                           fontWeight: 700,
-                          backgroundColor: 
-                            order.status === 'CONFIRMED' ? '#dcfce7' :
-                            order.status === 'COMPLETED' ? '#e0f2fe' :
-                            order.status === 'PENDING' ? '#fef3c7' : '#fee2e2',
-                          color: 
-                            order.status === 'CONFIRMED' ? '#15803d' :
-                            order.status === 'COMPLETED' ? '#0369a1' :
-                            order.status === 'PENDING' ? '#b45309' : '#b91c1c'
-                        }}>
-                          {order.status === 'CONFIRMED' ? 'Đã xác nhận' :
-                           order.status === 'COMPLETED' ? 'Hoàn thành' :
-                           order.status === 'PENDING' ? 'Chờ xử lý' : 'Đã hủy'}
-                        </span>
+                          textAlign: 'center',
+                          background: isCurrent ? '#0194F3' : isDone ? '#e0f2fe' : '#f1f5f9',
+                          color: isCurrent ? '#ffffff' : isDone ? '#0369a1' : '#94a3b8',
+                          border: isCurrent ? '1px solid #0284c7' : '1px solid transparent',
+                        }}
+                      >
+                        {label}
                       </div>
-                      <div>
-                        {order.paymentStatus === 'PAID' ? (
-                          <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 600 }}>● Đã thanh toán</span>
-                        ) : order.paymentStatus === 'REFUND_PENDING' ? (
-                          <span style={{ fontSize: '0.75rem', color: '#ea580c', fontWeight: 700, background: '#ffedd5', padding: '2px 6px', borderRadius: '4px' }}><FaExclamationTriangle style={{ marginRight: '4px' }} /> Cần hoàn tiền (${100 - (order.cancellationFeePercent ?? 0)}%)</span>
-                        ) : order.paymentStatus === 'REFUNDED' ? (
-                          <span style={{ fontSize: '0.75rem', color: '#9333ea', fontWeight: 600 }}>● Đã hoàn tiền</span>
-                        ) : (
-                          <span style={{ fontSize: '0.75rem', color: '#ca8a04', fontWeight: 600 }}>● Chờ thanh toán</span>
-                        )}
-                      </div>
-                    </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        <select 
-                          value={order.status} 
-                          onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                          style={{
-                            padding: '5px 8px',
-                            borderRadius: '6px',
-                            border: '1px solid #cbd5e1',
-                            fontSize: '0.82rem',
-                            background: '#fff',
-                            color: '#334155'
-                          }}
-                        >
-                          <option value="PENDING">Chờ xử lý</option>
-                          <option value="CONFIRMED">Đã xác nhận (PAID)</option>
-                          <option value="COMPLETED">Hoàn thành</option>
-                          <option value="CANCELLED">Đã hủy</option>
-                        </select>
-
-                        {/* Nút Admin xác nhận thanh toán nhanh */}
-                        {order.status === 'PENDING' && order.paymentStatus === 'PENDING_PAYMENT' && (
-                          <button
-                            onClick={async () => {
-                              try {
-                                await adminApi.confirmPayment(order.id);
-                                toast.success(`Đã xác nhận thanh toán đơn #${order.id}!`);
-                                fetchOrders();
-                              } catch (err) {
-                                toast.error('Lỗi khi xác nhận thanh toán');
-                              }
-                            }}
-                            style={{
-                              background: '#16a34a', color: '#fff', border: 'none',
-                              padding: '4px 8px', borderRadius: '4px', fontSize: '0.75rem',
-                              fontWeight: 700, cursor: 'pointer', display: 'inline-flex',
-                              alignItems: 'center', gap: '4px'
-                            }}
-                            title="Xác nhận khách đã chuyển khoản thành công"
-                          >
-                            <FaCheck /> Xác nhận tiền về
-                          </button>
-                        )}
-
-                        {/* Nút Admin xác nhận đã hoàn tiền nhanh */}
-                        {order.paymentStatus === 'REFUND_PENDING' && (
-                          <button
-                            onClick={async () => {
-                              try {
-                                await adminApi.confirmRefund(order.id);
-                                toast.success(`Đã cập nhật trạng thái đã hoàn tiền đơn #${order.id}!`);
-                                fetchOrders();
-                              } catch (err) {
-                                toast.error('Lỗi khi cập nhật hoàn tiền');
-                              }
-                            }}
-                            style={{
-                              background: '#9333ea', color: '#fff', border: 'none',
-                              padding: '4px 8px', borderRadius: '4px', fontSize: '0.75rem',
-                              fontWeight: 700, cursor: 'pointer'
-                            }}
-                            title="Xác nhận đã chuyển khoản hoàn tiền cho khách"
-                          >
-                            Đã chuyển hoàn
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                    <td style={{ padding: '14px 16px', textAlign: 'center' }}>
-                      <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setDispatchOrder(order);
-                            setDispatchForm(getDispatchInfo(order));
-                          }}
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5px',
-                            padding: '6px 10px',
-                            background: '#eff6ff',
-                            color: '#1d4ed8',
-                            border: '1px solid #bfdbfe',
-                            borderRadius: '6px',
-                            cursor: 'pointer',
-                            fontSize: '0.82rem',
-                            fontWeight: 600
-                          }}
-                          title="Quản lý chuyến xe, khách sạn & hướng dẫn viên"
-                        >
-                          <FaBus /> Điều phối
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setReconcileOrder(order)}
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5px',
-                            padding: '6px 10px',
-                            background: '#f0fdf4',
-                            color: '#15803d',
-                            border: '1px solid #bbf7d0',
-                            borderRadius: '6px',
-                            cursor: 'pointer',
-                            fontSize: '0.82rem',
-                            fontWeight: 600
-                          }}
-                          title="Đối soát dòng tiền, hoa hồng & thực trả đối tác"
-                        >
-                          Đối soát
-                        </button>
-                        <Link 
-                          to={`/admin/orders/${order.id}`} 
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            padding: '6px 12px',
-                            background: '#f1f5f9',
-                            color: '#0284c7',
-                            borderRadius: '6px',
-                            textDecoration: 'none',
-                            fontSize: '0.85rem',
-                            fontWeight: 600
-                          }}
-                        >
-                          <FaEye /> Xem
-                        </Link>
-                      </div>
-                    </td>
-                  </tr>
-                )) : (
-                  <tr>
-                    <td colSpan="7" style={{ textAlign: 'center', padding: '40px', color: '#94a3b8' }}>
-                      Không tìm thấy đơn hàng nào phù hợp với bộ lọc
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          );
+        }) : (
+          <div style={{ background: '#fff', borderRadius: '12px', textAlign: 'center', padding: '40px', color: '#94a3b8', border: '1px solid #e2e8f0' }}>
+            Không tìm thấy đơn hàng nào phù hợp với bộ lọc
           </div>
-        </div>
+        )}
       </div>
 
       {/* Modal Đối Soát Dòng Tiền Hợp Đồng */}

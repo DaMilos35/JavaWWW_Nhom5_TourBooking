@@ -13,7 +13,9 @@ import {
   FaBuilding, 
   FaUserTie,
   FaCheckCircle,
-  FaBolt
+  FaBolt,
+  FaGoogle,
+  FaFacebookF
 } from 'react-icons/fa';
 import './AuthPages.css';
 
@@ -23,8 +25,9 @@ const LoginPage = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [selectedRole, setSelectedRole] = useState(null);
+  const [socialAccountType, setSocialAccountType] = useState('PERSONAL');
   
-  const { login, user } = useAuth();
+  const { login, socialLogin, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   // Chuyển hướng an toàn sau khi đã đăng nhập (tránh navigate cứng '/' đè lên '/admin')
@@ -321,6 +324,73 @@ const LoginPage = () => {
               {loading ? "Đang xác thực..." : "Đăng Nhập"}
             </button>
           </form>
+
+          {/* Đăng nhập nhanh bằng Google & Facebook (Phân loại Cá nhân / Doanh nghiệp B2B) */}
+          <div style={{ marginTop: '18px', paddingTop: '16px', borderTop: '1px solid #e2e8f0' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '6px' }}>
+              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#64748b' }}>Hoặc đăng nhập bằng:</span>
+              <div style={{ display: 'inline-flex', background: '#f1f5f9', borderRadius: '8px', padding: '2px' }}>
+                <button
+                  type="button"
+                  onClick={() => setSocialAccountType('PERSONAL')}
+                  style={{
+                    border: 'none', borderRadius: '6px', padding: '4px 9px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer',
+                    background: socialAccountType === 'PERSONAL' ? '#0194F3' : 'transparent',
+                    color: socialAccountType === 'PERSONAL' ? '#fff' : '#475569'
+                  }}
+                >
+                  Cá nhân
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSocialAccountType('ENTERPRISE')}
+                  style={{
+                    border: 'none', borderRadius: '6px', padding: '4px 9px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer',
+                    background: socialAccountType === 'ENTERPRISE' ? '#7e22ce' : 'transparent',
+                    color: socialAccountType === 'ENTERPRISE' ? '#fff' : '#475569'
+                  }}
+                >
+                  Doanh nghiệp B2B
+                </button>
+              </div>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await socialLogin('google', socialAccountType);
+                  if (res.success) {
+                    toast.success(`Đã đăng nhập Google (${socialAccountType === 'ENTERPRISE' ? 'Doanh nghiệp B2B' : 'Cá nhân'})!`);
+                    navigate(location.state?.from?.pathname || '/', { replace: true });
+                  }
+                }}
+                style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                  padding: '10px 12px', borderRadius: '10px', border: '1px solid #e2e8f0',
+                  background: '#ffffff', color: '#0f172a', fontWeight: 700, fontSize: '0.86rem', cursor: 'pointer'
+                }}
+              >
+                <FaGoogle style={{ color: '#ea4335' }} /> Google
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await socialLogin('facebook', socialAccountType);
+                  if (res.success) {
+                    toast.success(`Đã đăng nhập Facebook (${socialAccountType === 'ENTERPRISE' ? 'Doanh nghiệp B2B' : 'Cá nhân'})!`);
+                    navigate(location.state?.from?.pathname || '/', { replace: true });
+                  }
+                }}
+                style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                  padding: '10px 12px', borderRadius: '10px', border: '1px solid #1877f2',
+                  background: '#1877f2', color: '#ffffff', fontWeight: 700, fontSize: '0.86rem', cursor: 'pointer'
+                }}
+              >
+                <FaFacebookF /> Facebook
+              </button>
+            </div>
+          </div>
           
           <div className="auth-footer" style={{ marginTop: '20px' }}>
             Chưa có tài khoản?{' '}
