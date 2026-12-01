@@ -83,6 +83,8 @@ const TourDetailPage = () => {
   const isEnterpriseAccount = user?.accountType === 'ENTERPRISE' || user?.username === 'fpt_corp' || user?.membershipTier === 'PLATINUM';
   const [bookingMode, setBookingMode] = useState(isEnterpriseAccount ? 'enterprise' : 'personal');
   const [quantity, setQuantity] = useState(isEnterpriseAccount ? 10 : 1);
+  const [childCount, setChildCount] = useState(0);
+  const [singleRoom, setSingleRoom] = useState(false);
 
   useEffect(() => {
     if (isEnterpriseAccount) {
@@ -339,9 +341,14 @@ const TourDetailPage = () => {
   // Group / B2B discount: 10-19 (-5%), 20-49 (-10%), 50+ (-15%)
   const isB2bEligible = quantity >= 10;
   const b2bDiscountRate = quantity >= 50 ? 0.15 : quantity >= 20 ? 0.10 : isB2bEligible ? 0.05 : 0;
-  const subtotal = price * quantity;
+  const childSubtotal = bookingMode === 'personal' ? Math.round(price * 0.7) * childCount : 0;
+  const roomSupplement = bookingMode === 'personal' && singleRoom ? 650000 : 0;
+  const subtotal = (price * quantity) + childSubtotal + roomSupplement;
   const discountAmount = subtotal * b2bDiscountRate;
   const finalTotal = subtotal - discountAmount;
+  const depositPercent = isIntl ? 50 : 30;
+  const depositNowAmount = Math.round(finalTotal * depositPercent / 100);
+  const remainingLaterAmount = Math.max(0, finalTotal - depositNowAmount);
   const providerInfo = getProviderInfo(tour.providerId || tour.provider?.id || tour.provider_id, tour.providerName || tour.provider?.fullName || tour.provider?.username);
 
   const getVehicleIcon = (v) => {
@@ -1556,9 +1563,38 @@ const TourDetailPage = () => {
                 </div>
               )}
 
-              <div className="total-box">
-                <span>Tổng cộng tạm tính:</span>
-                <span className="total-price">{formatPrice(finalTotal)}</span>
+              {/* Tùy chọn Trẻ em & Phòng lưu trú cho Khách cá nhân (Chuẩn Traveloka) */}
+              {bookingMode === 'personal' && (
+                <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '10px 12px', marginBottom: '12px', fontSize: '0.8rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <span style={{ fontWeight: 700, color: '#334155' }}>Trẻ em (5–11 tuổi · 70% vé):</span>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                      <button type="button" onClick={() => setChildCount((c) => Math.max(0, c - 1))} style={{ width: '24px', height: '24px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 700, cursor: 'pointer' }}>-</button>
+                      <b style={{ minWidth: '14px', textAlign: 'center' }}>{childCount}</b>
+                      <button type="button" onClick={() => setChildCount((c) => Math.min(4, c + 1))} style={{ width: '24px', height: '24px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 700, cursor: 'pointer' }}>+</button>
+                    </div>
+                  </div>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: '#334155', fontWeight: 600 }}>
+                    <input type="checkbox" checked={singleRoom} onChange={(e) => setSingleRoom(e.target.checked)} style={{ accentColor: '#0194F3' }} />
+                    Phụ thu phòng đơn khách sạn (+650.000 đ)
+                  </label>
+                </div>
+              )}
+
+              {/* Bảng kê giá minh bạch chuẩn OTA */}
+              <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px', marginBottom: '12px', fontSize: '0.84rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569', marginBottom: '5px' }}>
+                  <span>Tổng giá trị hành trình:</span>
+                  <strong style={{ color: '#0f172a' }}>{formatPrice(finalTotal)}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#0194F3', marginBottom: '5px' }}>
+                  <span>Đặt cọc giữ chỗ hôm nay ({depositPercent}%):</span>
+                  <strong>{formatPrice(depositNowAmount)}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b', fontSize: '0.78rem', borderTop: '1px dashed #cbd5e1', paddingTop: '5px' }}>
+                  <span>Thanh toán phần còn lại trước khởi hành:</span>
+                  <span>{formatPrice(remainingLaterAmount)}</span>
+                </div>
               </div>
 
               <div className="action-btns" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
