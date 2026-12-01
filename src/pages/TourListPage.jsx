@@ -25,9 +25,12 @@ const DEPARTURE_OPTIONS = [
 
 const PRICE_TIERS = [
   { value: '', label: 'Mọi mức giá', desc: 'Tất cả các mức ngân sách' },
-  { value: 'under_3m', label: 'Dưới 3 triệu VNĐ', desc: 'Tiết kiệm / Học sinh - sinh viên', minPrice: 0, maxPrice: 3000000 },
-  { value: '3m_7m', label: 'Từ 3 - 7 triệu VNĐ', desc: 'Phổ thông / Gia đình', minPrice: 3000000, maxPrice: 7000000 },
-  { value: '7m_15m', label: 'Từ 7 - 15 triệu VNĐ', desc: 'Cao cấp / Nghỉ dưỡng 4-5 sao', minPrice: 7000000, maxPrice: 15000000 },
+  { value: 'low', label: 'Dưới 5 triệu VNĐ', desc: 'Tiết kiệm / Đi ngắn ngày', minPrice: 0, maxPrice: 5000000 },
+  { value: 'mid', label: 'Từ 5 – 10 triệu VNĐ', desc: 'Phổ thông / Gia đình', minPrice: 5000000, maxPrice: 10000000 },
+  { value: 'high', label: 'Trên 10 triệu VNĐ', desc: 'Cao cấp / Nghỉ dưỡng & Quốc tế', minPrice: 10000000, maxPrice: 999999999 },
+  { value: 'under_3m', label: 'Dưới 3 triệu VNĐ', desc: 'Tiết kiệm / Học sinh - sinh viên', minPrice: 0, maxPrice: 3000000, legacy: true },
+  { value: '3m_7m', label: 'Từ 3 - 7 triệu VNĐ', desc: 'Phổ thông / Gia đình', minPrice: 3000000, maxPrice: 7000000, legacy: true },
+  { value: '7m_15m', label: 'Từ 7 - 15 triệu VNĐ', desc: 'Cao cấp / Nghỉ dưỡng 4-5 sao', minPrice: 7000000, maxPrice: 15000000, legacy: true },
   { value: '15m_30m', label: 'Từ 15 - 30 triệu VNĐ', desc: 'Quốc tế Đông Nam Á & Đông Bắc Á', minPrice: 15000000, maxPrice: 30000000 },
   { value: 'over_30m', label: 'Trên 30 triệu VNĐ', desc: 'Thượng lưu / Châu Âu, Úc, Mỹ', minPrice: 30000000, maxPrice: 999999999 }
 ];
@@ -113,8 +116,26 @@ const TourListPage = () => {
   const [selectedCategory, setSelectedCategory] = useState(paramCategory);
   const [selectedProvider, setSelectedProvider] = useState(paramProvider);
   const [selectedDeparture, setSelectedDeparture] = useState(paramDeparture);
+  const resolveSliderFromTier = (tier) => {
+    const matched = PRICE_TIERS.find((p) => p.value === tier);
+    if (!matched || !matched.value) return 40000000;
+    return matched.maxPrice >= 40000000 ? 40000000 : matched.maxPrice;
+  };
   const [priceTier, setPriceTier] = useState(paramPrice);
-  const [sliderMaxPrice, setSliderMaxPrice] = useState(40000000);
+  const [sliderMaxPrice, setSliderMaxPrice] = useState(() => resolveSliderFromTier(paramPrice));
+
+  useEffect(() => {
+    const p = new URLSearchParams(location.search);
+    const nextPrice = p.get('price') || '';
+    const nextCat = p.get('category') || '';
+    const nextKw = p.get('keyword') || '';
+    const nextDep = p.get('departure') || '';
+    setPriceTier(nextPrice);
+    setSliderMaxPrice(resolveSliderFromTier(nextPrice));
+    setSelectedCategory(nextCat);
+    setSearchTerm(nextKw);
+    setSelectedDeparture(nextDep);
+  }, [location.search]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [durationTier, setDurationTier] = useState(paramDuration);
   const [hotelStar, setHotelStar] = useState(paramStar);
@@ -410,7 +431,9 @@ const TourListPage = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '4px', gap: '8px' }}>
                 <span>Ngân sách tối đa</span>
                 <span style={{ color: '#ff5e1f', background: '#fff7ed', padding: '1px 8px', borderRadius: '999px', border: '1px solid #fed7aa', whiteSpace: 'nowrap' }}>
-                  {sliderMaxPrice >= 40000000 ? 'Tất cả' : `≤ ${Math.round(sliderMaxPrice / 1000000)} Tr`}
+                  {selectedPriceObj?.value
+                    ? selectedPriceObj.label.replace(' VNĐ', '')
+                    : (sliderMaxPrice >= 40000000 ? 'Tất cả' : `≤ ${Math.round(sliderMaxPrice / 1000000)} Tr`)}
                 </span>
               </div>
               <input
@@ -435,24 +458,33 @@ const TourListPage = () => {
             </div>
             <div style={{ display: 'flex', gap: '4px', flexShrink: 0, alignItems: 'center' }}>
               {[
-                { label: '≤5Tr', val: 5000000 },
-                { label: '≤10Tr', val: 10000000 },
-                { label: 'Tất cả', val: 40000000 },
-              ].map((preset) => (
-                <button
-                  key={preset.val}
-                  type="button"
-                  onClick={() => { setPriceTier(''); setSliderMaxPrice(preset.val); }}
-                  style={{
-                    border: '1px solid #cbd5e1', borderRadius: '6px', padding: '4px 7px',
-                    fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap',
-                    background: sliderMaxPrice === preset.val ? '#0194F3' : '#fff',
-                    color: sliderMaxPrice === preset.val ? '#fff' : '#475569'
-                  }}
-                >
-                  {preset.label}
-                </button>
-              ))}
+                { label: '≤5Tr', val: 5000000, tier: 'low' },
+                { label: '5–10Tr', val: 10000000, tier: 'mid' },
+                { label: 'Tất cả', val: 40000000, tier: '' },
+              ].map((preset) => {
+                const isActivePreset = preset.tier
+                  ? (priceTier === preset.tier || (!priceTier && sliderMaxPrice === preset.val))
+                  : (!priceTier && sliderMaxPrice >= 40000000);
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      setPriceTier(preset.tier);
+                      setSliderMaxPrice(preset.val);
+                      updateUrlParam('price', preset.tier);
+                    }}
+                    style={{
+                      border: '1px solid #cbd5e1', borderRadius: '6px', padding: '4px 7px',
+                      fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap',
+                      background: isActivePreset ? '#0194F3' : '#fff',
+                      color: isActivePreset ? '#fff' : '#475569'
+                    }}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -550,7 +582,7 @@ const TourListPage = () => {
               title="Mở tab lựa chọn tất cả bộ lọc nâng cao"
             >
               <FaSlidersH className="btn-filter-icon" />
-              <span className="btn-filter-text">Tab Bộ Lọc Chuyên Sâu</span>
+              <span className="btn-filter-text">Bộ Lọc Chuyên Sâu</span>
               {activeFilterCount > 0 && (
                 <span className="modal-filter-counter-badge">{activeFilterCount}</span>
               )}
@@ -712,20 +744,27 @@ const TourListPage = () => {
         </main>
 
         {/* ========================================================
-            5. TAB RIÊNG ĐỂ CHỌN BỘ LỌC (DEDICATED TABBED FILTER MODAL)
+            5. BỘ LỌC CHUYÊN SÂU GỌN GÀNG TRÊN 1 MÀN HÌNH (KHÔNG CẦN LĂN)
            ======================================================== */}
         {isFilterModalOpen && (
           <div className="filter-modal-backdrop" onClick={() => setIsFilterModalOpen(false)}>
-            <div className="filter-modal-dialog" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="filter-modal-title">
+            <div
+              className="filter-modal-dialog"
+              style={{ width: '960px', maxWidth: '96vw', maxHeight: '92vh' }}
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="filter-modal-title"
+            >
               {/* Modal Header */}
-              <div className="filter-modal-header">
+              <div className="filter-modal-header" style={{ padding: '14px 20px' }}>
                 <div className="modal-header-left">
-                  <div className="modal-header-icon-wrap">
+                  <div className="modal-header-icon-wrap" style={{ width: '36px', height: '36px', fontSize: '0.95rem' }}>
                     <FaSlidersH />
                   </div>
                   <div>
-                    <h3 id="filter-modal-title" className="modal-title">Tab Bộ Lọc Tìm Kiếm Chuyên Sâu</h3>
-                    <p className="modal-subtitle">Tùy biến hành trình theo từng tiêu chí mà không làm kéo dài trang</p>
+                    <h3 id="filter-modal-title" className="modal-title" style={{ fontSize: '1.05rem', margin: 0 }}>Bộ Lọc Tìm Kiếm Chuyên Sâu</h3>
+                    <p className="modal-subtitle" style={{ fontSize: '0.78rem', margin: 0 }}>Chọn nhanh tất cả tiêu chí trên một màn hình</p>
                   </div>
                 </div>
                 <button
@@ -738,331 +777,199 @@ const TourListPage = () => {
                 </button>
               </div>
 
-              {/* Modal Body: Tabs bên trái, Nội dung bên phải */}
-              <div className="filter-modal-body">
-                {/* Thanh điều hướng Tab bên trái */}
-                <div className="filter-tabs-nav" role="tablist">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeFilterTab === 'departure'}
-                    className={`filter-nav-btn ${activeFilterTab === 'departure' ? 'is-active' : ''}`}
-                    onClick={() => setActiveFilterTab('departure')}
-                  >
-                    <span className="nav-btn-icon"><FaMapMarkerAlt /></span>
-                    <span className="nav-btn-text">Điểm Khởi Hành</span>
-                    {selectedDeparture && <span className="nav-active-dot" />}
-                  </button>
-
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeFilterTab === 'category'}
-                    className={`filter-nav-btn ${activeFilterTab === 'category' ? 'is-active' : ''}`}
-                    onClick={() => setActiveFilterTab('category')}
-                  >
-                    <span className="nav-btn-icon"><FaPlane /></span>
-                    <span className="nav-btn-text">Danh Mục & Chủ Đề</span>
-                    {selectedCategory && <span className="nav-active-dot" />}
-                  </button>
-
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeFilterTab === 'price'}
-                    className={`filter-nav-btn ${activeFilterTab === 'price' ? 'is-active' : ''}`}
-                    onClick={() => setActiveFilterTab('price')}
-                  >
-                    <span className="nav-btn-icon"><FaMoneyBillWave /></span>
-                    <span className="nav-btn-text">Mức Giá Tour</span>
-                    {priceTier && <span className="nav-active-dot" />}
-                  </button>
-
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeFilterTab === 'duration'}
-                    className={`filter-nav-btn ${activeFilterTab === 'duration' ? 'is-active' : ''}`}
-                    onClick={() => setActiveFilterTab('duration')}
-                  >
-                    <span className="nav-btn-icon"><FaClock /></span>
-                    <span className="nav-btn-text">Thời Lượng Tour</span>
-                    {durationTier && <span className="nav-active-dot" />}
-                  </button>
-
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeFilterTab === 'provider'}
-                    className={`filter-nav-btn ${activeFilterTab === 'provider' ? 'is-active' : ''}`}
-                    onClick={() => setActiveFilterTab('provider')}
-                  >
-                    <span className="nav-btn-icon"><FaBuilding /></span>
-                    <span className="nav-btn-text">Đơn Vị & Hạng Sao</span>
-                    {(selectedProvider || hotelStar) && <span className="nav-active-dot" />}
-                  </button>
-                </div>
-
-                {/* Khung nội dung Tab bên phải */}
-                <div className="filter-tab-content-panel">
-                  {/* TAB 1: ĐIỂM KHỞI HÀNH */}
-                  {activeFilterTab === 'departure' && (
-                    <div className="tab-pane-content">
-                      <div className="pane-header">
-                        <h4>Chọn Điểm Khởi Hành</h4>
-                        <p>Lọc các chuyến đi xuất phát gần thành phố của bạn</p>
-                      </div>
-                      <div className="options-grid-tiles">
-                        {DEPARTURE_OPTIONS.map(d => {
-                          const count = departureCounts[d.value] ?? 0;
-                          const isChecked = selectedDeparture === d.value;
-                          return (
-                            <button
-                              key={d.value}
-                              type="button"
-                              className={`filter-choice-tile ${isChecked ? 'is-active' : ''}`}
-                              onClick={() => {
-                                setSelectedDeparture(d.value);
-                                updateUrlParam('departure', d.value);
-                              }}
-                            >
-                              <div className="tile-icon">{d.icon}</div>
-                              <div className="tile-text">
-                                <span className="tile-title">{d.label}</span>
-                                {count > 0 && <span className="tile-count">{count} chuyến</span>}
-                              </div>
-                              {isChecked && <FaCheck className="tile-checked-icon" />}
-                            </button>
-                          );
-                        })}
-                      </div>
+              {/* Modal Body: Grid 2 cột hiển thị tất cả nhóm lọc cùng lúc, không cần chuyển tab hay cuộn */}
+              <div style={{ padding: '16px 20px', background: '#f8fafc', overflowY: 'auto' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '12px' }}>
+                  {/* 1. Điểm Khởi Hành */}
+                  <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px 14px' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0f172a', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <FaMapMarkerAlt style={{ color: '#0194F3' }} /> Điểm Khởi Hành
                     </div>
-                  )}
-
-                  {/* TAB 2: DANH MỤC & CHỦ ĐỀ */}
-                  {activeFilterTab === 'category' && (
-                    <div className="tab-pane-content">
-                      <div className="pane-header">
-                        <h4>Chọn Phong Cách & Chủ Đề Du Lịch</h4>
-                        <p>Trải nghiệm văn hóa, du thuyền, biển đảo hoặc khám phá thiên nhiên</p>
-                      </div>
-
-                      {categories.length > 5 && (
-                        <div className="pane-quick-search mb-3">
-                          <FaSearch className="quick-search-icon" />
-                          <input
-                            type="text"
-                            placeholder="Tìm kiếm nhanh chủ đề..."
-                            value={categorySearchQuery}
-                            onChange={(e) => setCategorySearchQuery(e.target.value)}
-                            className="pane-search-input"
-                          />
-                          {categorySearchQuery && (
-                            <button type="button" className="btn-clear-search" onClick={() => setCategorySearchQuery('')}>
-                              <FaTimes />
-                            </button>
-                          )}
-                        </div>
-                      )}
-
-                      <div className="options-grid-tiles">
-                        <button
-                          type="button"
-                          className={`filter-choice-tile ${selectedCategory === '' ? 'is-active' : ''}`}
-                          onClick={() => {
-                            setSelectedCategory('');
-                            updateUrlParam('category', '');
-                          }}
-                        >
-                          <div className="tile-icon">✨</div>
-                          <div className="tile-text">
-                            <span className="tile-title">Tất cả danh mục</span>
-                            {allTours.length > 0 && <span className="tile-count">{allTours.length} tour</span>}
-                          </div>
-                          {selectedCategory === '' && <FaCheck className="tile-checked-icon" />}
-                        </button>
-
-                        {filteredCategories.map(cat => {
-                          const catIdStr = String(cat.id || cat.categoryId);
-                          const count = categoryCounts[catIdStr] ?? 0;
-                          const isChecked = String(selectedCategory) === catIdStr;
-                          const emoji = getCategoryEmoji(cat.name || cat.categoryName, cat.id || cat.categoryId);
-                          return (
-                            <button
-                              key={catIdStr}
-                              type="button"
-                              className={`filter-choice-tile ${isChecked ? 'is-active' : ''}`}
-                              onClick={() => {
-                                setSelectedCategory(catIdStr);
-                                updateUrlParam('category', catIdStr);
-                              }}
-                            >
-                              <div className="tile-icon">{emoji}</div>
-                              <div className="tile-text">
-                                <span className="tile-title">{cat.name || cat.categoryName}</span>
-                                {count > 0 && <span className="tile-count">{count} tour</span>}
-                              </div>
-                              {isChecked && <FaCheck className="tile-checked-icon" />}
-                            </button>
-                          );
-                        })}
-                      </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      {DEPARTURE_OPTIONS.map((d) => {
+                        const isChecked = selectedDeparture === d.value;
+                        const count = departureCounts[d.value] ?? 0;
+                        return (
+                          <button
+                            key={d.value}
+                            type="button"
+                            onClick={() => { setSelectedDeparture(d.value); updateUrlParam('departure', d.value); }}
+                            style={{
+                              padding: '5px 10px', borderRadius: '999px', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer',
+                              border: isChecked ? '1.5px solid #0194F3' : '1px solid #cbd5e1',
+                              background: isChecked ? '#eff6ff' : '#ffffff',
+                              color: isChecked ? '#0369a1' : '#334155',
+                            }}
+                          >
+                            {d.label}{count > 0 ? ` (${count})` : ''}
+                          </button>
+                        );
+                      })}
                     </div>
-                  )}
+                  </div>
 
-                  {/* TAB 3: MỨC GIÁ TOUR */}
-                  {activeFilterTab === 'price' && (
-                    <div className="tab-pane-content">
-                      <div className="pane-header">
-                        <h4>Chọn Mức Ngân Sách Phù Hợp</h4>
-                        <p>Giá hiển thị đã bao gồm các dịch vụ trọn gói và bảo hiểm du lịch</p>
-                      </div>
-                      <div className="options-vertical-list">
-                        {PRICE_TIERS.map(pt => {
-                          const isChecked = priceTier === pt.value;
-                          return (
-                            <button
-                              key={pt.value}
-                              type="button"
-                              className={`filter-list-row ${isChecked ? 'is-active' : ''}`}
-                              onClick={() => {
-                                setPriceTier(pt.value);
-                                updateUrlParam('price', pt.value);
-                              }}
-                            >
-                              <div className="row-indicator">
-                                <span className={`radio-dot ${isChecked ? 'checked' : ''}`} />
-                              </div>
-                              <div className="row-text">
-                                <span className="row-title">{pt.label}</span>
-                                <span className="row-desc">{pt.desc}</span>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
+                  {/* 2. Mức Giá Tour */}
+                  <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px 14px' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0f172a', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <FaMoneyBillWave style={{ color: '#0194F3' }} /> Mức Ngân Sách
                     </div>
-                  )}
-
-                  {/* TAB 4: THỜI LƯỢNG TOUR */}
-                  {activeFilterTab === 'duration' && (
-                    <div className="tab-pane-content">
-                      <div className="pane-header">
-                        <h4>Chọn Thời Gian Chuyến Đi</h4>
-                        <p>Từ những tour trong ngày chớp nhoáng đến kỳ nghỉ dưỡng dài ngày</p>
-                      </div>
-                      <div className="options-vertical-list">
-                        {DURATION_OPTIONS.map(dur => {
-                          const isChecked = durationTier === dur.value;
-                          return (
-                            <button
-                              key={dur.value}
-                              type="button"
-                              className={`filter-list-row ${isChecked ? 'is-active' : ''}`}
-                              onClick={() => {
-                                setDurationTier(dur.value);
-                                updateUrlParam('duration', dur.value);
-                              }}
-                            >
-                              <div className="row-indicator">
-                                <span className={`radio-dot ${isChecked ? 'checked' : ''}`} />
-                              </div>
-                              <div className="row-text">
-                                <span className="row-title">{dur.label}</span>
-                                <span className="row-desc">{dur.desc}</span>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      {PRICE_TIERS.filter((pt) => !pt.legacy).map((pt) => {
+                        const isChecked = priceTier === pt.value;
+                        return (
+                          <button
+                            key={pt.value}
+                            type="button"
+                            onClick={() => {
+                              setPriceTier(pt.value);
+                              setSliderMaxPrice(resolveSliderFromTier(pt.value));
+                              updateUrlParam('price', pt.value);
+                            }}
+                            style={{
+                              padding: '5px 10px', borderRadius: '999px', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer',
+                              border: isChecked ? '1.5px solid #0194F3' : '1px solid #cbd5e1',
+                              background: isChecked ? '#eff6ff' : '#ffffff',
+                              color: isChecked ? '#0369a1' : '#334155',
+                            }}
+                          >
+                            {pt.label.replace(' VNĐ', '')}
+                          </button>
+                        );
+                      })}
                     </div>
-                  )}
+                  </div>
 
-                  {/* TAB 5: ĐƠN VỊ LỮ HÀNH & TIÊU CHUẨN KHÁCH SẠN */}
-                  {activeFilterTab === 'provider' && (
-                    <div className="tab-pane-content">
-                      <div className="pane-header">
-                        <h4>Chọn Nhà Cung Cấp Tour Uy Tín</h4>
-                        <p>100% đối tác được kiểm duyệt giấy phép lữ hành quốc tế</p>
-                      </div>
-
-                      <div className="options-grid-tiles mb-4">
-                        <button
-                          type="button"
-                          className={`filter-choice-tile ${selectedProvider === '' ? 'is-active' : ''}`}
-                          onClick={() => {
-                            setSelectedProvider('');
-                            updateUrlParam('provider', '');
-                          }}
-                        >
-                          <div className="tile-icon">🏛️</div>
-                          <div className="tile-text">
-                            <span className="tile-title">Tất cả nhà tổ chức</span>
-                            {allTours.length > 0 && <span className="tile-count">{allTours.length} tour</span>}
-                          </div>
-                          {selectedProvider === '' && <FaCheck className="tile-checked-icon" />}
-                        </button>
-
-                        {ALL_CERTIFIED_PROVIDERS.map(p => {
-                          const count = providerCounts[String(p.id)] ?? 0;
-                          const isChecked = String(selectedProvider) === String(p.id);
-                          return (
-                            <button
-                              key={p.id}
-                              type="button"
-                              className={`filter-choice-tile ${isChecked ? 'is-active' : ''}`}
-                              onClick={() => {
-                                setSelectedProvider(String(p.id));
-                                updateUrlParam('provider', String(p.id));
-                              }}
-                            >
-                              <div className="tile-icon">🏢</div>
-                              <div className="tile-text">
-                                <span className="tile-title" style={{ color: p.brandColor, fontWeight: 700 }}>
-                                  {p.shortName}
-                                </span>
-                                {count > 0 && <span className="tile-count">{count} tour</span>}
-                              </div>
-                              {isChecked && <FaCheck className="tile-checked-icon" />}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <div className="pane-header pt-3 border-top">
-                        <h4>Hạng Sao Lưu Trú</h4>
-                        <p>Tiêu chuẩn phòng khách sạn hoặc resort trong chương trình tour</p>
-                      </div>
-                      <div className="options-vertical-list">
-                        {STAR_OPTIONS.map(st => {
-                          const isChecked = hotelStar === st.value;
-                          return (
-                            <button
-                              key={st.value}
-                              type="button"
-                              className={`filter-list-row ${isChecked ? 'is-active' : ''}`}
-                              onClick={() => {
-                                setHotelStar(st.value);
-                                updateUrlParam('star', st.value);
-                              }}
-                            >
-                              <div className="row-indicator">
-                                <span className={`radio-dot ${isChecked ? 'checked' : ''}`} />
-                              </div>
-                              <div className="row-text">
-                                <span className="row-title">{st.label}</span>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
+                  {/* 3. Thời Lượng Tour */}
+                  <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px 14px' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0f172a', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <FaClock style={{ color: '#0194F3' }} /> Thời Lượng Chuyến Đi
                     </div>
-                  )}
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      {DURATION_OPTIONS.map((dur) => {
+                        const isChecked = durationTier === dur.value;
+                        return (
+                          <button
+                            key={dur.value}
+                            type="button"
+                            onClick={() => { setDurationTier(dur.value); updateUrlParam('duration', dur.value); }}
+                            style={{
+                              padding: '5px 10px', borderRadius: '999px', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer',
+                              border: isChecked ? '1.5px solid #0194F3' : '1px solid #cbd5e1',
+                              background: isChecked ? '#eff6ff' : '#ffffff',
+                              color: isChecked ? '#0369a1' : '#334155',
+                            }}
+                          >
+                            {dur.label.split('(')[0].trim()}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* 4. Hạng Sao & Đơn Vị Lữ Hành */}
+                  <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px 14px' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0f172a', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <FaBuilding style={{ color: '#0194F3' }} /> Hạng Sao &amp; Đơn Vị Tổ Chức
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
+                      {STAR_OPTIONS.map((st) => {
+                        const isChecked = hotelStar === st.value;
+                        return (
+                          <button
+                            key={st.value}
+                            type="button"
+                            onClick={() => { setHotelStar(st.value); updateUrlParam('star', st.value); }}
+                            style={{
+                              padding: '4px 10px', borderRadius: '999px', fontSize: '0.76rem', fontWeight: 600, cursor: 'pointer',
+                              border: isChecked ? '1.5px solid #f59e0b' : '1px solid #cbd5e1',
+                              background: isChecked ? '#fffbeb' : '#ffffff',
+                              color: isChecked ? '#b45309' : '#334155',
+                            }}
+                          >
+                            {st.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      <button
+                        type="button"
+                        onClick={() => { setSelectedProvider(''); updateUrlParam('provider', ''); }}
+                        style={{
+                          padding: '4px 10px', borderRadius: '999px', fontSize: '0.76rem', fontWeight: 600, cursor: 'pointer',
+                          border: selectedProvider === '' ? '1.5px solid #0194F3' : '1px solid #cbd5e1',
+                          background: selectedProvider === '' ? '#eff6ff' : '#ffffff',
+                          color: selectedProvider === '' ? '#0369a1' : '#334155',
+                        }}
+                      >
+                        Tất cả đơn vị
+                      </button>
+                      {ALL_CERTIFIED_PROVIDERS.map((p) => {
+                        const isChecked = String(selectedProvider) === String(p.id);
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => { setSelectedProvider(String(p.id)); updateUrlParam('provider', String(p.id)); }}
+                            style={{
+                              padding: '4px 10px', borderRadius: '999px', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer',
+                              border: isChecked ? `1.5px solid ${p.brandColor}` : '1px solid #cbd5e1',
+                              background: isChecked ? `${p.brandColor}14` : '#ffffff',
+                              color: isChecked ? p.brandColor : '#475569',
+                            }}
+                          >
+                            {p.shortName}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* 5. Chủ đề & Danh mục Tour (full width gọn 1 hàng bọc) */}
+                  <div style={{ gridColumn: '1 / -1', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px 14px' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0f172a', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <FaPlane style={{ color: '#0194F3' }} /> Chủ Đề &amp; Danh Mục Tour
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      <button
+                        type="button"
+                        onClick={() => { setSelectedCategory(''); updateUrlParam('category', ''); }}
+                        style={{
+                          padding: '5px 11px', borderRadius: '999px', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer',
+                          border: selectedCategory === '' ? '1.5px solid #0194F3' : '1px solid #cbd5e1',
+                          background: selectedCategory === '' ? '#eff6ff' : '#ffffff',
+                          color: selectedCategory === '' ? '#0369a1' : '#334155',
+                        }}
+                      >
+                        Tất cả ({allTours.length})
+                      </button>
+                      {categories.map((cat) => {
+                        const catIdStr = String(cat.id || cat.categoryId);
+                        const count = categoryCounts[catIdStr] ?? 0;
+                        const isChecked = String(selectedCategory) === catIdStr;
+                        return (
+                          <button
+                            key={catIdStr}
+                            type="button"
+                            onClick={() => { setSelectedCategory(catIdStr); updateUrlParam('category', catIdStr); }}
+                            style={{
+                              padding: '5px 11px', borderRadius: '999px', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer',
+                              border: isChecked ? '1.5px solid #0194F3' : '1px solid #cbd5e1',
+                              background: isChecked ? '#eff6ff' : '#ffffff',
+                              color: isChecked ? '#0369a1' : '#334155',
+                            }}
+                          >
+                            {cat.name || cat.categoryName}{count > 0 ? ` (${count})` : ''}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
 
               {/* Modal Footer Bar */}
-              <div className="filter-modal-footer">
+              <div className="filter-modal-footer" style={{ padding: '12px 20px' }}>
                 <button
                   type="button"
                   className="btn-modal-reset"
