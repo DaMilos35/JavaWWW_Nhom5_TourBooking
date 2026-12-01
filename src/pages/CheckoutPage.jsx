@@ -16,6 +16,7 @@ import {
 import './CheckoutPage.css';
 import { getTierInfo } from '../utils/membershipUtils';
 import { isInternationalTour } from '../utils/travelBusinessRules';
+import { formatContractId } from '../utils/contractDispatch';
 import { FaGlobeAsia } from 'react-icons/fa';
 import { FaCrown, FaGem, FaMedal, FaCoins } from 'react-icons/fa';
 
@@ -508,8 +509,8 @@ const CheckoutPage = () => {
                     className="qr-img"
                   />
                   <div className="barcode-caption">
-                    <span>Mã tra cứu đơn đặt tour, chưa phải vé lên tour</span>
-                    <strong>{createdOrder.orderCode || `ORD-${createdOrder.id}`}</strong>
+                    <span>Mã tra cứu đơn đặt tour / Hợp đồng</span>
+                    <strong>{formatContractId(createdOrder)}</strong>
                     <span style={{ display: 'block', marginTop: '4px', color: '#0369a1', fontWeight: 600, fontSize: '0.82rem' }}>
                       🛡️ Mã HĐ Bảo Hiểm: {`${hasIntlTour ? 'CHUBB' : 'BV'}-TB-${createdOrder.id || '2026'}-${insuranceTier === 'PLUS' ? 'PLUS' : 'STD'}`}
                       {' '}({insuranceTier === 'PLUS' ? (hasIntlTour ? 'Gói Plus 2 Tỷ VNĐ' : 'Gói Plus 200 Tr VNĐ') : (hasIntlTour ? '1 Tỷ VNĐ' : '100 Tr VNĐ')})

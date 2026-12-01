@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { orderApi, paymentApi } from '../api/axiosConfig';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import TripContractCard from '../components/common/TripContractCard';
 import { toast } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import { 
@@ -460,7 +461,8 @@ const MyOrdersPage = () => {
                         })}
                       </ul>
 
-                      {/* TRACKER THEO DÕI HÀNH TRÌNH CHUYẾN ĐI & BẢO HIỂM (CHUẨN VAI TRÒ KHÁCH HÀNG) */}
+                      {/* TRACKER THEO DÕI HÀNH TRÌNH CHUYẾN ĐI & THẺ HỢP ĐỒNG TRỰC QUAN */}
+                      <TripContractCard order={order} />
                       {(() => {
                         const firstDetail = (order.details || order.orderDetails || [])[0] || {};
                         const firstTour = firstDetail.tour || {};
