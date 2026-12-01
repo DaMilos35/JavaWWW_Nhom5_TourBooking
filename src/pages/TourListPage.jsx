@@ -92,6 +92,7 @@ const TourListPage = () => {
 
   const [tours, setTours] = useState([]);
   const [allTours, setAllTours] = useState([]);
+  const [allCategories, setAllCategories] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -192,7 +193,9 @@ const TourListPage = () => {
     setCategoryLoadError(false);
     try {
       const res = await categoryApi.getAll();
-      setCategories(res.data || []);
+      const raw = res.data || [];
+      setAllCategories(raw);
+      setCategories(raw.filter((c) => !c?.status || String(c.status).toUpperCase() === 'ACTIVE'));
     } catch (error) {
       setCategoryLoadError(true);
     }
@@ -230,7 +233,17 @@ const TourListPage = () => {
       }
 
       const res = await tourApi.filter(filterParams);
-      const fetchedTours = res.data || [];
+      const inactiveCatIds = new Set(
+        allCategories
+          .filter((c) => c?.status && String(c.status).toUpperCase() !== 'ACTIVE')
+          .map((c) => String(c.id || c.categoryId))
+      );
+      const fetchedTours = (res.data || []).filter(
+        (t) =>
+          (!t?.status || String(t.status).toUpperCase() === 'ACTIVE') &&
+          !inactiveCatIds.has(String(t.categoryId || t.category?.id || '')) &&
+          (!t?.category?.status || String(t.category.status).toUpperCase() === 'ACTIVE')
+      );
       setTours(fetchedTours);
 
       if (allTours.length === 0 && fetchedTours.length > 0 && !searchTerm && !selectedCategory && !selectedDeparture && !priceTier && !selectedProvider) {
@@ -243,7 +256,7 @@ const TourListPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [searchTerm, selectedCategory, selectedProvider, selectedDeparture, priceTier, sliderMaxPrice, durationTier, hotelStar, sortBy, allTours.length]);
+  }, [searchTerm, selectedCategory, selectedProvider, selectedDeparture, priceTier, sliderMaxPrice, durationTier, hotelStar, sortBy, allTours.length, allCategories]);
 
   // Kích hoạt fetch mỗi khi filter thay đổi
   useEffect(() => {
