@@ -131,14 +131,14 @@ export const DESTINATION_GALLERIES = {
     photos: [
       { url: 'https://images.unsplash.com/photo-1570789210967-2cac24afeb00?q=80&w=1200', title: 'Hẻm Tu Sản & Sông Nho Quế xanh như ngọc bích', tag: 'Điểm nhấn' },
       { url: 'https://images.unsplash.com/photo-1531737212413-667205e1cda7?q=80&w=1200', title: 'Đèo Mã Pí Lèng - Đệ nhất hùng quan hiểm trở', tag: 'Kỳ quan' },
-      { url: 'https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?q=80&w=1200', title: 'Cột cờ Lũng Cú - Điểm cực Bắc địa đầu Tổ quốc', tag: 'Thiêng liêng' },
+      { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1200', title: 'Cột cờ Lũng Cú - Điểm cực Bắc địa đầu Tổ quốc', tag: 'Thiêng liêng' },
       { url: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1200', title: 'Homestay nhà sàn cổ tích giữa thung lũng đá', tag: 'Phòng nghỉ' },
       { url: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1200', title: 'Bánh tam giác mạch & Rượu ngô men lá Đồng Văn', tag: 'Ẩm thực' },
       { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1200', title: 'Dinh thự Vua Mèo Vương Chính Đức cổ kính', tag: 'Lịch sử' }
     ],
     dayPhotos: {
       1: [
-        { url: 'https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?q=80&w=800', title: 'Check-in Km0 Hà Giang & Cổng trời Quản Bạ', tag: 'Khởi hành' }
+        { url: 'https://images.unsplash.com/photo-1570789210967-2cac24afeb00?q=80&w=800', title: 'Check-in Km0 Hà Giang & Cổng trời Quản Bạ', tag: 'Khởi hành' }
       ],
       2: [
         { url: 'https://images.unsplash.com/photo-1570789210967-2cac24afeb00?q=80&w=800', title: 'Đi thuyền trên dòng sông Nho Quế ngắm Hẻm Tu Sản', tag: 'Điểm nhấn' },
@@ -154,7 +154,7 @@ export const DESTINATION_GALLERIES = {
       duration: '02:15'
     },
     photos: [
-      { url: 'https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?q=80&w=1200', title: 'Đồi thông sương mờ & Hồ Tuyền Lâm thơ mộng', tag: 'Điểm nhấn' },
+      { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1200', title: 'Đồi thông sương mờ & Hồ Tuyền Lâm thơ mộng', tag: 'Điểm nhấn' },
       { url: 'https://images.unsplash.com/photo-1531737212413-667205e1cda7?q=80&w=1200', title: 'Đồi chè Cầu Đất săn mây sáng sớm', tag: 'Săn mây' },
       { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1200', title: 'Thác Datanla trượt máng cảm giác mạnh', tag: 'Trải nghiệm' },
       { url: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1200', title: 'Resort phong cách Pháp cổ điển ven hồ', tag: 'Khách sạn' },
