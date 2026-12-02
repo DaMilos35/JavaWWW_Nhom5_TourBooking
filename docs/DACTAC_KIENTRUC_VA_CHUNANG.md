@@ -122,20 +122,29 @@ flowchart TD
             UC10["UC-10: Phê Duyệt Đơn & Đối Soát Hoàn Tiền VietQR"]
             UC11["UC-11: Quản Trị Người Dùng & Phân Quyền RBAC"]
             UC12["UC-12: Quản Trị Hạn Mức Tín Dụng & Chính Sách B2B"]
+            UC13["UC-13: Quản Lý Đội Xe, HDV & Liên Kết Bên Thứ 3"]
+            UC14["UC-14: Điều Phối Đa Xe Đoàn Lớn & Giám Sát Google Maps"]
+            UC15["UC-15: Kế Toán & Đối Soát Dòng Tiền 3 Chủ Thể"]
         end
 
         Provider --> UC08
+        Provider --> UC13
+        Provider --> UC14
+        Provider --> UC15
 
         Admin --> UC09
         Admin --> UC10
         Admin --> UC11
         Admin --> UC12
+        Admin --> UC13
+        Admin --> UC14
+        Admin --> UC15
     end
 ```
 
 ---
 
-## 4. ĐẶC TẢ CHI TIẾT TẤT CẢ 12 CA SỬ DỤNG HỆ THỐNG
+## 4. ĐẶC TẢ CHI TIẾT TẤT CẢ 15 CA SỬ DỤNG HỆ THỐNG
 
 ### 4.1. UC-01: Tìm Kiếm Đa Tiêu Chí & Lọc Tour Kết Hợp RAG AI Semantic Search
 * **Mã ca sử dụng**: `UC-01`
@@ -303,6 +312,27 @@ ightarrow$ Cập nhật trạng thái đơn thành `CANCELLED`, hoàn trả số
 * **Mã ca sử dụng**: `UC-12`
 * **Tác nhân**: Quản trị viên (`ADMIN`), Cấp Quản lý Doanh nghiệp (`Corporate Director/Manager`).
 * **Mô tả**: Cấu hình chính sách công tác (`travel_policies`) cho từng doanh nghiệp: Hạn mức tối đa mỗi chuyến đi, số ngày đặt trước tối thiểu, ngưỡng yêu cầu phê duyệt. Nhận thông báo và phê duyệt yêu cầu đặt tour vượt hạn mức của nhân viên bằng 1-click qua Token bảo mật.
+
+---
+
+### 4.13. UC-13: Quản Lý Đội Xe, HDV & Liên Kết Vận Tải Bên Thứ 3
+* **Mã ca sử dụng**: `UC-13`
+* **Tác nhân**: Đối tác Lữ hành (`PROVIDER`), Quản trị viên (`ADMIN`).
+* **Mô tả**: Lưu trữ tập trung thông tin liên lạc (SĐT, Email, số thẻ HDV / GPLX hạng E) trong `staff_guides` và thông tin phương tiện (biển số, số ghế, hotline điều xe) trong `fleet_vehicles`, phân biệt rõ chủ sở hữu là **Đối tác Lữ hành (`PARTNER`)** hay **Vận tải Bên Thứ 3 (`THIRD_PARTY`)** như Phương Trang / Thành Bưởi.
+
+---
+
+### 4.14. UC-14: Điều Phối Đa Xe – HDV – Bảo Hiểm Cho Đoàn Lớn & Giám Sát Google Maps
+* **Mã ca sử dụng**: `UC-14`
+* **Tác nhân**: Đối tác Lữ hành (`PROVIDER`), Quản trị viên (`ADMIN`), Doanh nghiệp (`B2B`).
+* **Mô tả**: Khi hợp đồng đoàn lớn (`HD-DDMMYYYY-XXX`) được xác nhận, hệ thống phân bổ xe & HDV qua bảng `trip_dispatches` (quan hệ 1-N với `tour_orders`): đoàn `1–15` khách xếp xe 16 chỗ, `16–29` khách xếp Limousine 29 chỗ, `30–45` khách xếp Universe 45 chỗ, đoàn `≥50` khách tự động tách thành nhiều xe (VD: 2 xe Universe 45 chỗ + 1 HDV trưởng đoàn + HDV phụ theo từng xe) kèm mã bảo hiểm Bảo Việt / Chubb và theo dõi lộ trình trực tiếp qua Google Maps.
+
+---
+
+### 4.15. UC-15: Kế Toán & Đối Soát Dòng Tiền 3 Chủ Thể
+* **Mã ca sử dụng**: `UC-15`
+* **Tác nhân**: Quản trị viên (`ADMIN`), Đối tác Lữ hành (`PROVIDER`).
+* **Mô tả**: Phân tách minh bạch 3 sổ hạch toán: (1) **Sổ Sàn Du Lịch Việt (`ADMIN`)** thu phí hoa hồng 5% (`TK 5113`), thuế GTGT 10% (`TK 3331`) và giữ cọc bảo chứng (`TK 3388`); (2) **Công nợ Đối tác Lữ hành (`PROVIDER`)** đối soát doanh thu thực nhận; (3) **Chi phí Vận tải Bên thứ 3 (12%) & Phí Bảo hiểm (1.5%)**. Tài khoản `PROVIDER` chỉ được xem sổ đối soát doanh thu của chính đối tác mình.
 
 ---
 

@@ -386,4 +386,63 @@ CREATE TABLE IF NOT EXISTS approval_requests (
     CONSTRAINT FK_Approval_Booking FOREIGN KEY (booking_id) REFERENCES corporate_bookings(booking_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-SELECT 'Tất cả 14 bảng dữ liệu MariaDB/MySQL đã được khởi tạo thành công!' AS status;
+-- =================================================================================
+-- BẢNG 15: FLEET_VEHICLES (Đội xe Đối tác Lữ hành & Vận tải Bên thứ 3)
+-- =================================================================================
+CREATE TABLE IF NOT EXISTS fleet_vehicles (
+    vehicle_id          BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    vehicle_code        VARCHAR(30)     NOT NULL UNIQUE,
+    plate_number        VARCHAR(30)     NOT NULL UNIQUE,
+    vehicle_type        VARCHAR(100)    NOT NULL,
+    seat_capacity       INT             NOT NULL DEFAULT 29,
+    owner_type          VARCHAR(30)     NOT NULL DEFAULT 'PARTNER',
+    owner_name          VARCHAR(150)    NOT NULL,
+    dispatch_hotline    VARCHAR(20)     NOT NULL,
+    route_name          VARCHAR(200)    NULL,
+    map_query           VARCHAR(200)    NULL,
+    status              VARCHAR(30)     NOT NULL DEFAULT 'READY',
+    created_at          DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =================================================================================
+-- BẢNG 16: STAFF_GUIDES (Nhân sự HDV, Tài xế, Điều hành & Thông tin liên lạc)
+-- =================================================================================
+CREATE TABLE IF NOT EXISTS staff_guides (
+    staff_id            BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    staff_code          VARCHAR(30)     NOT NULL UNIQUE,
+    full_name           VARCHAR(150)    NOT NULL,
+    role_type           VARCHAR(40)     NOT NULL,
+    phone               VARCHAR(20)     NOT NULL,
+    email               VARCHAR(150)    NULL,
+    license_number      VARCHAR(60)     NOT NULL,
+    owner_type          VARCHAR(30)     NOT NULL DEFAULT 'PARTNER',
+    owner_name          VARCHAR(150)    NOT NULL,
+    experience_years    INT             NOT NULL DEFAULT 3,
+    status              VARCHAR(30)     NOT NULL DEFAULT 'READY',
+    created_at          DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =================================================================================
+-- BẢNG 17: TRIP_DISPATCHES (Phân bổ Đa Xe - HDV - Bảo hiểm cho Hợp đồng Đoàn lớn)
+-- =================================================================================
+CREATE TABLE IF NOT EXISTS trip_dispatches (
+    dispatch_id         BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    order_id            INT             NOT NULL,
+    vehicle_id          BIGINT          NULL,
+    guide_id            BIGINT          NULL,
+    driver_id           BIGINT          NULL,
+    hotel_name          VARCHAR(255)    NULL,
+    meeting_point       VARCHAR(255)    NULL,
+    insurance_code      VARCHAR(60)     NULL,
+    allocated_seats     INT             NOT NULL DEFAULT 1,
+    dispatch_status     VARCHAR(30)     NOT NULL DEFAULT 'ASSIGNED',
+    dispatched_at       DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT FK_Dispatch_Order   FOREIGN KEY (order_id)   REFERENCES tour_orders(order_id) ON DELETE CASCADE,
+    CONSTRAINT FK_Dispatch_Vehicle FOREIGN KEY (vehicle_id) REFERENCES fleet_vehicles(vehicle_id) ON DELETE SET NULL,
+    CONSTRAINT FK_Dispatch_Guide   FOREIGN KEY (guide_id)   REFERENCES staff_guides(staff_id) ON DELETE SET NULL,
+    CONSTRAINT FK_Dispatch_Driver  FOREIGN KEY (driver_id)  REFERENCES staff_guides(staff_id) ON DELETE SET NULL,
+    INDEX idx_dispatch_order (order_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SELECT 'Tất cả 17 bảng dữ liệu MariaDB/MySQL đã được khởi tạo thành công!' AS status;
