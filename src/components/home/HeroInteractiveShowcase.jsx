@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FaMapMarkerAlt, FaChevronLeft, FaChevronRight, FaBolt, FaEye, FaHotel } from 'react-icons/fa';
 import FallbackImage from '../common/FallbackImage';
 import Vietnam34ChoroplethMap from '../common/Vietnam34ChoroplethMap';
+import InternationalGlobeMap, { INTL_COUNTRIES } from '../common/InternationalGlobeMap';
 import { VIETNAM_34_PROVINCES } from '../../utils/vietnam34Provinces';
 
 const QUICK_PIN_IDS = ['hanoi', 'laocai', 'quangninh', 'ninhbinh', 'hue', 'danang', 'khanhhoa', 'lamdong', 'hcm', 'cantho', 'angiang', 'camau'];
@@ -11,16 +12,21 @@ const QUICK_PIN_IDS = ['hanoi', 'laocai', 'quangninh', 'ninhbinh', 'hue', 'danan
  * Khối Bản đồ Tuyến Điểm Đến Tương Tác + Carousel Tour/Resort Nổi Bật (phong cách OTA)
  */
 export default function HeroInteractiveShowcase({ tours = [], onQuickView }) {
+  const [mapTab, setMapTab] = useState('domestic'); // 'domestic' | 'intl'
   const [selectedSpot, setSelectedSpot] = useState(VIETNAM_34_PROVINCES[0]);
+  const [selectedCountry, setSelectedCountry] = useState(INTL_COUNTRIES[2]); // Nhật Bản mặc định khi mở Quả địa cầu
   const [slideIdx, setSlideIdx] = useState(0);
+
+  const activeTarget = mapTab === 'intl' ? selectedCountry : selectedSpot;
 
   const featuredTours = useMemo(() => {
     if (!Array.isArray(tours) || tours.length === 0) return [];
+    const kw = activeTarget.keyword.toLowerCase();
     const matched = tours.filter((t) =>
-      `${t.name || ''} ${t.departureLocation || ''}`.toLowerCase().includes(selectedSpot.keyword.toLowerCase())
+      `${t.name || ''} ${t.departureLocation || ''} ${t.description || ''}`.toLowerCase().includes(kw)
     );
     return (matched.length > 0 ? matched : tours).slice(0, 5);
-  }, [tours, selectedSpot]);
+  }, [tours, activeTarget]);
 
   const currentTour = featuredTours[slideIdx % Math.max(1, featuredTours.length)] || null;
   const formatPrice = (v) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(v || 0));
@@ -42,82 +48,144 @@ export default function HeroInteractiveShowcase({ tours = [], onQuickView }) {
           boxShadow: '0 14px 34px rgba(15, 23, 42, 0.14)',
         }}
       >
-        {/* Cột trái: Bản đồ Tuyến Điểm Đến Việt Nam tương tác */}
+        {/* Cột trái: Bản đồ Việt Nam 34 Tỉnh & Quả Địa Cầu Quốc Tế */}
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
             <div>
-              <span style={{ background: 'rgba(255,255,255,0.16)', padding: '4px 10px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700 }}>
-                🗺️ BẢN ĐỒ ĐIỂM ĐẾN NỔI BẬT
-              </span>
-              <h3 style={{ margin: '8px 0 2px', fontSize: '1.2rem', fontWeight: 800, color: '#ffffff', textShadow: '0 1px 2px rgba(15,23,42,0.4)' }}>
-                Bản đồ Du lịch Việt Nam 34 Tỉnh/Thành
+              <div style={{ display: 'inline-flex', background: 'rgba(15, 23, 42, 0.55)', padding: '3px', borderRadius: '999px', border: '1px solid rgba(255,255,255,0.2)', marginBottom: '6px' }}>
+                <button
+                  type="button"
+                  onClick={() => { setMapTab('domestic'); setSlideIdx(0); }}
+                  style={{
+                    border: 'none', borderRadius: '999px', padding: '5px 12px', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer',
+                    background: mapTab === 'domestic' ? '#0194F3' : 'transparent',
+                    color: '#ffffff',
+                  }}
+                >
+                  🇻🇳 Việt Nam (34 Tỉnh)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setMapTab('intl'); setSlideIdx(0); }}
+                  style={{
+                    border: 'none', borderRadius: '999px', padding: '5px 12px', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer',
+                    background: mapTab === 'intl' ? '#ff5e1f' : 'transparent',
+                    color: '#ffffff',
+                  }}
+                >
+                  🌍 Quả Địa Cầu Quốc Tế
+                </button>
+              </div>
+              <h3 style={{ margin: '2px 0', fontSize: '1.18rem', fontWeight: 800, color: '#ffffff', textShadow: '0 1px 2px rgba(15,23,42,0.4)' }}>
+                {mapTab === 'intl' ? 'Khám phá Tour Quốc Tế trên Quả Địa Cầu 3D' : 'Bản đồ Du lịch Việt Nam 34 Tỉnh/Thành'}
               </h3>
             </div>
             <Link
-              to={`/tours?keyword=${encodeURIComponent(selectedSpot.keyword)}`}
+              to={`/tours?keyword=${encodeURIComponent(activeTarget.keyword)}`}
               style={{ color: '#fde047', fontSize: '0.84rem', fontWeight: 700, textDecoration: 'none' }}
             >
-              Xem tất cả {selectedSpot.name} →
+              Xem tất cả {activeTarget.name} →
             </Link>
           </div>
 
-          <Vietnam34ChoroplethMap
-            tours={tours}
-            height="380px"
-            selectedProvinceId={selectedSpot.id}
-            onSelectProvince={(prov) => {
-              const matched = VIETNAM_34_PROVINCES.find((p) => p.id === prov.id) || prov;
-              setSelectedSpot(matched);
-              setSlideIdx(0);
-            }}
-          />
-
-          {/* Chọn nhanh theo 34 Tỉnh/Thành + Nút nổi bật */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px', alignItems: 'center' }}>
-            <select
-              aria-label="Chọn nhanh trong 34 tỉnh thành"
-              value={selectedSpot.id}
-              onChange={(e) => {
-                const found = VIETNAM_34_PROVINCES.find((p) => p.id === e.target.value);
-                if (found) {
-                  setSelectedSpot(found);
+          {mapTab === 'domestic' ? (
+            <>
+              <Vietnam34ChoroplethMap
+                tours={tours}
+                height="380px"
+                selectedProvinceId={selectedSpot.id}
+                onSelectProvince={(prov) => {
+                  const matched = VIETNAM_34_PROVINCES.find((p) => p.id === prov.id) || prov;
+                  setSelectedSpot(matched);
                   setSlideIdx(0);
-                }
-              }}
-              style={{
-                borderRadius: '999px', padding: '5px 12px', fontSize: '0.75rem', fontWeight: 700,
-                border: '1px solid #fde047', background: '#0f172a', color: '#fde047', cursor: 'pointer'
-              }}
-            >
-              {VIETNAM_34_PROVINCES.map((p, idx) => (
-                <option key={p.id} value={p.id}>
-                  {idx + 1}. {p.name} ({p.region})
-                </option>
-              ))}
-            </select>
-            {VIETNAM_34_PROVINCES.filter((p) => QUICK_PIN_IDS.includes(p.id)).map((spot) => {
-              const active = spot.id === selectedSpot.id;
-              return (
-                <button
-                  key={spot.id}
-                  type="button"
-                  onClick={() => { setSelectedSpot(spot); setSlideIdx(0); }}
+                }}
+              />
+
+              {/* Chọn nhanh theo 34 Tỉnh/Thành + Nút nổi bật */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px', alignItems: 'center' }}>
+                <select
+                  aria-label="Chọn nhanh trong 34 tỉnh thành"
+                  value={selectedSpot.id}
+                  onChange={(e) => {
+                    const found = VIETNAM_34_PROVINCES.find((p) => p.id === e.target.value);
+                    if (found) {
+                      setSelectedSpot(found);
+                      setSlideIdx(0);
+                    }
+                  }}
                   style={{
-                    border: active ? '1px solid #fde047' : '1px solid rgba(255,255,255,0.22)',
-                    background: active ? '#ff5e1f' : 'rgba(255,255,255,0.1)',
-                    color: '#fff',
-                    borderRadius: '999px',
-                    padding: '4px 10px',
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
+                    borderRadius: '999px', padding: '5px 12px', fontSize: '0.75rem', fontWeight: 700,
+                    border: '1px solid #fde047', background: '#0f172a', color: '#fde047', cursor: 'pointer'
                   }}
                 >
-                  {spot.name.replace('TP. ', '')}
-                </button>
-              );
-            })}
-          </div>
+                  {VIETNAM_34_PROVINCES.map((p, idx) => (
+                    <option key={p.id} value={p.id}>
+                      {idx + 1}. {p.name} ({p.region})
+                    </option>
+                  ))}
+                </select>
+                {VIETNAM_34_PROVINCES.filter((p) => QUICK_PIN_IDS.includes(p.id)).map((spot) => {
+                  const active = spot.id === selectedSpot.id;
+                  return (
+                    <button
+                      key={spot.id}
+                      type="button"
+                      onClick={() => { setSelectedSpot(spot); setSlideIdx(0); }}
+                      style={{
+                        border: active ? '1px solid #fde047' : '1px solid rgba(255,255,255,0.22)',
+                        background: active ? '#ff5e1f' : 'rgba(255,255,255,0.1)',
+                        color: '#fff',
+                        borderRadius: '999px',
+                        padding: '4px 10px',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {spot.name.replace('TP. ', '')}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <>
+              <InternationalGlobeMap
+                selectedCountryId={selectedCountry.id}
+                onSelectCountry={(country) => {
+                  setSelectedCountry(country);
+                  setSlideIdx(0);
+                }}
+                height="380px"
+              />
+
+              {/* Chọn nhanh các Quốc gia Quốc tế */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px' }}>
+                {INTL_COUNTRIES.map((country) => {
+                  const active = country.id === selectedCountry.id;
+                  return (
+                    <button
+                      key={country.id}
+                      type="button"
+                      onClick={() => { setSelectedCountry(country); setSlideIdx(0); }}
+                      style={{
+                        border: active ? '1px solid #fde047' : '1px solid rgba(255,255,255,0.22)',
+                        background: active ? '#ff5e1f' : 'rgba(255,255,255,0.1)',
+                        color: '#fff',
+                        borderRadius: '999px',
+                        padding: '4px 10px',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {country.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </div>
 
         {/* Cột phải: Thẻ Carousel Tour / Resort nổi bật */}
