@@ -51,7 +51,7 @@ export const CartProvider = ({ children }) => {
     }
   }, [items, user]);
 
-  const addToCart = (tour, quantity = 1) => {
+  const addToCart = (tour, quantity = 1, replaceQuantity = false) => {
     if (!user) {
       toast.warning('Vui lòng đăng nhập tài khoản để đặt chỗ chuyến đi!');
       return false;
@@ -66,7 +66,7 @@ export const CartProvider = ({ children }) => {
     const tourId = tour.id || tour.tourId;
     const availableSeats = Math.max(0, Number(tour.availableSeats ?? tour.available_seats ?? 0));
     const existingItem = items.find((item) => String(item.tour.id || item.tour.tourId) === String(tourId));
-    const nextQuantity = (existingItem?.quantity || 0) + quantity;
+    const nextQuantity = replaceQuantity ? quantity : (existingItem?.quantity || 0) + quantity;
     const nextChildCount = Math.max(0, Number(tour.childCount ?? existingItem?.childCount ?? 0));
     const nextSingleRoom = tour.singleRoom !== undefined ? Boolean(tour.singleRoom) : Boolean(existingItem?.singleRoom);
 

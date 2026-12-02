@@ -384,7 +384,7 @@ const TourDetailPage = () => {
       departureDate: activeDepartureDate,
       childCount: childQty,
       singleRoom: hasSingleRoom
-    }, quantity)) {
+    }, quantity, true)) {
       navigate('/checkout');
     }
   };
