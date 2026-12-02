@@ -7,6 +7,8 @@ import { toast } from 'react-toastify';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import FallbackImage from '../../components/common/FallbackImage';
 import { formatTourCode } from '../../utils/contractDispatch';
+import VietnamInteractiveMap from '../../components/common/VietnamInteractiveMap';
+import { resolveTourCoordinates } from '../../utils/vietnam34Provinces';
 
 const AdminTours = () => {
   const [tours, setTours] = useState([]);
@@ -634,16 +636,11 @@ const AdminTours = () => {
               </h3>
               <button type="button" onClick={() => setMapModalTour(null)} style={{ background: '#f1f5f9', border: 'none', borderRadius: '8px', padding: '6px 10px', cursor: 'pointer', fontWeight: 700 }}>✕</button>
             </div>
-            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #cbd5e1', height: '340px' }}>
-              <iframe
-                title={`Bản đồ ${mapModalTour.name || 'Tour'}`}
-                src={`https://maps.google.com/maps?q=${encodeURIComponent((mapModalTour.name || '').split('-')[0] || mapModalTour.departureLocation || 'Việt Nam')}&t=&z=11&ie=UTF8&iwloc=&output=embed`}
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                loading="lazy"
-              />
-            </div>
+            <VietnamInteractiveMap
+              mode="tour"
+              height="340px"
+              tourRoute={resolveTourCoordinates(mapModalTour)}
+            />
           </div>
         </div>,
         document.body
