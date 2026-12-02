@@ -21,7 +21,8 @@ import './AuthPages.css';
 
 const getDefaultRedirect = (u, fromPath) => {
   if (fromPath) return fromPath;
-  if (u?.role === 'ADMIN') return '/admin';
+  const role = String(u?.role || '').replace(/^ROLE_/, '').toUpperCase();
+  if (role === 'ADMIN' || role === 'PROVIDER') return '/admin';
   if (u?.accountType === 'ENTERPRISE' || (u?.username || '').includes('corp')) return '/b2b-portal';
   return '/';
 };

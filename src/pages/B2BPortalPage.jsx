@@ -9,6 +9,7 @@ import {
 } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import api, { orderApi } from '../api/axiosConfig';
+import { b2bEcosystemStore } from '../utils/b2bEcosystemStore';
 import './admin/AdminB2B.css';
 import './B2BPortal.css';
 
@@ -36,40 +37,38 @@ const B2BPortalPage = () => {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedOrder, setSelectedOrder] = useState(null);
 
-  const [companyInfo, setCompanyInfo] = useState({
-    companyId: 1,
-    companyName: user?.fullName || 'Tập Đoàn FPT (FPT Corporation)',
-    taxCode: '0101248141',
-    billingEmail: user?.email || 'accounting@fpt.com',
-    paymentMethod: 'CREDIT_LINE',
+  const [rfqs, setRfqs] = useState(() => b2bEcosystemStore.getRfqs());
+  const [rfqForm, setRfqForm] = useState({
+    destination: 'Đà Nẵng - Hội An',
+    guestCount: 50,
+    departureDate: new Date(Date.now() + 21 * 86400000).toISOString().slice(0, 10),
+    budgetPerGuest: 5500000,
+    requirements: 'Cần xe 45 chỗ đời mới, phòng 4 sao, Gala Dinner + xuất hóa đơn VAT.',
   });
 
-  const [credit, setCredit] = useState({
-    creditLimit: 500000000,
-    usedCredit: 145000000,
-    reservedCredit: 32000000,
+  const [companyInfo, setCompanyInfo] = useState(() => {
+    const fpt = b2bEcosystemStore.getCompanies().find((c) => Number(c.companyId) === 1);
+    return (
+      fpt || {
+        companyId: 1,
+        companyName: user?.fullName || 'Tập Đoàn FPT (FPT Corporation)',
+        taxCode: '0101248141',
+        billingEmail: user?.email || 'accounting@fpt.com',
+        paymentMethod: 'CREDIT_LINE',
+      }
+    );
   });
 
-  const [approvals, setApprovals] = useState([
-    {
-      id: 1,
-      approvalCode: 'APR-2026101',
-      requesterName: 'Nguyễn Minh Tuấn (Khối Kỹ thuật)',
-      tourName: 'Phú Quốc 3N2Đ · Team Building 25 khách',
-      bookingAmount: 123500000,
-      exceededAmount: 13500000,
-      status: 'PENDING',
-    },
-    {
-      id: 2,
-      approvalCode: 'APR-2026098',
-      requesterName: 'Trần Lan Anh (Phòng Nhân sự)',
-      tourName: 'Đà Nẵng – Hội An 4N3Đ · Đoàn 18 khách',
-      bookingAmount: 83600000,
-      exceededAmount: 3600000,
-      status: 'APPROVED',
-    },
-  ]);
+  const [credit, setCredit] = useState(() => {
+    const fpt = b2bEcosystemStore.getCompanies().find((c) => Number(c.companyId) === 1);
+    return {
+      creditLimit: fpt?.creditLimit ?? 500000000,
+      usedCredit: fpt?.usedCredit ?? 145000000,
+      reservedCredit: fpt?.reservedCredit ?? 32000000,
+    };
+  });
+
+  const [approvals, setApprovals] = useState(() => b2bEcosystemStore.getApprovals());
 
   const [corpUsers] = useState([
     { id: 1, name: user?.fullName || 'Quản Lý Tài Khoản FPT', email: user?.email || 'fpt_corp@fpt.com', department: 'Ban Điều Hành', corpRole: 'CORP_ADMIN', grade: 'L6' },
@@ -203,6 +202,7 @@ const B2BPortalPage = () => {
   const navItems = [
     { key: 'dashboard', label: 'Tổng quan B2B', icon: <FaTachometerAlt /> },
     { key: 'orders', label: 'Đơn & Cọc', icon: <FaClipboardList />, count: pendingOrdersCount },
+    { key: 'rfq', label: 'Yêu cầu Tour Đoàn (MICE)', icon: <FaFileContract />, count: rfqs.filter((r) => r.status === 'QUOTED').length },
     { key: 'approvals', label: 'Phê duyệt đoàn', icon: <FaCheckCircle />, count: pendingApprovalsCount },
     { key: 'credit', label: 'Hạn mức & Công nợ', icon: <FaCreditCard /> },
     { key: 'team', label: 'Nhân sự & Chính sách', icon: <FaUsers /> },
@@ -211,6 +211,7 @@ const B2BPortalPage = () => {
   const sectionTitles = {
     dashboard: 'Tổng quan B2B',
     orders: 'Quản lý Đơn & Cọc',
+    rfq: 'Yêu cầu Báo giá Tour Đoàn (MICE / RFQ)',
     approvals: 'Phê duyệt yêu cầu đoàn',
     credit: 'Hạn mức & Công nợ',
     team: 'Nhân sự & Chính sách công tác',
@@ -523,6 +524,178 @@ const B2BPortalPage = () => {
                       })}
                     </tbody>
                   </table>
+                </div>
+              </div>
+            )}
+
+            {/* SECTION 2B: YÊU CẦU TOUR ĐOÀN MICE / RFQ (B2B <-> VIETRAVEL PROVIDER) */}
+            {activeSection === 'rfq' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                <div className="detail-card">
+                  <h3><FaFileContract /> Gửi yêu cầu thiết kế &amp; báo giá Tour Đoàn (MICE / Teambuilding)</h3>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const next = b2bEcosystemStore.createRfq({
+                        companyId: companyInfo.companyId || 1,
+                        companyName: companyInfo.companyName,
+                        ...rfqForm,
+                      });
+                      setRfqs(next);
+                      toast.success('Đã gửi yêu cầu báo giá đoàn MICE tới Vietravel & Admin!');
+                    }}
+                    style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12, marginTop: 12 }}
+                  >
+                    <div>
+                      <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569' }}>Tuyến / Điểm đến</label>
+                      <input
+                        className="b2b-input"
+                        required
+                        value={rfqForm.destination}
+                        onChange={(e) => setRfqForm({ ...rfqForm, destination: e.target.value })}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1', marginTop: 4 }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569' }}>Số lượng khách</label>
+                      <input
+                        type="number"
+                        min={10}
+                        max={500}
+                        required
+                        value={rfqForm.guestCount}
+                        onChange={(e) => setRfqForm({ ...rfqForm, guestCount: Number(e.target.value) })}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1', marginTop: 4 }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569' }}>Ngày khởi hành dự kiến</label>
+                      <input
+                        type="date"
+                        required
+                        value={rfqForm.departureDate}
+                        onChange={(e) => setRfqForm({ ...rfqForm, departureDate: e.target.value })}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1', marginTop: 4 }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569' }}>Ngân sách dự kiến / khách (VNĐ)</label>
+                      <input
+                        type="number"
+                        min={1000000}
+                        step={500000}
+                        required
+                        value={rfqForm.budgetPerGuest}
+                        onChange={(e) => setRfqForm({ ...rfqForm, budgetPerGuest: Number(e.target.value) })}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1', marginTop: 4 }}
+                      />
+                    </div>
+                    <div style={{ gridColumn: '1 / -1' }}>
+                      <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569' }}>Yêu cầu chi tiết (xe, khách sạn, Gala Dinner, hóa đơn VAT...)</label>
+                      <input
+                        value={rfqForm.requirements}
+                        onChange={(e) => setRfqForm({ ...rfqForm, requirements: e.target.value })}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1', marginTop: 4 }}
+                      />
+                    </div>
+                    <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end' }}>
+                      <button type="submit" className="btn-primary">
+                        <FaPlus /> Gửi yêu cầu báo giá cho Nhà cung cấp
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                <div className="b2b-panel">
+                  <div className="panel-toolbar">
+                    <strong style={{ fontSize: '0.9375rem' }}>Danh sách yêu cầu báo giá đoàn ({rfqs.length})</strong>
+                  </div>
+                  <div className="b2b-table-wrap">
+                    <table className="b2b-table">
+                      <thead>
+                        <tr>
+                          <th>Mã RFQ</th>
+                          <th>Tuyến điểm đến</th>
+                          <th>Quy mô</th>
+                          <th>Nhà cung cấp</th>
+                          <th>Báo giá trọn gói</th>
+                          <th>Trạng thái</th>
+                          <th>Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rfqs.map((r) => (
+                          <tr key={r.id}>
+                            <td><strong>{r.rfqCode}</strong></td>
+                            <td>
+                              <div style={{ fontWeight: 600 }}>{r.destination}</div>
+                              <div style={{ fontSize: '0.76rem', color: '#64748b' }}>Khởi hành: {r.departureDate}</div>
+                            </td>
+                            <td>{r.guestCount} khách</td>
+                            <td>{r.providerName || 'Vietravel'}</td>
+                            <td>
+                              {r.quotedPrice ? (
+                                <div>
+                                  <strong style={{ color: '#0194f3' }}>{fmt(r.quotedPrice)}</strong>
+                                  {r.quoteNote && <div style={{ fontSize: '0.74rem', color: '#64748b', maxWidth: 240 }}>{r.quoteNote}</div>}
+                                </div>
+                              ) : (
+                                <span style={{ color: '#94a3b8' }}>Đang chờ báo giá</span>
+                              )}
+                            </td>
+                            <td>
+                              <span style={{
+                                padding: '3px 10px', borderRadius: 999, fontSize: '0.75rem', fontWeight: 700,
+                                background: r.status === 'ACCEPTED' ? '#d1fae5' : r.status === 'QUOTED' ? '#e0f2fe' : '#fef3c7',
+                                color: r.status === 'ACCEPTED' ? '#047857' : r.status === 'QUOTED' ? '#0369a1' : '#b45309',
+                              }}>
+                                {r.status === 'ACCEPTED' ? 'Đã chốt đoàn' : r.status === 'QUOTED' ? 'Đã có báo giá' : r.status === 'REJECTED' ? 'Đã từ chối' : 'Chờ báo giá'}
+                              </span>
+                            </td>
+                            <td>
+                              {r.status === 'QUOTED' ? (
+                                <div style={{ display: 'flex', gap: 6 }}>
+                                  <button
+                                    type="button"
+                                    className="btn-primary"
+                                    style={{ padding: '4px 10px', fontSize: '0.75rem' }}
+                                    onClick={() => {
+                                      const next = b2bEcosystemStore.respondRfq(r.id, 'ACCEPTED');
+                                      setRfqs(next);
+                                      const updatedComp = b2bEcosystemStore.getCompanies().find((c) => Number(c.companyId) === 1);
+                                      if (updatedComp) {
+                                        setCredit({
+                                          creditLimit: updatedComp.creditLimit,
+                                          usedCredit: updatedComp.usedCredit,
+                                          reservedCredit: updatedComp.reservedCredit,
+                                        });
+                                      }
+                                      toast.success(`Đã chốt đoàn ${r.rfqCode} & giữ hạn mức tín dụng!`);
+                                    }}
+                                  >
+                                    <FaCheck /> Chốt đoàn
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn-outline"
+                                    style={{ padding: '4px 8px', fontSize: '0.75rem' }}
+                                    onClick={() => {
+                                      setRfqs(b2bEcosystemStore.respondRfq(r.id, 'REJECTED'));
+                                      toast.info(`Đã từ chối báo giá ${r.rfqCode}`);
+                                    }}
+                                  >
+                                    <FaTimes />
+                                  </button>
+                                </div>
+                              ) : (
+                                <span style={{ color: '#64748b', fontSize: '0.78rem' }}>—</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             )}
