@@ -8,8 +8,8 @@ const TILE_LAYERS = {
     label: 'Bản đồ Sáng (Vietmap/OSM)',
     url: import.meta.env.VITE_VIETMAP_API_KEY
       ? `https://maps.vietmap.vn/api/tm/{z}/{x}/{y}.png?apikey=${import.meta.env.VITE_VIETMAP_API_KEY}`
-      : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap &copy; CARTO / Vietmap',
+      : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    attribution: '&copy; Esri / Vietmap / OpenStreetMap',
   },
   osm: {
     label: 'Bản đồ Chi Tiết',
