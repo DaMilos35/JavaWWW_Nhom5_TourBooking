@@ -14,7 +14,8 @@ import {
   FaFire,
   FaBuilding,
   FaCheckCircle,
-  FaEye
+  FaEye,
+  FaCalendarAlt
 } from 'react-icons/fa';
 import FallbackImage from '../common/FallbackImage';
 import TourQuickViewModal from './TourQuickViewModal';
@@ -221,6 +222,14 @@ const TourCard = ({ tour }) => {
             <span className="tc-amenity-chip chip-location" title={`Điểm đón / Khởi hành từ: ${tour.departureLocation || 'Việt Nam'}`}>
               <FaMapMarkerAlt className="tc-chip-icon" /> <span>Đón: {locationText}</span>
             </span>
+            {tour.startDate && (
+              <span className="tc-amenity-chip chip-location" title={`Khởi hành: ${tour.startDate} • Còn ${seats} chỗ`}>
+                <FaCalendarAlt className="tc-chip-icon" />{' '}
+                <span>
+                  KH: {new Date(`${tour.startDate}T00:00:00`).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })} · Còn {seats} chỗ
+                </span>
+              </span>
+            )}
           </div>
 
           {/* Khối giá vé xếp tầng dọc */}
