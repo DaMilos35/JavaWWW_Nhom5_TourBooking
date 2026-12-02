@@ -443,24 +443,33 @@ const Navbar = () => {
       </div>
     )}
 
-    {/* Hàng 3: Dải Deal Tour Khởi Hành Nổi Bật */}
+    {/* Hàng 3: Banner Quảng Cáo Deal Tour Khởi Hành Nổi Bật (Marquee) */}
     <div className="nav-deal-ticker">
-      <div className="container nav-deal-ticker-inner">
-        <Link to="/tours?keyword=Ph%C3%BA%20Qu%E1%BB%91c" className="ticker-item">
-          <span className="t-dot" /> Phú Quốc 3N2Đ <b>5.650.000đ</b> <span className="t-badge">-18%</span>
-        </Link>
-        <Link to="/tours?keyword=%C4%90%C3%A0%20N%E1%BA%B5ng" className="ticker-item">
-          <span className="t-dot" /> Đà Nẵng - Bà Nà 4N3Đ <b>4.890.000đ</b> <span className="t-badge">-17%</span>
-        </Link>
-        <Link to="/tours?keyword=H%E1%BA%A1%20Long" className="ticker-item">
-          <span className="t-dot" /> Du Thuyền Hạ Long 5★ <b>4.290.000đ</b> <span className="t-badge blue">Cọc 30%</span>
-        </Link>
-        <Link to="/tours?keyword=Nh%E1%BA%ADt%20B%E1%BA%A3n" className="ticker-item">
-          <span className="t-dot" /> Nhật Bản Tokyo - Phú Sĩ <b>29.900.000đ</b> <span className="t-badge">Visa trọn gói</span>
-        </Link>
-        <Link to="/tours?keyword=Ch%C3%A2u%20%C3%82u" className="ticker-item">
-          <span className="t-dot" /> Châu Âu 4 Nước 10N9Đ <b>68.900.000đ</b> <span className="t-badge blue">BH 1 Tỷ</span>
-        </Link>
+      <div className="container nav-deal-banner-wrap">
+        <span className="nav-deal-promo-tag">🔥 SIÊU SALE HÈ 2026</span>
+        <div className="nav-deal-marquee">
+          <div className="nav-deal-ticker-inner">
+            <Link to="/tours?keyword=Ph%C3%BA%20Qu%E1%BB%91c" className="ticker-item">
+              <span className="t-dot" /> Phú Quốc 3N2Đ <b>5.650.000đ</b> <span className="t-badge">-18%</span>
+            </Link>
+            <Link to="/tours?keyword=%C4%90%C3%A0%20N%E1%BA%B5ng" className="ticker-item">
+              <span className="t-dot" /> Đà Nẵng - Bà Nà 4N3Đ <b>4.890.000đ</b> <span className="t-badge">-17%</span>
+            </Link>
+            <Link to="/tours?keyword=H%E1%BA%A1%20Long" className="ticker-item">
+              <span className="t-dot" /> Du Thuyền Hạ Long 5★ <b>4.290.000đ</b> <span className="t-badge blue">Cọc 30%</span>
+            </Link>
+            <Link to="/tours?keyword=Nh%E1%BA%ADt%20B%E1%BA%A3n" className="ticker-item">
+              <span className="t-dot" /> Nhật Bản Tokyo - Phú Sĩ <b>29.900.000đ</b> <span className="t-badge">Visa trọn gói</span>
+            </Link>
+            <Link to="/tours?keyword=%C4%90%C3%A0i%20Loan" className="ticker-item">
+              <span className="t-dot" /> Đài Loan Đài Bắc - Cửu Phần <b>14.990.000đ</b> <span className="t-badge">Mới</span>
+            </Link>
+            <Link to="/tours?keyword=Ch%C3%A2u%20%C3%82u" className="ticker-item">
+              <span className="t-dot" /> Châu Âu 4 Nước 10N9Đ <b>68.900.000đ</b> <span className="t-badge blue">BH 1 Tỷ</span>
+            </Link>
+          </div>
+        </div>
+        <Link to="/tours" className="nav-deal-cta">Săn Deal Ngay →</Link>
       </div>
     </div>
   </header>

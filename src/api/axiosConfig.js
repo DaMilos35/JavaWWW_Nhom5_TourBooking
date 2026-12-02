@@ -166,20 +166,120 @@ export const categoryApi = {
 // Export riêng Real OTA API cho các trường hợp chỉ định dùng API trực tiếp
 export { realTourApi, realCategoryApi };
 
-// ========= ORDERS (server-authoritative booking and payment state) =========
+// ========= ORDERS (server-authoritative with standalone localStorage fallback) =========
+const STANDALONE_ORDERS_KEY = 'dlv_standalone_my_orders';
+
+const readStandaloneOrders = () => {
+  try {
+    const raw = localStorage.getItem(STANDALONE_ORDERS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {}
+  return [];
+};
+
+const writeStandaloneOrders = (orders) => {
+  try {
+    localStorage.setItem(STANDALONE_ORDERS_KEY, JSON.stringify(orders));
+  } catch {}
+};
+
 export const orderApi = {
-  createOrder: (data) => api.post('/orders', data),
-  getMyOrders: () => api.get('/orders/my'),
-  getMyOrderById: (id) => api.get('/orders/my/' + id),
-  getOrderById: (id) => api.get('/admin/orders/' + id),
-  cancelOrder: (id, refundData) => api.post('/orders/my/' + id + '/cancel', refundData),
-  payOrder: (id, data) => api.post('/orders/my/' + id + '/pay', data),
-  payRemaining: (id, data) => api.post('/orders/my/' + id + '/pay-remaining', data),
+  createOrder: (data) =>
+    withFallback(
+      () => api.post('/orders', data),
+      () => {
+        const orders = readStandaloneOrders();
+        const total = Number(data?.totalAmount || data?.totalPrice || 5650000);
+        const isDeposit = data?.paymentType === 'DEPOSIT' || data?.isDeposit;
+        const paidAmount = isDeposit ? Math.round(total * 0.3) : total;
+        const newOrder = {
+          id: Date.now(),
+          orderCode: `DLV-${String(Date.now()).slice(-6)}`,
+          status: isDeposit ? 'DEPOSITED' : 'PAID',
+          paymentStatus: isDeposit ? 'DEPOSIT_PAID' : 'PAID',
+          totalAmount: total,
+          paidAmount,
+          remainingAmount: total - paidAmount,
+          contactName: data?.contactName || 'Khách hàng Du Lịch Việt',
+          contactPhone: data?.contactPhone || '0909 123 456',
+          contactEmail: data?.contactEmail || 'guest@dulichviet.vn',
+          createdAt: new Date().toISOString(),
+          items: data?.items || [],
+        };
+        writeStandaloneOrders([newOrder, ...orders]);
+        return { data: newOrder };
+      }
+    ),
+  getMyOrders: () =>
+    withFallback(
+      () => api.get('/orders/my'),
+      () => ({ data: readStandaloneOrders() })
+    ),
+  getMyOrderById: (id) =>
+    withFallback(
+      () => api.get('/orders/my/' + id),
+      () => {
+        const found = readStandaloneOrders().find((o) => String(o.id) === String(id)) || null;
+        return { data: found };
+      }
+    ),
+  getOrderById: (id) =>
+    withFallback(
+      () => api.get('/admin/orders/' + id),
+      () => realAdminApi.getOrderById(id)
+    ),
+  cancelOrder: (id, refundData) =>
+    withFallback(
+      () => api.post('/orders/my/' + id + '/cancel', refundData),
+      () => {
+        const updated = readStandaloneOrders().map((o) =>
+          String(o.id) === String(id) ? { ...o, status: 'CANCELLED', cancelReason: refundData?.reason || '' } : o
+        );
+        writeStandaloneOrders(updated);
+        return { data: updated.find((o) => String(o.id) === String(id)) || { id, status: 'CANCELLED' } };
+      }
+    ),
+  payOrder: (id, data) =>
+    withFallback(
+      () => api.post('/orders/my/' + id + '/pay', data),
+      () => {
+        const updated = readStandaloneOrders().map((o) =>
+          String(o.id) === String(id) ? { ...o, status: 'PAID', paymentStatus: 'PAID', paidAmount: o.totalAmount, remainingAmount: 0 } : o
+        );
+        writeStandaloneOrders(updated);
+        return { data: updated.find((o) => String(o.id) === String(id)) || { id, status: 'PAID' } };
+      }
+    ),
+  payRemaining: (id, data) =>
+    withFallback(
+      () => api.post('/orders/my/' + id + '/pay-remaining', data),
+      () => {
+        const updated = readStandaloneOrders().map((o) =>
+          String(o.id) === String(id) ? { ...o, status: 'PAID', paymentStatus: 'PAID', paidAmount: o.totalAmount, remainingAmount: 0 } : o
+        );
+        writeStandaloneOrders(updated);
+        return { data: updated.find((o) => String(o.id) === String(id)) || { id, status: 'PAID' } };
+      }
+    ),
 };
 
 // ========= USER PROFILE =========
 export const userApi = {
-  getMe: () => api.get('/users/me'),
+  getMe: () =>
+    withFallback(
+      () => api.get('/users/me'),
+      () => {
+        try {
+          const saved = JSON.parse(localStorage.getItem('user') || 'null');
+          return { data: saved || {} };
+        } catch {
+          return { data: {} };
+        }
+      }
+    ),
   updateMe: (data) => api.put('/users/me', data),
   changePassword: (data) => api.put('/users/me/password', data),
 };

@@ -194,7 +194,7 @@ const HomePage = () => {
                   <input 
                     id="home-tour-keyword"
                     type="search"
-                    placeholder="Bạn muốn đi đâu? (Hạ Long, Đà Nẵng, Sa Pa...)" 
+                    placeholder="Bạn muốn đi đâu?" 
                     value={searchKeyword}
                     onChange={(e) => setSearchKeyword(e.target.value)}
                     className="search-input"

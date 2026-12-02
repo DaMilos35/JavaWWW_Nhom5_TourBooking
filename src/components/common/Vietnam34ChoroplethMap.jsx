@@ -247,31 +247,34 @@ export default function Vietnam34ChoroplethMap({
         </g>
       </svg>
 
-      {/* Thanh thang màu mật độ tour */}
+      {/* Thanh thang màu mật độ tour - đặt góc phải dưới tránh đè lên Cà Mau */}
       <div
         style={{
           position: 'absolute',
-          bottom: '10px',
-          left: '50%',
-          transform: 'translateX(-50%)',
+          bottom: '12px',
+          right: '14px',
           zIndex: 10,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           gap: '3px',
+          background: 'rgba(15, 23, 42, 0.72)',
+          padding: '6px 10px',
+          borderRadius: '8px',
+          border: '1px solid rgba(56, 189, 248, 0.25)',
           pointerEvents: 'none',
         }}
       >
         <div
           style={{
-            width: '180px',
-            height: '8px',
+            width: '140px',
+            height: '7px',
             borderRadius: '4px',
             background: 'linear-gradient(90deg, #0d3b5c 0%, #075985 25%, #0284c7 50%, #0ea5e9 75%, #00b4ff 100%)',
             border: '1px solid rgba(255,255,255,0.45)',
           }}
         />
-        <div style={{ width: '180px', display: 'flex', justifyContent: 'space-between', fontSize: '0.66rem', color: '#94a3b8', fontWeight: 700 }}>
+        <div style={{ width: '140px', display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', color: '#cbd5e1', fontWeight: 700 }}>
           <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span>
         </div>
       </div>
