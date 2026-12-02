@@ -184,10 +184,61 @@ const TourDetailPage = () => {
     : 0;
 
   const personaOptions = [
-    { id: 'family', label: 'Gia đình có trẻ nhỏ', icon: FaUsers, advice: 'Lịch trình được tối ưu với nhịp độ thư thả, xe đưa đón điều hòa êm ái, các điểm tham quan có lối đi xe đẩy và thang máy. Thực đơn nhà hàng đảm bảo món thanh đạm, dinh dưỡng cho trẻ nhỏ.' },
-    { id: 'couple', label: 'Cặp đôi check-in', icon: FaHeart, advice: 'Khung giờ ngắm hoàng hôn vàng từ 16:30 - 17:30, các góc sống ảo triệu view tại danh thắng bản địa và resort. Bàn ăn tối được sắp xếp ưu tiên không gian lãng mạn, riêng tư.' },
-    { id: 'foodie', label: 'Khám phá ẩm thực', icon: FaAward, advice: 'Thưởng thức 100% tinh hoa đặc sản trứ danh địa phương tại các cơ sở lâu đời uy tín. Hướng dẫn viên thuyết minh nguồn gốc câu chuyện ẩm thực dân gian đặc sắc.' },
-    { id: 'adventure', label: 'Năng động & Trải nghiệm', icon: FaBolt, advice: 'Cung đường trải nghiệm phong phú với hoạt động ngoài trời, lặn ngắm thiên nhiên và khám phá văn hóa bản địa cùng trang thiết bị bảo hộ đạt tiêu chuẩn an toàn cao nhất.' }
+    {
+      id: 'family',
+      label: 'Gia đình có trẻ nhỏ',
+      icon: FaUsers,
+      pace: 'Nhịp độ thư thả · 2–3 điểm/ngày',
+      advice: 'Lịch trình tối ưu nhịp độ nhẹ nhàng, xe Limousine/Universe điều hòa êm ái, các điểm tham quan có lối đi xe đẩy & thang máy.',
+      stayTip: 'Ưu tiên phòng Family Connecting / Giường đôi lớn gần hồ bơi & khu vui chơi trẻ em.',
+      foodTip: 'Thực đơn nhà hàng bố trí sẵn món thanh đạm, cháo/súp dinh dưỡng cho bé.',
+      packingTip: 'Mang theo nón, kem chống nắng dịu nhẹ, áo khoác mỏng & giấy khai sinh bản sao cho bé.',
+      applyConfig: { mode: 'personal', adults: 2, children: 1, label: 'Áp dụng: 2 Người lớn + 1 Trẻ em' },
+    },
+    {
+      id: 'couple',
+      label: 'Cặp đôi check-in',
+      icon: FaHeart,
+      pace: 'Khung giờ vàng · 16:30–17:30',
+      advice: 'Bố trí khung giờ đón hoàng hôn đẹp nhất tại các góc check-in nổi tiếng, thời gian tự do dạo biển/phố đêm riêng tư.',
+      stayTip: 'Nâng cấp phòng Ocean View / Balcony riêng tư với dịch vụ trang trí kỷ niệm.',
+      foodTip: 'Bàn ăn tối setup riêng tư, gợi ý quán cà phê view toàn cảnh & rooftop.',
+      packingTip: 'Chuẩn bị trang phục tone sáng/pastel, sạc dự phòng & máy ảnh.',
+      applyConfig: { mode: 'personal', adults: 2, children: 0, label: 'Áp dụng: 2 Người lớn' },
+    },
+    {
+      id: 'foodie',
+      label: 'Khám phá ẩm thực',
+      icon: FaAward,
+      pace: 'Food Tour bản địa · 3 bữa đặc sản/ngày',
+      advice: 'Thưởng thức 100% tinh hoa đặc sản trứ danh địa phương tại các cơ sở lâu đời uy tín, HDV thuyết minh nguồn gốc ẩm thực.',
+      stayTip: 'Chọn khách sạn trung tâm gần chợ đêm & khu phố ẩm thực đi bộ thuận tiện.',
+      foodTip: 'Bổ sung trải nghiệm chợ đêm hải sản, đặc sản vùng miền & quầy tráng miệng bản địa.',
+      packingTip: 'Mang theo men tiêu hóa dự phòng nếu bụng nhạy cảm với hải sản lạ.',
+      applyConfig: { mode: 'personal', adults: 2, children: 0, label: 'Áp dụng: 2 Người lớn' },
+    },
+    {
+      id: 'adventure',
+      label: 'Năng động & Trải nghiệm',
+      icon: FaBolt,
+      pace: 'Cường độ cao · Ngoài trời & Thiên nhiên',
+      advice: 'Cung đường trải nghiệm phong phú với hoạt động ngoài trời, kayak/lặn san hô/trekking cùng trang bị bảo hộ chuẩn an toàn.',
+      stayTip: 'Khách sạn gần bến cảng / điểm xuất phát trekking để tiết kiệm thời gian di chuyển sáng sớm.',
+      foodTip: 'Bữa trưa năng lượng cao kết hợp BBQ ngoài trời hoặc cơm bản địa.',
+      packingTip: 'Giày thể thao bám tốt, đồ bơi, túi chống nước điện thoại & nước điện giải.',
+      applyConfig: { mode: 'personal', adults: 4, children: 0, label: 'Áp dụng: Nhóm 4 bạn' },
+    },
+    {
+      id: 'corporate',
+      label: 'Doanh nghiệp & Team Building',
+      icon: FaBuilding,
+      pace: 'Đoàn lớn ≥ 10 khách · Xe riêng & Gala',
+      advice: 'Thiết kế riêng cho đoàn công ty: bố trí xe Universe 45 chỗ / đa xe theo hợp đồng HD-DDMMYYYY-XXX, HDV trưởng đoàn & Gala Dinner.',
+      stayTip: 'Sắp xếp phòng cùng tầng, có phòng hội nghị/âm thanh ánh sáng cho Gala.',
+      foodTip: 'Thực đơn bàn tiệc 8–10 món + MC hoạt náo, xuất đầy đủ hóa đơn VAT theo MST.',
+      packingTip: 'Chuẩn bị danh sách nhân sự đoàn (file/tên) & đồng phục công ty khi chụp ảnh.',
+      applyConfig: { mode: 'enterprise', adults: 20, children: 0, label: 'Áp dụng: Đoàn 20 khách (-10%)' },
+    },
   ];
 
   const currentPersona = personaOptions.find(p => p.id === selectedPersona) || personaOptions[0]; // 'itinerary' | 'services' | 'policy'
@@ -802,37 +853,97 @@ const TourDetailPage = () => {
                   />
                 </div>
 
-                <div className="ai-itinerary-tailor-box mb-4">
-                  <div className="ai-tailor-header">
-                    <div className="ai-tailor-title">
-                      <FaMagic className="ai-icon-pulse" />
-                      <span>Gợi Ý Lịch Trình Theo Đối Tượng Du Khách</span>
+                <div
+                  className="ai-itinerary-tailor-box mb-4"
+                  style={{
+                    background: 'linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%)',
+                    border: '1px solid #bae6fd',
+                    borderRadius: '16px',
+                    padding: '18px 20px',
+                  }}
+                >
+                  <div className="ai-tailor-header" style={{ marginBottom: '6px' }}>
+                    <div className="ai-tailor-title" style={{ color: '#0369a1' }}>
+                      <FaMagic className="ai-icon-pulse" style={{ color: '#0194F3' }} />
+                      <span>Tư Vấn Lịch Trình Theo Đối Tượng Du Khách (5 Phong Cách)</span>
                     </div>
-                    <span className="ai-tailor-badge">Tư vấn thông minh</span>
+                    <span className="ai-tailor-badge" style={{ background: '#0194F3', color: '#fff' }}>Tối ưu theo đoàn</span>
                   </div>
-                  <p className="ai-tailor-sub">Chọn phong cách chuyến đi của bạn để nhận lưu ý và mẹo tối ưu độc quyền:</p>
-                  <div className="ai-persona-pills">
+                  <p className="ai-tailor-sub" style={{ color: '#475569', marginBottom: '12px' }}>
+                    Chọn nhóm khách của bạn để xem gợi ý lưu trú, ẩm thực, hành trang và áp dụng nhanh cấu hình đặt chỗ:
+                  </p>
+                  <div className="ai-persona-pills" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
                     {personaOptions.map((p) => {
                       const IconComp = p.icon;
+                      const isActive = selectedPersona === p.id;
                       return (
                         <button
                           key={p.id}
                           type="button"
-                          className={`ai-persona-btn ${selectedPersona === p.id ? 'active' : ''}`}
                           onClick={() => setSelectedPersona(p.id)}
+                          style={{
+                            display: 'inline-flex', alignItems: 'center', gap: '6px',
+                            padding: '8px 13px', borderRadius: '999px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
+                            border: isActive ? '1.5px solid #0194F3' : '1px solid #cbd5e1',
+                            background: isActive ? '#0194F3' : '#ffffff',
+                            color: isActive ? '#ffffff' : '#334155',
+                            boxShadow: isActive ? '0 4px 12px rgba(1,148,243,0.22)' : 'none',
+                          }}
                         >
-                          <IconComp className="persona-icon" />
+                          <IconComp />
                           <span>{p.label}</span>
                         </button>
                       );
                     })}
                   </div>
-                  <div className="ai-tailor-advice-card animate-fade-in">
-                    <div className="ai-advice-kicker">
-                      <FaLightbulb style={{ color: '#f59e0b', marginRight: '6px' }} />
-                      Ghi chú thông minh dành cho <b>{currentPersona.label}</b>:
+                  <div
+                    className="ai-tailor-advice-card animate-fade-in"
+                    style={{
+                      background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px 16px'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
+                      <div style={{ fontSize: '0.9rem', color: '#0f172a', fontWeight: 700 }}>
+                        <FaLightbulb style={{ color: '#f59e0b', marginRight: '6px' }} />
+                        Gợi ý tối ưu dành cho <b>{currentPersona.label}</b>
+                      </div>
+                      <span style={{ background: '#e0f2fe', color: '#0369a1', fontSize: '0.73rem', fontWeight: 700, padding: '3px 9px', borderRadius: '999px' }}>
+                        {currentPersona.pace}
+                      </span>
                     </div>
-                    <p className="ai-advice-text">{currentPersona.advice}</p>
+                    <p style={{ margin: '0 0 12px', fontSize: '0.86rem', color: '#334155', lineHeight: 1.55 }}>{currentPersona.advice}</p>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px', marginBottom: '12px' }}>
+                      <div style={{ background: '#f8fafc', borderRadius: '10px', padding: '10px 12px', border: '1px solid #e2e8f0', fontSize: '0.8rem' }}>
+                        <div style={{ fontWeight: 800, color: '#0369a1', marginBottom: '3px' }}>🏨 Lưu trú gợi ý</div>
+                        <div style={{ color: '#475569', lineHeight: 1.45 }}>{currentPersona.stayTip}</div>
+                      </div>
+                      <div style={{ background: '#f8fafc', borderRadius: '10px', padding: '10px 12px', border: '1px solid #e2e8f0', fontSize: '0.8rem' }}>
+                        <div style={{ fontWeight: 800, color: '#ea580c', marginBottom: '3px' }}>🍽️ Ẩm thực địa phương</div>
+                        <div style={{ color: '#475569', lineHeight: 1.45 }}>{currentPersona.foodTip}</div>
+                      </div>
+                      <div style={{ background: '#f8fafc', borderRadius: '10px', padding: '10px 12px', border: '1px solid #e2e8f0', fontSize: '0.8rem' }}>
+                        <div style={{ fontWeight: 800, color: '#15803d', marginBottom: '3px' }}>🎒 Checklist chuẩn bị</div>
+                        <div style={{ color: '#475569', lineHeight: 1.45 }}>{currentPersona.packingTip}</div>
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const cfg = currentPersona.applyConfig;
+                          setBookingMode(cfg.mode);
+                          setQuantity(Math.min(availableSeats || 100, cfg.adults));
+                          setChildCount(cfg.children || 0);
+                          toast.info(`Đã cập nhật khung đặt tour: ${cfg.label}`);
+                        }}
+                        style={{
+                          border: 'none', borderRadius: '8px', padding: '7px 14px',
+                          background: '#ff5e1f', color: '#ffffff', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer'
+                        }}
+                      >
+                        {currentPersona.applyConfig.label} →
+                      </button>
+                    </div>
                   </div>
                 </div>
 
