@@ -86,7 +86,7 @@ const AdminLayout = () => {
     { path: '/admin/activity-log', name: 'Nhật Ký Hệ Thống', icon: <FaHistory /> },
   ];
   const navItems = isProvider
-    ? allNavItems.filter(item => ['/admin/tours', '/admin/fleet', '/admin/accounting'].includes(item.path))
+    ? allNavItems.filter(item => ['/admin/tours', '/admin/b2b', '/admin/fleet', '/admin/accounting'].includes(item.path))
     : allNavItems;
 
   const getInitial = (name) => name ? name.charAt(0).toUpperCase() : 'A';
