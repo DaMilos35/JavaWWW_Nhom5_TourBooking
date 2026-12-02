@@ -127,9 +127,17 @@ public class OrderService {
 
         for (CreateOrderRequest.Item item : request.items()) {
             if (item.quantity() == null || item.quantity() <= 0) {
-                throw new ApiException(400, "Số lượng phải lớn hơn 0");
+                throw new ApiException(400, "Số lượng người lớn phải lớn hơn 0");
             }
-            totalQuantity += item.quantity();
+            int adultQty = item.quantity();
+            int childQty = item.childCount() != null ? item.childCount() : 0;
+            if (childQty < 0) {
+                throw new ApiException(400, "Số lượng trẻ em không được âm");
+            }
+            boolean hasSingleRoom = Boolean.TRUE.equals(item.singleRoom());
+            int itemGuestCount = adultQty + childQty;
+            totalQuantity += itemGuestCount;
+
             // Pessimistic lock để tránh overselling
             Tour tour = tourRepository.findByIdForUpdate(item.tourId())
                     .orElseThrow(() -> new ApiException(404, "Không tìm thấy tour id=" + item.tourId()));
@@ -143,52 +151,67 @@ public class OrderService {
             }
             java.time.LocalDate today = java.time.LocalDate.now();
             java.time.LocalDate baseStart = tour.getStartDate();
-            if (baseStart == null) {
-                throw new ApiException(400, "Tour '" + tour.getName() + "' chưa có lịch khởi hành còn hiệu lực");
-            }
             java.time.LocalDate departureDate = item.departureDate() != null ? item.departureDate() : baseStart;
-            long offsetDays = java.time.temporal.ChronoUnit.DAYS.between(baseStart, departureDate);
-            boolean isScheduledDeparture = offsetDays == 0 || offsetDays == 7 || offsetDays == 14 || offsetDays == 21;
-            if (!isScheduledDeparture) {
-                throw new ApiException(400, "Ngày khởi hành đã chọn không thuộc lịch mở bán của tour '" + tour.getName() + "'");
+            if (departureDate == null) {
+                throw new ApiException(400, "Tour '" + tour.getName() + "' chưa có lịch khởi hành còn hiệu lực");
             }
             if (departureDate.isBefore(today)) {
-                throw new ApiException(400, "Tour '" + tour.getName() + "' chưa có lịch khởi hành còn hiệu lực");
+                throw new ApiException(400, "Ngày khởi hành đã qua; vui lòng chọn lịch khởi hành còn hiệu lực cho tour '" + tour.getName() + "'");
             }
-            if (tour.getAvailableSeats() < item.quantity()) {
+            if (departureDate.isAfter(today.plusYears(1))) {
+                throw new ApiException(400, "Chỉ hỗ trợ đặt trước tối đa 1 năm cho tour '" + tour.getName() + "'");
+            }
+            if (tour.getAvailableSeats() < itemGuestCount) {
                 throw new ApiException(400, "Tour '" + tour.getName() + "' chỉ còn " + tour.getAvailableSeats() + " chỗ trống");
             }
 
             // Trừ số chỗ còn trống
-            tour.setAvailableSeats(tour.getAvailableSeats() - item.quantity());
+            tour.setAvailableSeats(tour.getAvailableSeats() - itemGuestCount);
             tourRepository.save(tour);
 
             // Chiết khấu tự động khách đoàn / Doanh nghiệp (Tiered Corporate Discount)
             // >= 20 người: giảm 10%; 10-19 người: giảm 5%
             BigDecimal originalPrice = tour.getPrice();
             BigDecimal discountRate = BigDecimal.ZERO;
-            if (item.quantity() >= 20) {
+            if (itemGuestCount >= 20) {
                 discountRate = new BigDecimal("0.10");
                 maxDiscountRatePercent = Math.max(maxDiscountRatePercent, 10);
-            } else if (item.quantity() >= 10) {
+            } else if (itemGuestCount >= 10) {
                 discountRate = new BigDecimal("0.05");
                 maxDiscountRatePercent = Math.max(maxDiscountRatePercent, 5);
             }
-            BigDecimal unitPrice = originalPrice.multiply(BigDecimal.ONE.subtract(discountRate));
+            BigDecimal adultLine = originalPrice.multiply(BigDecimal.valueOf(adultQty));
+            BigDecimal childUnitRaw = originalPrice.multiply(new BigDecimal("0.70")).setScale(0, java.math.RoundingMode.HALF_UP);
+            BigDecimal childLine = childUnitRaw.multiply(BigDecimal.valueOf(childQty));
+            BigDecimal singleRoomFee = hasSingleRoom ? new BigDecimal("650000") : BigDecimal.ZERO;
+            BigDecimal rawItemSubtotal = adultLine.add(childLine).add(singleRoomFee);
+            BigDecimal discountedItemTotal = rawItemSubtotal.multiply(BigDecimal.ONE.subtract(discountRate))
+                    .setScale(2, java.math.RoundingMode.HALF_UP);
+            BigDecimal effectiveUnitPrice = (childQty == 0 && !hasSingleRoom)
+                    ? originalPrice.multiply(BigDecimal.ONE.subtract(discountRate))
+                    : discountedItemTotal.divide(BigDecimal.valueOf(itemGuestCount), 2, java.math.RoundingMode.HALF_UP);
 
             OrderDetail detail = new OrderDetail();
             detail.setOrder(order);
             detail.setTour(tour);
-            detail.setQuantity(item.quantity());
-            detail.setUnitPrice(unitPrice);
+            detail.setQuantity(itemGuestCount);
+            detail.setUnitPrice(effectiveUnitPrice);
             detail.setDepartureDate(departureDate);
             order.getDetails().add(detail);
 
-            total = total.add(unitPrice.multiply(BigDecimal.valueOf(item.quantity())));
+            total = total.add(discountedItemTotal);
 
+            if (childQty > 0) {
+                if (corporateNotes.length() > 0) corporateNotes.append("; ");
+                corporateNotes.append(String.format("[Trẻ em 70%%: %d bé]", childQty));
+            }
+            if (hasSingleRoom) {
+                if (corporateNotes.length() > 0) corporateNotes.append("; ");
+                corporateNotes.append("[Phụ thu phòng đơn: +650.000₫]");
+            }
             if (discountRate.compareTo(BigDecimal.ZERO) > 0) {
                 String noteTag = String.format("[Ưu đãi đoàn: Giảm %d%% cho %d khách tour '%s']",
-                        (int)(discountRate.doubleValue() * 100), item.quantity(), tour.getName());
+                        (int)(discountRate.doubleValue() * 100), itemGuestCount, tour.getName());
                 if (corporateNotes.length() > 0) corporateNotes.append("; ");
                 corporateNotes.append(noteTag);
             }
@@ -262,9 +285,17 @@ public class OrderService {
         }
 
         if (total.compareTo(BigDecimal.ZERO) < 0) total = BigDecimal.ZERO;
-        if (request.insuranceFee() != null && request.insuranceFee().compareTo(BigDecimal.ZERO) > 0) {
-            total = total.add(request.insuranceFee());
+        BigDecimal serverInsuranceFee = BigDecimal.ZERO;
+        if ("PLUS".equalsIgnoreCase(request.insuranceTier())) {
+            serverInsuranceFee = BigDecimal.valueOf(totalQuantity * 150000L);
+        } else if (request.insuranceTier() == null && request.insuranceFee() != null && request.insuranceFee().compareTo(BigDecimal.ZERO) > 0) {
+            BigDecimal maxAllowedInsurance = BigDecimal.valueOf(totalQuantity * 150000L);
+            if (request.insuranceFee().compareTo(maxAllowedInsurance) > 0) {
+                throw new ApiException(400, "Phí bảo hiểm không hợp lệ.");
+            }
+            serverInsuranceFee = request.insuranceFee();
         }
+        total = total.add(serverInsuranceFee);
         order.setTotalAmount(total);
 
         // 3. Cơ chế Đặt Cọc giữ chỗ (DEPOSIT: mặc định 30%) hoặc Thanh Toán Trọn Gói (FULL)
@@ -286,9 +317,12 @@ public class OrderService {
 
             java.time.LocalDate earliestDate = null;
             for (OrderDetail d : order.getDetails()) {
-                if (d.getTour() != null && d.getTour().getStartDate() != null) {
-                    if (earliestDate == null || d.getTour().getStartDate().isBefore(earliestDate)) {
-                        earliestDate = d.getTour().getStartDate();
+                java.time.LocalDate depDate = d.getDepartureDate() != null
+                        ? d.getDepartureDate()
+                        : (d.getTour() != null ? d.getTour().getStartDate() : null);
+                if (depDate != null) {
+                    if (earliestDate == null || depDate.isBefore(earliestDate)) {
+                        earliestDate = depDate;
                     }
                 }
             }

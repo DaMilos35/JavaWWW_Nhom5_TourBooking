@@ -341,13 +341,21 @@ const TourDetailPage = () => {
       navigate('/login', { state: { from: location } });
       return;
     }
+    const childQty = bookingMode === 'personal' ? childCount : 0;
+    const hasSingleRoom = bookingMode === 'personal' ? singleRoom : false;
+    if ((quantity + childQty) > availableSeats) {
+      toast.warning(`Tổng số khách (${quantity + childQty}) vượt quá ${availableSeats} chỗ còn lại.`);
+      return;
+    }
     tourApi.recordActivity(tour.id, 'ADD_TO_CART');
     addToCart({
       ...tour,
       price,
       availableSeats,
       selectedDepartureDate: activeDepartureDate,
-      departureDate: activeDepartureDate
+      departureDate: activeDepartureDate,
+      childCount: childQty,
+      singleRoom: hasSingleRoom
     }, quantity);
   };
 
@@ -361,13 +369,21 @@ const TourDetailPage = () => {
       navigate('/login', { state: { from: location } });
       return;
     }
+    const childQty = bookingMode === 'personal' ? childCount : 0;
+    const hasSingleRoom = bookingMode === 'personal' ? singleRoom : false;
+    if ((quantity + childQty) > availableSeats) {
+      toast.warning(`Tổng số khách (${quantity + childQty}) vượt quá ${availableSeats} chỗ còn lại.`);
+      return;
+    }
     tourApi.recordActivity(tour.id, 'ADD_TO_CART');
     if (addToCart({
       ...tour,
       price,
       availableSeats,
       selectedDepartureDate: activeDepartureDate,
-      departureDate: activeDepartureDate
+      departureDate: activeDepartureDate,
+      childCount: childQty,
+      singleRoom: hasSingleRoom
     }, quantity)) {
       navigate('/checkout');
     }
@@ -421,9 +437,9 @@ const TourDetailPage = () => {
   const isCategoryInactive = tour?.category?.status && String(tour.category.status).toUpperCase() !== 'ACTIVE';
   const isTourActive = !isCategoryInactive && (tour?.status ? String(tour.status).toUpperCase() === 'ACTIVE' : (tour?.isActive === false || tour?.is_active === 0 ? false : true));
 
-  // Group / B2B discount: 10-19 (-5%), 20-49 (-10%), 50+ (-15%)
+  // Group / B2B discount: 10-19 (-5%), >= 20 (-10%) — đồng bộ với CheckoutPage & OrderService
   const isB2bEligible = quantity >= 10;
-  const b2bDiscountRate = quantity >= 50 ? 0.15 : quantity >= 20 ? 0.10 : isB2bEligible ? 0.05 : 0;
+  const b2bDiscountRate = quantity >= 20 ? 0.10 : isB2bEligible ? 0.05 : 0;
   const childSubtotal = bookingMode === 'personal' ? Math.round(price * 0.7) * childCount : 0;
   const roomSupplement = bookingMode === 'personal' && singleRoom ? 650000 : 0;
   const subtotal = (price * quantity) + childSubtotal + roomSupplement;
@@ -1994,8 +2010,8 @@ const TourDetailPage = () => {
                       <button
                         type="button"
                         aria-label="Tăng số lượng vé"
-                        disabled={quantity >= Math.min(9, availableSeats)}
-                        onClick={() => setQuantity(q => Math.min(Math.min(9, availableSeats), q + 1))}
+                        disabled={quantity >= Math.min(9, Math.max(1, availableSeats - childCount))}
+                        onClick={() => setQuantity(q => Math.min(Math.min(9, Math.max(1, availableSeats - childCount)), q + 1))}
                       >+</button>
                     </div>
                     <small className="seats-indicator-text">
@@ -2070,7 +2086,12 @@ const TourDetailPage = () => {
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                       <button type="button" onClick={() => setChildCount((c) => Math.max(0, c - 1))} style={{ width: '24px', height: '24px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 700, cursor: 'pointer' }}>-</button>
                       <b style={{ minWidth: '14px', textAlign: 'center' }}>{childCount}</b>
-                      <button type="button" onClick={() => setChildCount((c) => Math.min(4, c + 1))} style={{ width: '24px', height: '24px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 700, cursor: 'pointer' }}>+</button>
+                      <button
+                        type="button"
+                        disabled={childCount >= 4 || (quantity + childCount) >= availableSeats}
+                        onClick={() => setChildCount((c) => Math.min(4, Math.max(0, availableSeats - quantity), c + 1))}
+                        style={{ width: '24px', height: '24px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 700, cursor: (childCount >= 4 || (quantity + childCount) >= availableSeats) ? 'not-allowed' : 'pointer' }}
+                      >+</button>
                     </div>
                   </div>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: '#334155', fontWeight: 600 }}>
@@ -2082,6 +2103,26 @@ const TourDetailPage = () => {
 
               {/* Bảng kê giá minh bạch chuẩn OTA */}
               <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px', marginBottom: '12px', fontSize: '0.84rem' }}>
+                {bookingMode === 'personal' && (childCount > 0 || singleRoom) && (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b', fontSize: '0.78rem', marginBottom: '4px' }}>
+                      <span>Người lớn ({quantity} vé):</span>
+                      <span>{formatPrice(price * quantity)}</span>
+                    </div>
+                    {childCount > 0 && (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b', fontSize: '0.78rem', marginBottom: '4px' }}>
+                        <span>Trẻ em 70% ({childCount} bé):</span>
+                        <span>{formatPrice(childSubtotal)}</span>
+                      </div>
+                    )}
+                    {singleRoom && (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b', fontSize: '0.78rem', marginBottom: '6px' }}>
+                        <span>Phụ thu phòng đơn:</span>
+                        <span>+{formatPrice(roomSupplement)}</span>
+                      </div>
+                    )}
+                  </>
+                )}
                 <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569', marginBottom: '5px' }}>
                   <span>Tổng giá trị hành trình:</span>
                   <strong style={{ color: '#0f172a' }}>{formatPrice(finalTotal)}</strong>

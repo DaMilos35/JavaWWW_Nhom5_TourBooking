@@ -17,6 +17,15 @@ const getCartStorageKey = (user) => {
   return `cart_${user.id || user.username}`;
 };
 
+export const calcCartItemSubtotal = (item) => {
+  const tour = item?.tour || item || {};
+  const unitPrice = Number(item?.price ?? tour.price ?? 0);
+  const adultQty = Math.max(1, Number(item?.quantity || 1));
+  const childQty = Math.max(0, Number(item?.childCount ?? tour.childCount ?? 0));
+  const singleRoom = Boolean(item?.singleRoom ?? tour.singleRoom);
+  return (unitPrice * adultQty) + (Math.round(unitPrice * 0.7) * childQty) + (singleRoom ? 650000 : 0);
+};
+
 export const CartProvider = ({ children }) => {
   const { user } = useAuth();
   const [items, setItems] = useState([]);
@@ -58,6 +67,8 @@ export const CartProvider = ({ children }) => {
     const availableSeats = Math.max(0, Number(tour.availableSeats ?? tour.available_seats ?? 0));
     const existingItem = items.find((item) => String(item.tour.id || item.tour.tourId) === String(tourId));
     const nextQuantity = (existingItem?.quantity || 0) + quantity;
+    const nextChildCount = Math.max(0, Number(tour.childCount ?? existingItem?.childCount ?? 0));
+    const nextSingleRoom = tour.singleRoom !== undefined ? Boolean(tour.singleRoom) : Boolean(existingItem?.singleRoom);
 
     // Kiểm tra ngày khởi hành: ưu tiên ngày khách đã chọn (selectedDepartureDate / departureDate)
     const departureToCheck = tour.selectedDepartureDate || tour.departureDate;
@@ -75,8 +86,8 @@ export const CartProvider = ({ children }) => {
       toast.error('Tour hiện không còn chỗ trống', CART_TOAST_CONFIG);
       return false;
     }
-    if (nextQuantity > availableSeats) {
-      toast.error(`Số lượng trong giỏ không thể vượt quá ${availableSeats} chỗ còn lại`, CART_TOAST_CONFIG);
+    if ((nextQuantity + nextChildCount) > availableSeats) {
+      toast.error(`Tổng số khách (${nextQuantity + nextChildCount}) không thể vượt quá ${availableSeats} chỗ còn lại`, CART_TOAST_CONFIG);
       return false;
     }
 
@@ -88,13 +99,21 @@ export const CartProvider = ({ children }) => {
               ...item,
               tour: { ...item.tour, ...tour },
               quantity: nextQuantity,
+              childCount: nextChildCount,
+              singleRoom: nextSingleRoom,
               selectedDepartureDate: selectedDep || item.selectedDepartureDate || null,
             }
           : item
       ));
       toast.success('Đã cập nhật số lượng trong giỏ hàng', CART_TOAST_CONFIG);
     } else {
-      setItems((prevItems) => [...prevItems, { tour, quantity, selectedDepartureDate: selectedDep }]);
+      setItems((prevItems) => [...prevItems, {
+        tour,
+        quantity,
+        childCount: nextChildCount,
+        singleRoom: nextSingleRoom,
+        selectedDepartureDate: selectedDep,
+      }]);
       toast.success('Đã thêm tour vào giỏ hàng', CART_TOAST_CONFIG);
     }
     return true;
@@ -114,8 +133,9 @@ export const CartProvider = ({ children }) => {
     }
     const item = items.find((cartItem) => String(cartItem.tour.id || cartItem.tour.tourId) === String(tourId));
     const availableSeats = Math.max(0, Number(item?.tour.availableSeats ?? item?.tour.available_seats ?? 0));
-    if (item && (!Number.isFinite(availableSeats) || quantity > availableSeats)) {
-      toast.error(`Số lượng không thể vượt quá ${Number.isFinite(availableSeats) ? availableSeats : 0} chỗ còn lại`, CART_TOAST_CONFIG);
+    const itemChildCount = Math.max(0, Number(item?.childCount ?? 0));
+    if (item && (!Number.isFinite(availableSeats) || (quantity + itemChildCount) > availableSeats)) {
+      toast.error(`Tổng số khách không thể vượt quá ${Number.isFinite(availableSeats) ? availableSeats : 0} chỗ còn lại`, CART_TOAST_CONFIG);
       return;
     }
     setItems((prevItems) =>
@@ -132,11 +152,11 @@ export const CartProvider = ({ children }) => {
   };
 
   const getTotal = () => {
-    return items.reduce((total, item) => total + item.tour.price * item.quantity, 0);
+    return items.reduce((total, item) => total + calcCartItemSubtotal(item), 0);
   };
 
   const getTotalItems = () => {
-    return items.reduce((total, item) => total + item.quantity, 0);
+    return items.reduce((total, item) => total + (item.quantity || 1) + Math.max(0, Number(item.childCount || 0)), 0);
   };
 
   const value = {

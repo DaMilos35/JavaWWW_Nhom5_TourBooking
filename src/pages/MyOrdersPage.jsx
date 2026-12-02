@@ -1145,7 +1145,7 @@ const MyOrdersPage = () => {
           alignItems: 'center',
           padding: '16px'
         }}>
-          <div style={{
+          <div className="printable-voucher" style={{
             backgroundColor: '#fff',
             color: '#1e293b',
             padding: '32px',
@@ -1168,7 +1168,12 @@ const MyOrdersPage = () => {
               {taxIdLabel && <div><strong>Mã số thuế (MST):</strong> {taxIdLabel}</div>}
               <div><strong>Số điện thoại:</strong> {invoiceOrder.phone || invoiceOrder.contactPhone}</div>
               <div><strong>Email:</strong> {invoiceOrder.email || invoiceOrder.contactEmail}</div>
-              <div><strong>Phương thức thanh toán:</strong> {invoiceOrder.paymentMethod === 'VNPAY' ? 'Cổng thanh toán VNPay' : 'Chuyển khoản VietQR (Napas 24/7)'}</div>
+              <div><strong>Phương thức thanh toán:</strong> {
+                invoiceOrder.paymentMethod === 'VNPAY' ? 'Cổng thanh toán VNPay'
+                  : invoiceOrder.paymentMethod === 'OFFICE' ? 'Thanh toán trực tiếp tại văn phòng'
+                  : invoiceOrder.paymentMethod === 'CASH' ? 'Tiền mặt / Thanh toán trực tiếp'
+                  : 'Chuyển khoản VietQR (Napas 24/7)'
+              }</div>
               <div><strong>Trạng thái thanh toán:</strong> {invoiceOrder.paymentStatus === 'PAID' ? 'Đã thanh toán' : invoiceOrder.paymentStatus === 'REFUNDED' ? 'Đã hoàn tiền (REFUNDED)' : 'Chờ xác nhận thanh toán'}</div>
             </div>
 
@@ -1225,7 +1230,7 @@ const MyOrdersPage = () => {
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+            <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button 
                 onClick={() => setInvoiceOrder(null)}
                 style={{ padding: '8px 18px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#f8fafc', color: '#475569', fontWeight: 600, cursor: 'pointer' }}

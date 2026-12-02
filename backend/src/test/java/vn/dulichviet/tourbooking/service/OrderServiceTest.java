@@ -327,4 +327,33 @@ class OrderServiceTest {
         verify(tourRepository).save(sampleTour);
         verify(orderRepository, atLeastOnce()).save(order);
     }
+
+    @Test
+    @DisplayName("[ORD-TC09] Đặt tour chọn lịch tuần thứ 6, có trẻ em 70%, phòng đơn, bảo hiểm Plus và voucher")
+    void testCreateOrder_FlexibleDateChildSingleRoomInsuranceVoucher() {
+        when(userRepository.findByIdForUpdate(1)).thenReturn(Optional.of(sampleUser));
+        when(tourRepository.findByIdForUpdate(101)).thenReturn(Optional.of(sampleTour));
+        when(orderRepository.save(any(TourOrder.class))).thenAnswer(invocation -> {
+            TourOrder o = invocation.getArgument(0);
+            o.setId(1009);
+            return o;
+        });
+
+        LocalDate week6Date = sampleTour.getStartDate().plusDays(42);
+        CreateOrderRequest request = new CreateOrderRequest(
+                "Nguyễn Minh", "0901234567", "minh@test.com", "Khách gia đình",
+                false, null, null, "OFFICE", "FULL", 100, 0,
+                List.of(new CreateOrderRequest.Item(101, 2, week6Date, 1, true)),
+                "DULICHVIET", makePassengers(3), BigDecimal.ZERO, "PLUS"
+        );
+
+        OrderDto result = orderService.createOrder(request, 1);
+
+        // 2 NL * 5.000.000 + 1 TE * 3.500.000 + 650.000 phòng đơn = 14.150.000
+        // Trừ DULICHVIET 200.000 = 13.950.000 + Bảo hiểm Plus (3 * 150.000 = 450.000) = 14.400.000
+        assertEquals(0, new BigDecimal("14400000").compareTo(result.totalAmount()));
+        assertEquals("OFFICE", result.paymentMethod());
+        assertEquals(47, sampleTour.getAvailableSeats()); // 50 - 3 = 47 chỗ
+        assertEquals(week6Date, result.details().get(0).departureDate());
+    }
 }
