@@ -1,0 +1,636 @@
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import {
+  FaBuilding, FaTachometerAlt, FaClipboardList, FaCreditCard,
+  FaCheckCircle, FaSearch, FaPlus, FaHome, FaSignOutAlt,
+  FaBars, FaCheck, FaTimes,
+  FaFileDownload, FaUsers, FaFileContract
+} from 'react-icons/fa';
+import { useAuth } from '../context/AuthContext';
+import api, { orderApi } from '../api/axiosConfig';
+import './admin/AdminB2B.css';
+import './B2BPortal.css';
+
+const fmt = (n) => (n != null ? Number(n).toLocaleString('vi-VN') + ' ₫' : '—');
+
+const STATUS_BADGE = {
+  PENDING:   { color: '#b45309', bg: '#fffbeb', label: 'Chờ thanh toán' },
+  DEPOSITED: { color: '#0369a1', bg: '#e0f2fe', label: 'Đã cọc 30%' },
+  CONFIRMED: { color: '#047857', bg: '#ecfdf5', label: 'Đã xác nhận' },
+  COMPLETED: { color: '#047857', bg: '#ecfdf5', label: 'Hoàn thành' },
+  CANCELLED: { color: '#b91c1c', bg: '#fef2f2', label: 'Đã hủy' },
+  APPROVED:  { color: '#047857', bg: '#ecfdf5', label: 'Đã duyệt' },
+  REJECTED:  { color: '#b91c1c', bg: '#fef2f2', label: 'Từ chối' },
+};
+
+const B2BPortalPage = () => {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth > 768);
+  const [activeSection, setActiveSection] = useState('orders');
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [selectedOrder, setSelectedOrder] = useState(null);
+
+  const [companyInfo, setCompanyInfo] = useState({
+    companyId: 1,
+    companyName: user?.fullName || 'Tập Đoàn FPT (FPT Corporation)',
+    taxCode: '0101248141',
+    billingEmail: user?.email || 'accounting@fpt.com',
+    paymentMethod: 'CREDIT_LINE',
+  });
+
+  const [credit, setCredit] = useState({
+    creditLimit: 500000000,
+    usedCredit: 145000000,
+    reservedCredit: 32000000,
+  });
+
+  const [approvals, setApprovals] = useState([
+    {
+      id: 1,
+      approvalCode: 'APR-2026101',
+      requesterName: 'Nguyễn Minh Tuấn (Khối Kỹ thuật)',
+      tourName: 'Phú Quốc 3N2Đ · Team Building 25 khách',
+      bookingAmount: 123500000,
+      exceededAmount: 13500000,
+      status: 'PENDING',
+    },
+    {
+      id: 2,
+      approvalCode: 'APR-2026098',
+      requesterName: 'Trần Lan Anh (Phòng Nhân sự)',
+      tourName: 'Đà Nẵng – Hội An 4N3Đ · Đoàn 18 khách',
+      bookingAmount: 83600000,
+      exceededAmount: 3600000,
+      status: 'APPROVED',
+    },
+  ]);
+
+  const [corpUsers] = useState([
+    { id: 1, name: user?.fullName || 'Quản Lý Tài Khoản FPT', email: user?.email || 'fpt_corp@fpt.com', department: 'Ban Điều Hành', corpRole: 'CORP_ADMIN', grade: 'L6' },
+    { id: 2, name: 'Nguyễn Minh Tuấn', email: 'tuan.nm@fpt.com', department: 'Khối Kỹ Thuật', corpRole: 'EMPLOYEE', grade: 'L3' },
+    { id: 3, name: 'Trần Lan Anh', email: 'anh.tl@fpt.com', department: 'Phòng Nhân Sự', corpRole: 'MANAGER', grade: 'L4' },
+  ]);
+
+  const [policies] = useState([
+    {
+      id: 1,
+      policyName: 'Chính sách Công tác Tiêu chuẩn',
+      description: 'Áp dụng cho toàn bộ nhân viên và đoàn team building.',
+      isDefault: true,
+      maxAmountPerTrip: 15000000,
+      requireApprovalAbove: 10000000,
+      maxHotelStar: 4,
+    },
+    {
+      id: 2,
+      policyName: 'Chính sách Ban Giám Đốc',
+      description: 'Hỗ trợ vé hạng thương gia và resort 5 sao.',
+      isDefault: false,
+      maxAmountPerTrip: 50000000,
+      requireApprovalAbove: 35000000,
+      maxHotelStar: 5,
+    },
+  ]);
+
+  const fetchOrders = async () => {
+    setLoading(true);
+    try {
+      const res = await orderApi.getMyOrders();
+      const data = Array.isArray(res.data) ? res.data : (res.data?.content || []);
+      setOrders(data);
+    } catch {
+      setOrders([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchOrders();
+    api.get('/corporate/companies')
+      .then((res) => {
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          const comp = res.data[0];
+          setCompanyInfo(comp);
+          if (comp.companyId) {
+            api.get(`/corporate/companies/${comp.companyId}/credit`).then((c) => c.data && setCredit(c.data)).catch(() => {});
+            api.get(`/corporate/companies/${comp.companyId}/approvals`).then((a) => {
+              const list = Array.isArray(a.data) ? a.data : a.data?.data;
+              if (Array.isArray(list) && list.length > 0) setApprovals(list);
+            }).catch(() => {});
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handlePayOrder = async (order) => {
+    try {
+      await orderApi.payOrder(order.id, {
+        paymentMethod: 'BANK_TRANSFER',
+        transactionCode: 'B2B-' + Date.now(),
+      });
+      toast.success(`Đã thanh toán đơn ${order.orderCode || '#' + order.id}`);
+      fetchOrders();
+      setSelectedOrder(null);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Thanh toán chưa hoàn tất');
+    }
+  };
+
+  const handleCancelOrder = async (order) => {
+    if (!window.confirm(`Xác nhận hủy hợp đồng ${order.orderCode || '#' + order.id}?`)) return;
+    try {
+      await orderApi.cancelOrder(order.id, { reason: 'Doanh nghiệp điều chỉnh lịch công tác' });
+      toast.success('Đã hủy đơn và hoàn trả chỗ trống');
+      fetchOrders();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Không thể hủy đơn này');
+    }
+  };
+
+  const exportCsv = () => {
+    const headers = ['Ma_Hop_Dong', 'Tuyen_Tour', 'So_Khach', 'Tong_Tien', 'Trang_Thai'];
+    const rows = orders.map((o) => [
+      o.orderCode || `HD-${o.id}`,
+      (o.details?.[0]?.tourName || 'Tour B2B').replace(/,/g, ' '),
+      (o.details || []).reduce((s, d) => s + (d.quantity || 0), 0),
+      o.totalAmount || 0,
+      o.status,
+    ]);
+    const csv = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `B2B_Orders_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  const filteredOrders = orders.filter((o) => {
+    const matchStatus = statusFilter === 'ALL' || o.status === statusFilter;
+    const kw = search.trim().toLowerCase();
+    const matchKw =
+      !kw ||
+      (o.orderCode || '').toLowerCase().includes(kw) ||
+      (o.details || []).some((d) => (d.tourName || '').toLowerCase().includes(kw));
+    return matchStatus && matchKw;
+  });
+
+  const totalOrders = orders.length;
+  const depositOrdersCount = orders.filter((o) => o.status === 'DEPOSITED' || o.paymentType === 'DEPOSIT').length;
+  const pendingOrdersCount = orders.filter((o) => o.status === 'PENDING' || o.status === 'DEPOSITED').length;
+  const pendingApprovalsCount = approvals.filter((a) => a.status === 'PENDING').length;
+  const totalAmountSum = orders.filter((o) => o.status !== 'CANCELLED').reduce((s, o) => s + Number(o.totalAmount || 0), 0);
+  const remainingSum = orders
+    .filter((o) => o.status !== 'CANCELLED' && o.paymentStatus !== 'PAID')
+    .reduce((s, o) => s + Number(o.remainingAmount || (o.status === 'PENDING' ? o.totalAmount : 0) || 0), 0);
+
+  const usedPct = Math.round((((credit.usedCredit || 0) + (credit.reservedCredit || 0)) / (credit.creditLimit || 1)) * 100);
+
+  const navItems = [
+    { key: 'dashboard', label: 'Tổng quan B2B', icon: <FaTachometerAlt /> },
+    { key: 'orders', label: 'Đơn & Cọc', icon: <FaClipboardList />, count: pendingOrdersCount },
+    { key: 'approvals', label: 'Phê duyệt đoàn', icon: <FaCheckCircle />, count: pendingApprovalsCount },
+    { key: 'credit', label: 'Hạn mức & Công nợ', icon: <FaCreditCard /> },
+    { key: 'team', label: 'Nhân sự & Chính sách', icon: <FaUsers /> },
+  ];
+
+  const sectionTitles = {
+    dashboard: 'Tổng quan B2B',
+    orders: 'Quản lý Đơn & Cọc',
+    approvals: 'Phê duyệt yêu cầu đoàn',
+    credit: 'Hạn mức & Công nợ',
+    team: 'Nhân sự & Chính sách công tác',
+  };
+
+  const monthlySpend = [
+    { m: 'T6', val: 45, pct: 42 },
+    { m: 'T7', val: 82, pct: 76 },
+    { m: 'T8', val: 68, pct: 63 },
+    { m: 'T9', val: 54, pct: 50 },
+    { m: 'T10', val: 96, pct: 88 },
+    { m: 'T11', val: 108, pct: 95, active: true },
+  ];
+
+  return (
+    <div className="b2b-shell">
+      <aside className={`b2b-sidebar ${sidebarOpen ? '' : 'closed'}`}>
+        <Link to="/b2b-portal" className="b2b-brand" onClick={() => setActiveSection('dashboard')}>
+          <span className="b2b-brand-mark"><FaBuilding /></span>
+          {sidebarOpen && <span>B2B Control</span>}
+        </Link>
+
+        {sidebarOpen && <div className="b2b-nav-section">Điều khiển doanh nghiệp</div>}
+
+        <nav className="b2b-nav-list">
+          {navItems.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setActiveSection(item.key)}
+              className={`b2b-nav-btn ${activeSection === item.key ? 'active' : ''}`}
+            >
+              <span className="b2b-nav-icon">{item.icon}</span>
+              {sidebarOpen && <span className="b2b-nav-label">{item.label}</span>}
+              {sidebarOpen && item.count > 0 && <span className="b2b-nav-count">{item.count}</span>}
+            </button>
+          ))}
+        </nav>
+
+        <div className="b2b-sidebar-footer">
+          <Link to="/tours" className="b2b-nav-btn">
+            <span className="b2b-nav-icon"><FaPlus /></span>
+            {sidebarOpen && <span className="b2b-nav-label">Đặt tour đoàn mới</span>}
+          </Link>
+          <Link to="/" className="b2b-nav-btn">
+            <span className="b2b-nav-icon"><FaHome /></span>
+            {sidebarOpen && <span className="b2b-nav-label">Về trang chủ OTA</span>}
+          </Link>
+          <button type="button" onClick={handleLogout} className="b2b-nav-btn danger">
+            <span className="b2b-nav-icon"><FaSignOutAlt /></span>
+            {sidebarOpen && <span className="b2b-nav-label">Đăng xuất</span>}
+          </button>
+        </div>
+      </aside>
+
+      <div className="b2b-main">
+        <header className="b2b-topbar">
+          <div className="b2b-topbar-left">
+            <button
+              type="button"
+              className="b2b-toggle-btn"
+              onClick={() => setSidebarOpen((p) => !p)}
+              aria-label="Mở hoặc thu gọn thanh điều hướng"
+            >
+              <FaBars />
+            </button>
+            <span className="b2b-breadcrumb">{sectionTitles[activeSection]}</span>
+          </div>
+          <div className="b2b-user-pill">
+            <span className="b2b-user-avatar">{(user?.fullName || 'B').charAt(0).toUpperCase()}</span>
+            <span className="b2b-user-name">{user?.fullName || companyInfo.companyName}</span>
+          </div>
+        </header>
+
+        <div className="b2b-scroll">
+          <div className="b2b-container">
+            <div className="b2b-header">
+              <div>
+                <h1>Điều khiển Đơn &amp; Cọc B2B</h1>
+                <p className="b2b-subtitle">
+                  {companyInfo.companyName} · MST {companyInfo.taxCode} · Chiết khấu bậc thang 5%–10% &amp; Theo dõi cọc 30%
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button type="button" className="btn-outline" onClick={exportCsv}>
+                  <FaFileDownload /> Xuất CSV
+                </button>
+                <Link to="/tours" className="btn-primary" style={{ textDecoration: 'none' }}>
+                  <FaPlus /> Đặt tour đoàn mới
+                </Link>
+              </div>
+            </div>
+
+            {/* 4 KPI Cards — Clean numbers without decorative icons */}
+            <div className="b2b-kpi-row">
+              <div className="b2b-kpi-card" onClick={() => setActiveSection('orders')}>
+                <div className="b2b-kpi-label">Tổng đơn &amp; hợp đồng</div>
+                <div className="b2b-kpi-value">{totalOrders}</div>
+                <div className="b2b-kpi-meta">{pendingOrdersCount} đơn đang xử lý</div>
+              </div>
+              <div className="b2b-kpi-card" onClick={() => setActiveSection('orders')}>
+                <div className="b2b-kpi-label">Đơn giữ cọc (30%)</div>
+                <div className="b2b-kpi-value">{depositOrdersCount}</div>
+                <div className="b2b-kpi-meta">Theo dõi hạn tất toán</div>
+              </div>
+              <div className="b2b-kpi-card" onClick={() => setActiveSection('credit')}>
+                <div className="b2b-kpi-label">Tổng giá trị đã đặt</div>
+                <div className="b2b-kpi-value">{fmt(totalAmountSum)}</div>
+                <div className="b2b-kpi-meta">Không gồm đơn đã hủy</div>
+              </div>
+              <div className="b2b-kpi-card" onClick={() => setActiveSection('credit')}>
+                <div className="b2b-kpi-label">Còn phải tất toán</div>
+                <div className="b2b-kpi-value" style={{ color: remainingSum > 0 ? '#b45309' : '#047857' }}>
+                  {fmt(remainingSum)}
+                </div>
+                <div className="b2b-kpi-meta">{remainingSum === 0 ? 'Đã thanh toán đủ' : 'Cần thanh toán trước ngày đi'}</div>
+              </div>
+            </div>
+
+            {/* SECTION 0: DASHBOARD */}
+            {activeSection === 'dashboard' && (
+              <div className="detail-grid">
+                <div className="detail-card">
+                  <h3>Chi tiêu công tác 6 tháng (triệu VNĐ)</h3>
+                  <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16, height: 184, paddingTop: 20, borderBottom: '1px solid rgba(20,23,26,0.08)' }}>
+                    {monthlySpend.map((b) => (
+                      <div key={b.m} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end', gap: 6 }}>
+                        <span style={{ fontSize: '0.75rem', color: '#5e6670', fontVariantNumeric: 'tabular-nums' }}>{b.val}tr</span>
+                        <div style={{ width: '100%', maxWidth: 36, height: `${b.pct}%`, background: b.active ? '#0194f3' : '#e2e8f0', borderRadius: '6px 6px 0 0' }} />
+                        <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#14171a', paddingBottom: 6 }}>{b.m}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="detail-card">
+                  <h3>Hạn mức tín dụng &amp; Phê duyệt</h3>
+                  <div className="credit-bar-wrap">
+                    <div className="credit-bar-track">
+                      <div className="credit-bar-fill" style={{ width: `${Math.min(usedPct, 100)}%`, background: usedPct >= 80 ? '#b45309' : '#0194f3' }} />
+                    </div>
+                    <span className="credit-pct">{usedPct}%</span>
+                  </div>
+                  <div className="info-rows" style={{ marginTop: 12 }}>
+                    <div className="info-row"><span>Hạn mức cấp phép</span><strong>{fmt(credit.creditLimit)}</strong></div>
+                    <div className="info-row"><span>Hạn mức khả dụng</span><strong style={{ color: '#047857' }}>{fmt(credit.creditLimit - credit.usedCredit - credit.reservedCredit)}</strong></div>
+                    <div className="info-row"><span>Yêu cầu chờ phê duyệt</span><strong>{pendingApprovalsCount} yêu cầu</strong></div>
+                  </div>
+                  <div style={{ marginTop: 16, display: 'flex', gap: 8 }}>
+                    <button type="button" className="btn-primary" onClick={() => setActiveSection('orders')}>Quản lý Đơn &amp; Cọc</button>
+                    <button type="button" className="btn-outline" onClick={() => setActiveSection('approvals')}>Xem phê duyệt ({pendingApprovalsCount})</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* SECTION 1: ĐƠN & CỌC */}
+            {activeSection === 'orders' && (
+              <div className="b2b-panel">
+                <div className="panel-toolbar" style={{ flexWrap: 'wrap' }}>
+                  <div className="search-box">
+                    <FaSearch />
+                    <input
+                      type="text"
+                      placeholder="Tìm mã hợp đồng (HD-...), tuyến tour..."
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {[
+                      { k: 'ALL', l: 'Tất cả' },
+                      { k: 'PENDING', l: 'Chờ thanh toán' },
+                      { k: 'DEPOSITED', l: 'Đã cọc 30%' },
+                      { k: 'CONFIRMED', l: 'Đã xác nhận' },
+                      { k: 'CANCELLED', l: 'Đã hủy' },
+                    ].map((f) => (
+                      <button
+                        key={f.k}
+                        type="button"
+                        className={`filter-btn ${statusFilter === f.k ? 'active' : ''}`}
+                        onClick={() => setStatusFilter(f.k)}
+                      >
+                        {f.l}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {loading ? (
+                  <div className="loading-spinner">Đang tải dữ liệu đơn &amp; cọc...</div>
+                ) : filteredOrders.length === 0 ? (
+                  <div className="loading-spinner">
+                    Chưa có đơn đặt tour nào phù hợp bộ lọc. <Link to="/tours" style={{ color: '#0194f3' }}>Đặt tour ngay</Link>
+                  </div>
+                ) : (
+                  <div className="b2b-table-wrap">
+                    <table className="b2b-table">
+                      <thead>
+                        <tr>
+                          <th>Mã hợp đồng</th>
+                          <th>Tuyến tour</th>
+                          <th>Số khách</th>
+                          <th>Tổng giá trị</th>
+                          <th>Đã cọc / trả</th>
+                          <th>Còn lại</th>
+                          <th>Trạng thái</th>
+                          <th>Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredOrders.map((o) => {
+                          const badge = STATUS_BADGE[o.status] || { color: '#475569', bg: '#f1f5f9', label: o.status };
+                          const mainTour = o.details?.[0]?.tourName || 'Gói tour doanh nghiệp';
+                          const totalQty = (o.details || []).reduce((s, d) => s + (d.quantity || 0), 0);
+                          const paid = o.paymentStatus === 'PAID' ? o.totalAmount : (o.status === 'DEPOSITED' ? o.depositAmount : 0);
+                          const remain = o.paymentStatus === 'PAID' ? 0 : (o.remainingAmount || (o.totalAmount - paid));
+
+                          return (
+                            <tr key={o.id}>
+                              <td><strong>{o.orderCode || `HD-${o.id}`}</strong></td>
+                              <td style={{ maxWidth: 260 }}>{mainTour}</td>
+                              <td>{totalQty} khách {o.discountPercent > 0 ? `(-${o.discountPercent}%)` : ''}</td>
+                              <td><strong>{fmt(o.totalAmount)}</strong></td>
+                              <td style={{ color: '#047857' }}>{fmt(paid)}</td>
+                              <td style={{ color: remain > 0 ? '#b45309' : '#5e6670', fontWeight: remain > 0 ? 600 : 400 }}>
+                                {fmt(remain)}
+                              </td>
+                              <td>
+                                <span style={{ background: badge.bg, color: badge.color, padding: '3px 10px', borderRadius: 999, fontSize: '0.75rem', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                                  {badge.label}
+                                </span>
+                              </td>
+                              <td>
+                                <div style={{ display: 'flex', gap: 6 }}>
+                                  {(o.status === 'PENDING' || o.status === 'DEPOSITED') && (
+                                    <button type="button" className="btn-sm btn-success" onClick={() => handlePayOrder(o)}>
+                                      <FaCheck /> {o.status === 'DEPOSITED' ? 'Tất toán' : 'Thanh toán'}
+                                    </button>
+                                  )}
+                                  <button type="button" className="btn-sm" style={{ background: '#f1f5f9', color: '#14171a' }} onClick={() => setSelectedOrder(o)}>
+                                    Chi tiết
+                                  </button>
+                                  {(o.status === 'PENDING' || o.status === 'DEPOSITED') && (
+                                    <button type="button" className="btn-sm btn-danger" onClick={() => handleCancelOrder(o)}>
+                                      <FaTimes /> Hủy
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* SECTION 2: PHÊ DUYỆT ĐOÀN (Chỉ Admin duyệt) */}
+            {activeSection === 'approvals' && (
+              <div className="b2b-panel">
+                <div className="panel-toolbar" style={{ flexWrap: 'wrap', gap: 8 }}>
+                  <strong style={{ fontSize: '0.9375rem' }}>Yêu cầu phê duyệt vượt hạn mức ({approvals.length})</strong>
+                  <span style={{ fontSize: '0.8125rem', color: '#5e6670' }}>
+                    Các yêu cầu vượt hạn mức sẽ do Quản trị viên (Admin) hệ thống xem xét và phê duyệt
+                  </span>
+                </div>
+                <div className="b2b-table-wrap">
+                  <table className="b2b-table">
+                    <thead>
+                      <tr>
+                        <th>Mã yêu cầu</th>
+                        <th>Người đề xuất</th>
+                        <th>Tuyến tour</th>
+                        <th>Tổng tiền</th>
+                        <th>Vượt chính sách</th>
+                        <th>Trạng thái</th>
+                        <th>Thẩm định bởi Admin</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {approvals.map((a) => {
+                        const b = STATUS_BADGE[a.status] || { color: '#475569', bg: '#f1f5f9', label: a.status };
+                        return (
+                          <tr key={a.id || a.approvalId}>
+                            <td><strong>{a.approvalCode}</strong></td>
+                            <td>{a.requesterName || a.requester}</td>
+                            <td>{a.tourName || a.bookingCode || 'Đoàn B2B'}</td>
+                            <td><strong>{fmt(a.bookingAmount)}</strong></td>
+                            <td style={{ color: '#b45309' }}>+{fmt(a.exceededAmount)}</td>
+                            <td>
+                              <span style={{ background: b.bg, color: b.color, padding: '3px 10px', borderRadius: 999, fontSize: '0.75rem', fontWeight: 600 }}>
+                                {b.label}
+                              </span>
+                            </td>
+                            <td>
+                              {a.status === 'PENDING' ? (
+                                <span style={{ color: '#b45309', fontSize: '0.8125rem', fontWeight: 500 }}>
+                                  Chờ Admin phê duyệt
+                                </span>
+                              ) : (
+                                <span style={{ color: '#5e6670', fontSize: '0.8125rem' }}>
+                                  {a.approverNote || (a.status === 'APPROVED' ? 'Admin đã phê duyệt' : 'Admin đã từ chối')}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* SECTION 3: HẠN MỨC & CÔNG NỢ */}
+            {activeSection === 'credit' && (
+              <div className="detail-grid">
+                <div className="detail-card">
+                  <h3><FaCreditCard /> Hạn mức tín dụng B2B</h3>
+                  <div className="credit-bar-wrap">
+                    <div className="credit-bar-track">
+                      <div className="credit-bar-fill" style={{ width: `${Math.min(usedPct, 100)}%`, background: usedPct >= 80 ? '#b45309' : '#0194f3' }} />
+                    </div>
+                    <span className="credit-pct">{usedPct}%</span>
+                  </div>
+                  <div className="info-rows">
+                    <div className="info-row"><span>Hạn mức cấp phép</span><strong>{fmt(credit.creditLimit)}</strong></div>
+                    <div className="info-row"><span>Đã sử dụng</span><strong>{fmt(credit.usedCredit)}</strong></div>
+                    <div className="info-row"><span>Đang giữ chỗ (cọc 30%)</span><strong>{fmt(credit.reservedCredit)}</strong></div>
+                    <div className="info-row"><span>Hạn mức khả dụng</span><strong style={{ color: '#047857' }}>{fmt(credit.creditLimit - credit.usedCredit - credit.reservedCredit)}</strong></div>
+                  </div>
+                </div>
+                <div className="detail-card">
+                  <h3><FaBuilding /> Thông tin doanh nghiệp</h3>
+                  <div className="info-rows">
+                    <div className="info-row"><span>Tên doanh nghiệp</span><strong>{companyInfo.companyName}</strong></div>
+                    <div className="info-row"><span>Mã số thuế (VAT)</span><code>{companyInfo.taxCode}</code></div>
+                    <div className="info-row"><span>Email kế toán</span><strong>{companyInfo.billingEmail}</strong></div>
+                    <div className="info-row"><span>Phương thức thanh toán</span><strong>{companyInfo.paymentMethod}</strong></div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* SECTION 4: NHÂN SỰ & CHÍNH SÁCH */}
+            {activeSection === 'team' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                <div className="b2b-panel">
+                  <div className="panel-toolbar">
+                    <strong style={{ fontSize: '0.9375rem' }}>Nhân sự doanh nghiệp ({corpUsers.length})</strong>
+                  </div>
+                  <div className="b2b-table-wrap">
+                    <table className="b2b-table">
+                      <thead>
+                        <tr><th>Họ tên</th><th>Email</th><th>Phòng ban</th><th>Vai trò B2B</th><th>Cấp bậc</th></tr>
+                      </thead>
+                      <tbody>
+                        {corpUsers.map((u) => (
+                          <tr key={u.id}>
+                            <td><strong>{u.name}</strong></td>
+                            <td>{u.email}</td>
+                            <td>{u.department}</td>
+                            <td><code>{u.corpRole}</code></td>
+                            <td>{u.grade}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div className="detail-card">
+                  <h3><FaFileContract /> Chính sách công tác đang áp dụng</h3>
+                  <div className="policy-grid">
+                    {policies.map((p) => (
+                      <div key={p.id} className={`policy-card ${p.isDefault ? 'default' : ''}`}>
+                        {p.isDefault && <span className="default-badge">Mặc định</span>}
+                        <h4>{p.policyName}</h4>
+                        <p>{p.description}</p>
+                        <div className="policy-rules">
+                          <div><span>Trần ngân sách/chuyến</span><strong>{fmt(p.maxAmountPerTrip)}</strong></div>
+                          <div><span>Cần duyệt nếu vượt</span><strong>{fmt(p.requireApprovalAbove)}</strong></div>
+                          <div><span>Hạng khách sạn tối đa</span><strong>{p.maxHotelStar} sao</strong></div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Modal Chi tiết Hợp đồng */}
+      {selectedOrder && (
+        <div className="modal-overlay" onClick={() => setSelectedOrder(null)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <h2>Chi tiết hợp đồng {selectedOrder.orderCode || `#${selectedOrder.id}`}</h2>
+            <div className="info-rows" style={{ marginBottom: 16 }}>
+              <div className="info-row"><span>Người liên hệ</span><strong>{selectedOrder.contactName}</strong></div>
+              <div className="info-row"><span>Số điện thoại</span><strong>{selectedOrder.contactPhone}</strong></div>
+              <div className="info-row"><span>Email nhận vé &amp; VAT</span><strong>{selectedOrder.contactEmail}</strong></div>
+              <div className="info-row"><span>Tổng giá trị</span><strong>{fmt(selectedOrder.totalAmount)}</strong></div>
+              <div className="info-row"><span>Trạng thái thanh toán</span><strong>{selectedOrder.paymentStatus}</strong></div>
+            </div>
+            <div className="modal-actions">
+              <button type="button" className="btn-outline" onClick={() => setSelectedOrder(null)}>Đóng</button>
+              {(selectedOrder.status === 'PENDING' || selectedOrder.status === 'DEPOSITED') && (
+                <button type="button" className="btn-primary" onClick={() => handlePayOrder(selectedOrder)}>
+                  <FaCheckCircle /> Xác nhận thanh toán ngay
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default B2BPortalPage;

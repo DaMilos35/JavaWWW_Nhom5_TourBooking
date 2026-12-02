@@ -26,6 +26,7 @@ import RegisterPage from './pages/RegisterPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import ProfilePage from './pages/ProfilePage';
 import MyOrdersPage from './pages/MyOrdersPage';
+import B2BPortalPage from './pages/B2BPortalPage';
 import WishlistPage from './pages/WishlistPage';
 import HelpCenterPage from './pages/HelpCenterPage';
 import VnPayReturnPage from './pages/VnPayReturnPage';
@@ -117,6 +118,7 @@ function App() {
                 <Route path="/profile" element={<PrivateRoute><UserLayout><ProfilePage /></UserLayout></PrivateRoute>} />
                 <Route path="/settings" element={<PrivateRoute><UserLayout><ProfilePage /></UserLayout></PrivateRoute>} />
                 <Route path="/my-orders" element={<PrivateRoute><UserLayout><MyOrdersPage /></UserLayout></PrivateRoute>} />
+                <Route path="/b2b-portal" element={<PrivateRoute><B2BPortalPage /></PrivateRoute>} />
 
                 {/* Admin Routes */}
                 <Route

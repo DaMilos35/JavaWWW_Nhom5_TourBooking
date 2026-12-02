@@ -173,7 +173,7 @@ const HomePage = () => {
         <div className="hero-overlay"></div>
         <div className="hero-content">
           <div className="hero-top-badge">
-            <span className="live-dot"></span> BỘ SƯU TẬP HÀNH TRÌNH TINH HOA 2026
+            <span className="live-dot"></span> Bộ sưu tập hành trình 2026
           </div>
           <h1 className="hero-title hero-editorial-title">
             Hành Trình Tinh Tuyển<br /><em>Dành Cho Những Tâm Hồn Tự Do</em>

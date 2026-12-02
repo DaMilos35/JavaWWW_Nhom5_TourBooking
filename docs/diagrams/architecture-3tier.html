@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hình 2.1 · Kiến trúc 3 tầng cấp doanh nghiệp — Du Lịch Việt</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      background: #ffffff;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    svg { max-width: 1320px; width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <svg viewBox="0 0 1320 820" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-b" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+        <polygon points="0 0, 8 3, 0 6" fill="#334155"/>
+      </marker>
+    </defs>
+
+    <rect width="100%" height="100%" fill="#ffffff"/>
+
+    <!-- HEADER TITLE -->
+    <text x="660" y="34" font-size="22" font-weight="800" text-anchor="middle" fill="#0f172a">Kiến Trúc 3 Tầng Cấp Doanh Nghiệp — Hệ Thống Du Lịch Việt</text>
+    <text x="660" y="54" font-size="11.5" text-anchor="middle" fill="#64748b">Three-Tier Enterprise Architecture Framework · React 18 SPA · Spring Boot 3.5.6 · MariaDB 10.6+ &amp; Vector RAG</text>
+
+    <!-- ============================================================
+         LEFT VERTICAL ALIGNMENT ARROW
+         ============================================================ -->
+    <polygon points="28,156 18,174 24,174 24,642 18,642 28,660 38,642 32,642 32,174 38,174" fill="#cbd5e1"/>
+    <text x="28" y="408" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle" transform="rotate(-90 28 408)">ĐỒNG BỘ XUYÊN SUỐT (VERTICAL ALIGNMENT)</text>
+
+    <!-- ============================================================
+         BOTTOM HORIZONTAL ALIGNMENT ARROW
+         ============================================================ -->
+    <polygon points="64,786 82,776 82,782 1238,782 1238,776 1256,786 1238,796 1238,790 82,790 82,796" fill="#cbd5e1"/>
+    <text x="660" y="789" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">TOÀN VẸN DỮ LIỆU &amp; BẢO MẬT ĐA TẦNG (END-TO-END ALIGNMENT)</text>
+
+    <!-- ============================================================
+         TOP EXTERNAL ACTORS (5 dark blue boxes with downward arrows)
+         ============================================================ -->
+    <g fill="#2b579a">
+      <rect x="368" y="76" width="106" height="32" rx="3"/>
+      <polygon points="415,108 427,108 421,120"/>
+
+      <rect x="486" y="76" width="106" height="32" rx="3"/>
+      <polygon points="533,108 545,108 539,120"/>
+
+      <rect x="604" y="76" width="112" height="32" rx="3"/>
+      <polygon points="654,108 666,108 660,120"/>
+
+      <rect x="728" y="76" width="106" height="32" rx="3"/>
+      <polygon points="775,108 787,108 781,120"/>
+
+      <rect x="846" y="76" width="106" height="32" rx="3"/>
+      <polygon points="893,108 905,108 899,120"/>
+    </g>
+    <g fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">
+      <text x="421" y="96">Khách Vãng Lai</text>
+      <text x="539" y="96">Khách Cá Nhân</text>
+      <text x="660" y="96">Doanh Nghiệp B2B</text>
+      <text x="781" y="96">Tour Provider</text>
+      <text x="899" y="96">Quản Trị Viên</text>
+    </g>
+
+    <!-- ============================================================
+         CENTER GRID BACKGROUND (4 Pillars)
+         ============================================================ -->
+    <rect x="360" y="132" width="600" height="530" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+    <line x1="510" y1="132" x2="510" y2="662" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="660" y1="132" width="1" x2="660" y2="662" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="810" y1="132" x2="810" y2="662" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="660" y="150" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">Cấu trúc Hệ thống Doanh nghiệp (Enterprise Architecture)</text>
+    <g font-size="10.5" fill="#64748b" text-anchor="middle" font-weight="600">
+      <text x="435" y="170">Giao diện (UI)</text>
+      <text x="585" y="170">Bảo mật (Gateway)</text>
+      <text x="735" y="170">Nghiệp vụ (Logic)</text>
+      <text x="885" y="170">Dữ liệu &amp; AI</text>
+    </g>
+
+    <!-- ============================================================
+         3-TIER PYRAMID (Center)
+         ============================================================ -->
+    <!-- Tier 1: Top Triangle (Presentation Tier - Teal #14b8a6) -->
+    <polygon points="660,185 572,320 748,320" fill="#2dd4bf" stroke="#ffffff" stroke-width="2.5"/>
+    <text x="660" y="266" font-size="12.5" font-weight="800" text-anchor="middle" fill="#0f172a">Tầng Trình Diễn</text>
+    <text x="660" y="284" font-size="10.5" font-weight="700" text-anchor="middle" fill="#134e4a">Presentation Tier</text>
+    <text x="660" y="302" font-size="9.5" text-anchor="middle" fill="#0f172a">React 18 SPA · Vite</text>
+
+    <!-- Tier 2: Middle Trapezoid (Business Logic Tier - Sky/Blue #0ea5e9) -->
+    <polygon points="564,332 756,332 838,472 482,472" fill="#0ea5e9" stroke="#ffffff" stroke-width="2.5"/>
+    <text x="660" y="388" font-size="13.5" font-weight="800" text-anchor="middle" fill="#ffffff">Tầng Nghiệp Vụ (Business Logic Tier)</text>
+    <text x="660" y="408" font-size="11" font-weight="600" text-anchor="middle" fill="#e0f2fe">Spring Boot 3.5.6 · Java 17 LTS · REST API</text>
+    <text x="660" y="427" font-size="10.5" text-anchor="middle" fill="#f0f9ff">Spring Security 6 · Bucket4j RateLimiter · Vector RAG</text>
+    <text x="660" y="446" font-size="10.5" text-anchor="middle" fill="#f0f9ff">@Transactional · @Lock PESSIMISTIC_WRITE · Spring Cache</text>
+
+    <!-- Tier 3: Bottom Trapezoid (Data & Persistence Tier - Deep Blue #2563eb) -->
+    <polygon points="474,484 846,484 934,638 386,638" fill="#2563eb" stroke="#ffffff" stroke-width="2.5"/>
+    <text x="660" y="544" font-size="14" font-weight="800" text-anchor="middle" fill="#ffffff">Tầng Dữ Liệu &amp; Lưu Trữ (Data &amp; Persistence Tier)</text>
+    <text x="660" y="566" font-size="11.5" font-weight="600" text-anchor="middle" fill="#dbeafe">MariaDB 10.6+ (Chuẩn 3NF · InnoDB ACID · 16 Bảng)</text>
+    <text x="660" y="586" font-size="10.5" text-anchor="middle" fill="#eff6ff">Spring Data JPA / Hibernate 6 ORM · H2 In-Memory (TDD)</text>
+    <text x="660" y="606" font-size="10.5" text-anchor="middle" fill="#eff6ff">In-Memory Serverless Vector Store (ConcurrentHashMap 768d)</text>
+
+    <!-- ============================================================
+         LEFT COLUMN: THÀNH PHẦN CỐT LÕI (3 boxes)
+         ============================================================ -->
+    <rect x="64" y="132" width="276" height="44" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="202" y="150" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">Thành Phần Kiến Trúc</text>
+    <text x="202" y="166" font-size="10.5" text-anchor="middle" fill="#475569">(Core Layer Components)</text>
+
+    <!-- Left Tier 1 -->
+    <rect x="64" y="176" width="276" height="150" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="82" y="210" font-size="11.5" font-weight="700" fill="#0f766e">1. PC / Laptop Client SPA</text>
+    <text x="82" y="232" font-size="11" fill="#334155">• React Router v6 &amp; Context API</text>
+    <text x="82" y="254" font-size="11" fill="#334155">• Axios Interceptor (JWT + CSRF)</text>
+    <text x="82" y="276" font-size="11" fill="#334155">• Smart Dual-Mode API Fallback</text>
+    <text x="82" y="298" font-size="11" fill="#334155">• Admin Portal &amp; AI Chatbox UI</text>
+
+    <!-- Left Tier 2 -->
+    <rect x="64" y="326" width="276" height="154" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="82" y="360" font-size="11.5" font-weight="700" fill="#0369a1">2. Gateway &amp; Core Services</text>
+    <text x="82" y="382" font-size="11" fill="#334155">• RateLimitingFilter (Sliding IP)</text>
+    <text x="82" y="404" font-size="11" fill="#334155">• Controllers (Tour, Order, B2B, AI)</text>
+    <text x="82" y="426" font-size="11" fill="#334155">• OrderService &amp; B2BService</text>
+    <text x="82" y="448" font-size="11" fill="#334155">• GlobalExceptionHandler (JSON)</text>
+
+    <!-- Left Tier 3 -->
+    <rect x="64" y="480" width="276" height="182" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="82" y="516" font-size="11.5" font-weight="700" fill="#1d4ed8">3. Repositories &amp; Storage</text>
+    <text x="82" y="538" font-size="11" fill="#334155">• JPA Repositories &amp; Specification</text>
+    <text x="82" y="560" font-size="11" fill="#334155">• HikariCP Connection Pool</text>
+    <text x="82" y="582" font-size="11" fill="#334155">• MariaDB 3NF (Foreign Keys)</text>
+    <text x="82" y="604" font-size="11" fill="#334155">• Real-time Event Vector Indexer</text>
+
+    <!-- ============================================================
+         RIGHT COLUMN: TRỌNG TÂM KỸ THUẬT (3 boxes)
+         ============================================================ -->
+    <rect x="980" y="132" width="276" height="44" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="1118" y="150" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">Trọng Tâm Kỹ Thuật</text>
+    <text x="1118" y="166" font-size="10.5" text-anchor="middle" fill="#475569">(Technical &amp; Business Focus)</text>
+
+    <!-- Right Tier 1 -->
+    <rect x="980" y="176" width="276" height="150" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="998" y="210" font-size="11.5" font-weight="700" fill="#0f766e">Trải nghiệm OTA Traveloka 2026</text>
+    <text x="998" y="232" font-size="11" fill="#334155">• Bento Mosaic Gallery + Video 4K</text>
+    <text x="998" y="254" font-size="11" fill="#334155">• Interactive Day Stepper Lịch trình</text>
+    <text x="998" y="276" font-size="11" fill="#334155">• Xếp tầng dọc giá &amp; Shimmer Load</text>
+    <text x="998" y="298" font-size="11" fill="#334155">• 0ms Fallback khi Backend Offline</text>
+
+    <!-- Right Tier 2 -->
+    <rect x="980" y="326" width="276" height="154" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="998" y="360" font-size="11.5" font-weight="700" fill="#0369a1">An toàn Giao dịch &amp; Trí tuệ AI</text>
+    <text x="998" y="382" font-size="11" fill="#334155">• Chống Overselling (FOR UPDATE)</text>
+    <text x="998" y="404" font-size="11" fill="#334155">• Safe Delete bảo toàn lịch sử đơn</text>
+    <text x="998" y="426" font-size="11" fill="#334155">• Chiết khấu đoàn B2B bậc thang</text>
+    <text x="998" y="448" font-size="11" fill="#334155">• RAG 3 giai đoạn &amp; Geo Guards</text>
+
+    <!-- Right Tier 3 -->
+    <rect x="980" y="480" width="276" height="182" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="998" y="516" font-size="11.5" font-weight="700" fill="#1d4ed8">Hiệu năng &amp; Toàn vẹn Dữ liệu</text>
+    <text x="998" y="538" font-size="11" fill="#334155">• Triệt tiêu N+1 Query (-90% SQL)</text>
+    <text x="998" y="560" font-size="11" fill="#334155">• Truy vấn Vector O(N·d) &lt; 1.5ms</text>
+    <text x="998" y="582" font-size="11" fill="#334155">• BCrypt 10 vòng &amp; PII Redaction</text>
+    <text x="998" y="604" font-size="11" fill="#334155">• 15/15 TDD + 99/99 E2E PASS</text>
+
+    <!-- ============================================================
+         HORIZONTAL ARROWS CONNECTING LEFT -> PYRAMID -> RIGHT
+         ============================================================ -->
+    <!-- Tier 1 arrows -->
+    <line x1="340" y1="252" x2="604" y2="252" stroke="#334155" stroke-width="1.1" marker-end="url(#arr-b)"/>
+    <line x1="716" y1="252" x2="972" y2="252" stroke="#334155" stroke-width="1.1" marker-end="url(#arr-b)"/>
+
+    <!-- Tier 2 arrows -->
+    <line x1="340" y1="402" x2="516" y2="402" stroke="#334155" stroke-width="1.1" marker-end="url(#arr-b)"/>
+    <line x1="804" y1="402" x2="972" y2="402" stroke="#334155" stroke-width="1.1" marker-end="url(#arr-b)"/>
+
+    <!-- Tier 3 arrows -->
+    <line x1="340" y1="564" x2="420" y2="564" stroke="#334155" stroke-width="1.1" marker-end="url(#arr-b)"/>
+    <line x1="900" y1="564" x2="972" y2="564" stroke="#334155" stroke-width="1.1" marker-end="url(#arr-b)"/>
+
+    <!-- ============================================================
+         BOTTOM EXTERNAL INTEGRATIONS (4 dark blue boxes with upward arrows)
+         ============================================================ -->
+    <g fill="#2b579a">
+      <polygon points="416,684 428,684 422,672"/>
+      <rect x="352" y="684" width="140" height="36" rx="3"/>
+
+      <polygon points="574,684 586,684 580,672"/>
+      <rect x="510" y="684" width="140" height="36" rx="3"/>
+
+      <polygon points="734,684 746,684 740,672"/>
+      <rect x="670" y="684" width="140" height="36" rx="3"/>
+
+      <polygon points="892,684 904,684 898,672"/>
+      <rect x="828" y="684" width="140" height="36" rx="3"/>
+    </g>
+    <g fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">
+      <text x="422" y="706">Google Gemini 1.5 AI</text>
+      <text x="580" y="706">VietQR / VNPay</text>
+      <text x="740" y="706">Email OTP (SMTP)</text>
+      <text x="898" y="706">40 Real OTA Tours</text>
+    </g>
+
+    <!-- LEGEND -->
+    <circle cx="480" cy="748" r="6" fill="#cbd5e1"/>
+    <text x="494" y="752" font-size="11" fill="#334155">Thành phần Nội tại (Internal Architecture)</text>
+    <circle cx="750" cy="748" r="6" fill="#2b579a"/>
+    <text x="764" y="752" font-size="11" fill="#334155">Tác nhân &amp; Dịch vụ Tích hợp Ngoài (External Factors)</text>
+  </svg>
+</body>
+</html>
+

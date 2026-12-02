@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hình 3.15 · Giao diện Chi tiết Tour Đa Cột — Du Lịch Việt</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif; background: #e9ecef; color: #14171a;
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    }
+    .caption { font-size: 13px; font-weight: 700; color: #2d3339; margin-bottom: 12px; }
+    .browser { width: 1200px; background: #faf8f5; border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; box-shadow: 0 20px 50px rgba(15,23,42,0.14); }
+    .chrome-bar { height: 40px; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; padding: 0 16px; gap: 14px; }
+    .dots { display: flex; gap: 7px; } .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot.r { background: #ef4444; } .dot.y { background: #f59e0b; } .dot.g { background: #10b981; }
+    .url-bar { flex: 1; max-width: 520px; height: 26px; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; display: flex; align-items: center; padding: 0 14px; font-size: 12px; color: #475569; }
+    .navbar { height: 58px; background: #fff; border-bottom: 1px solid #ede9e3; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; }
+    .brand { font-weight: 800; font-size: 16px; color: #0194f3; }
+    .crumb { font-size: 12.5px; color: #5e6670; }
+    .main { padding: 24px 40px 32px; }
+    .title-row { margin-bottom: 16px; }
+    .title-row h1 { font-family: 'Playfair Display', serif; font-size: 24px; color: #14171a; margin-bottom: 6px; }
+    .meta { display: flex; gap: 16px; font-size: 12.5px; color: #475569; font-weight: 500; }
+    /* Bento Gallery */
+    .bento { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 105px 105px; gap: 10px; margin-bottom: 24px; }
+    .bento-main { grid-row: 1 / 3; border-radius: 12px; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    .bento-sub { border-radius: 10px; background: #cbd5e1; padding: 10px; color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: flex-end; }
+    .bento-sub.s1 { background: linear-gradient(135deg, #0f766e, #14b8a6); }
+    .bento-sub.s2 { background: linear-gradient(135deg, #1d4ed8, #60a5fa); }
+    .bento-sub.s3 { background: linear-gradient(135deg, #b45309, #f59e0b); }
+    .bento-sub.s4 { background: linear-gradient(135deg, #334155, #64748b); }
+    /* Two column split */
+    .split { display: grid; grid-template-columns: 1.65fr 1fr; gap: 24px; align-items: start; }
+    .panel { background: #fff; border: 1px solid #ede9e3; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+    .panel-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .stepper { display: flex; gap: 8px; margin-bottom: 14px; }
+    .step-btn { padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; }
+    .step-btn.active { background: #0194f3; color: #fff; border-color: #0194f3; }
+    .timeline-item { padding: 8px 0; border-left: 2px solid #0194f3; padding-left: 12px; margin-left: 6px; font-size: 12.5px; color: #2d3339; line-height: 1.5; }
+    .ai-tailor { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 14px 16px; }
+    .ai-tailor-title { font-size: 12.5px; font-weight: 700; color: #1d4ed8; margin-bottom: 8px; }
+    .ai-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .ai-chip { font-size: 11px; padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid #93c5fd; color: #1e40af; font-weight: 600; }
+    .ai-chip.active { background: #1d4ed8; color: #fff; }
+    /* Booking Card */
+    .booking-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 22px; box-shadow: 0 10px 28px rgba(15,23,42,0.08); }
+    .price-box { margin-bottom: 14px; }
+    .price-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #5e6670; }
+    .price-big { font-size: 24px; font-weight: 800; color: #ff5e1f; }
+    .price-per { font-size: 12px; color: #5e6670; }
+    .seat-badge { background: #d1fae5; color: #065f46; font-size: 11.5px; font-weight: 700; padding: 6px 12px; border-radius: 8px; margin-bottom: 14px; display: inline-block; }
+    .qty-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 12px; font-size: 13px; }
+    .b2b-alert { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; border-radius: 10px; padding: 10px 12px; font-size: 12px; font-weight: 600; margin-bottom: 14px; }
+    .total-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; padding: 10px 0; border-top: 1px solid #f1f5f9; margin-bottom: 14px; }
+    .btn-order { width: 100%; background: #ff5e1f; color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .btn-cart { width: 100%; background: #fff; color: #0194f3; border: 1.5px solid #0194f3; border-radius: 10px; padding: 10px; font-size: 13px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="caption">Hình 3.15: Giao diện Chi tiết tour đa cột trên PC/Laptop (Bento Gallery, Day Stepper &amp; Bảng giá)</div>
+  <div class="browser">
+    <div class="chrome-bar">
+      <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+      <div class="url-bar">https://dulichviet.vn/tours/1</div>
+    </div>
+    <header class="navbar">
+      <div class="brand">DU LỊCH VIỆT</div>
+      <div class="crumb">Trang chủ &gt; Biển Đảo &gt; Phú Quốc 3N2Đ Thị Trấn Hoàng Hôn</div>
+      <div style="font-size:12.5px;font-weight:600;color:#0194f3;">Nguyễn Văn An (Customer)</div>
+    </header>
+    <main class="main">
+      <div class="title-row">
+        <h1>Phú Quốc 3N2Đ: Thị Trấn Hoàng Hôn – Cáp Treo Hòn Thơm – Cano 3 Đảo</h1>
+        <div class="meta">
+          <span>★ 4.9 (148 đánh giá)</span>
+          <span>• Khởi hành: TP. Hồ Chí Minh</span>
+          <span>• Phương tiện: Vietnam Airlines</span>
+          <span>• Khách sạn 4 sao biển</span>
+        </div>
+      </div>
+
+      <div class="bento">
+        <div class="bento-main">
+          <span style="background:rgba(15,23,42,0.65);padding:4px 10px;border-radius:999px;font-size:11px;width:fit-content;">Video 4K Trải Nghiệm</span>
+          <span style="font-size:13px;font-weight:700;">Bento Mosaic Gallery · 12 Ảnh HD</span>
+        </div>
+        <div class="bento-sub s1">Cáp treo Hòn Thơm</div>
+        <div class="bento-sub s2">Cano 3 Đảo Nam Phú Quốc</div>
+        <div class="bento-sub s3">Sunset Town &amp; Cầu Hôn</div>
+        <div class="bento-sub s4">+8 ảnh khác (Lightbox)</div>
+      </div>
+
+      <div class="split">
+        <div>
+          <div class="panel">
+            <div class="panel-title">
+              <span>Lịch trình chi tiết theo ngày (Day Stepper)</span>
+              <span style="font-size:11.5px;color:#0194f3;font-weight:600;">3 Ngày 2 Đêm</span>
+            </div>
+            <div class="stepper">
+              <div class="step-btn active">Ngày 1: TP.HCM – Grand World</div>
+              <div class="step-btn">Ngày 2: Cano 3 Đảo – Hòn Thơm</div>
+              <div class="step-btn">Ngày 3: Chợ Dương Đông</div>
+            </div>
+            <div class="timeline-item"><strong>07:00 Sáng:</strong> Đón khách tại Sân bay Tân Sơn Nhất bay đi Phú Quốc. Dùng bữa trưa đặc sản Gỏi cá trích.</div>
+            <div class="timeline-item"><strong>14:00 Chiều:</strong> Nhận phòng resort 4 sao sát biển. Tham quan Dinh Cậu, Thị Trấn Hoàng Hôn &amp; Cầu Hôn.</div>
+            <div class="timeline-item"><strong>19:30 Tối:</strong> Xem show nhạc nước Grand World &amp; tự do khám phá chợ đêm Phú Quốc.</div>
+          </div>
+          <div class="ai-tailor">
+            <div class="ai-tailor-title">AI Smart Itinerary Tailor (Google Gemini) — Gợi ý theo đối tượng</div>
+            <div class="ai-chips">
+              <span class="ai-chip active">Gia đình có trẻ nhỏ</span>
+              <span class="ai-chip">Cặp đôi check-in</span>
+              <span class="ai-chip">Ẩm thực &amp; Văn hóa</span>
+              <span class="ai-chip">Doanh nghiệp Team Building</span>
+            </div>
+            <p style="font-size:12px;color:#1e3a8a;">Ưu tiên khung giờ cáp treo 09:00 để tránh nắng gắt, chuẩn bị áo khoác nhẹ cho bé khi đi cano buổi chiều.</p>
+          </div>
+        </div>
+
+        <aside class="booking-card">
+          <div class="price-box">
+            <div class="price-label">Giá tour trọn gói</div>
+            <div class="price-big">5.490.000 ₫</div>
+            <div class="price-per">/ khách (đã gồm vé máy bay &amp; KS 4*)</div>
+          </div>
+          <div class="seat-badge">Còn nhận: 18 chỗ trống</div>
+          <div class="qty-row">
+            <span>Ngày khởi hành</span>
+            <strong>25/10/2026</strong>
+          </div>
+          <div class="qty-row">
+            <span>Số lượng khách (Đoàn B2B)</span>
+            <strong>[ - ]  12 khách  [ + ]</strong>
+          </div>
+          <div class="b2b-alert">Ưu đãi đoàn B2B (10–19 khách): Giảm 5% (-3.294.000 ₫)</div>
+          <div class="total-row">
+            <span>Tổng tạm tính:</span>
+            <span style="font-size:18px;color:#ff5e1f;">62.586.000 ₫</span>
+          </div>
+          <button class="btn-order">Đặt Tour Ngay</button>
+          <button class="btn-cart">Thêm Vào Giỏ Hàng</button>
+        </aside>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
+

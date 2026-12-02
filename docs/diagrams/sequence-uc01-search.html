@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UC01 · Sequence Diagram — Tra cứu &amp; Lọc Tour Đa Tiêu Chí</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, Helvetica, sans-serif; background: #ffffff; color: #000000; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+    h2 { font-size: 16px; font-weight: 700; margin-bottom: 16px; text-align: center; }
+    svg { max-width: 1060px; width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <h2>Hình 3.3: Sơ đồ Sequence quy trình Tra cứu &amp; Lọc tour đa tiêu chí (UC01)</h2>
+  <svg viewBox="0 0 1040 530" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="rr-sync" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <polygon points="0 0, 10 4, 0 8" fill="#800000"/>
+      </marker>
+      <marker id="rr-ret" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <polyline points="0 0, 9 4, 0 8" fill="none" stroke="#800000" stroke-width="1.2"/>
+      </marker>
+    </defs>
+
+    <rect width="100%" height="100%" fill="#ffffff"/>
+
+    <!-- Lifelines -->
+    <line x1="90" y1="112" x2="90" y2="500" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+    <line x1="295" y1="100" x2="295" y2="500" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+    <line x1="515" y1="100" x2="515" y2="500" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+    <line x1="735" y1="100" x2="735" y2="500" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+    <line x1="945" y1="100" x2="945" y2="500" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+
+    <!-- Stick Figure Actor: Guest -->
+    <circle cx="90" cy="34" r="11" fill="#ffffcc" stroke="#800000" stroke-width="1.3"/>
+    <line x1="90" y1="45" x2="90" y2="70" stroke="#800000" stroke-width="1.3"/>
+    <line x1="72" y1="54" x2="108" y2="54" stroke="#800000" stroke-width="1.3"/>
+    <line x1="90" y1="70" x2="74" y2="88" stroke="#800000" stroke-width="1.3"/>
+    <line x1="90" y1="70" x2="106" y2="88" stroke="#800000" stroke-width="1.3"/>
+    <text x="90" y="106" font-size="12" text-anchor="middle" text-decoration="underline">: Guest</text>
+
+    <!-- Object Boxes (#ffffcc fill, #800000 border) -->
+    <rect x="230" y="56" width="130" height="44" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
+    <text x="295" y="83" font-size="12" text-anchor="middle" text-decoration="underline">: React SPA</text>
+
+    <rect x="445" y="56" width="140" height="44" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
+    <text x="515" y="83" font-size="12" text-anchor="middle" text-decoration="underline">: TourController</text>
+
+    <rect x="665" y="56" width="140" height="44" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
+    <text x="735" y="83" font-size="12" text-anchor="middle" text-decoration="underline">: TourService</text>
+
+    <rect x="880" y="56" width="130" height="44" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
+    <text x="945" y="83" font-size="12" text-anchor="middle" text-decoration="underline">: MariaDB</text>
+
+    <!-- Activation Bars -->
+    <rect x="288" y="148" width="14" height="320" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
+    <rect x="508" y="190" width="14" height="200" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
+    <rect x="728" y="232" width="14" height="116" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
+    <rect x="938" y="274" width="14" height="40" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
+    <!-- Nested self-call activation -->
+    <rect x="296" y="418" width="14" height="32" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
+
+    <!-- Messages -->
+    <line x1="90" y1="148" x2="288" y2="148" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
+    <text x="189" y="141" font-size="11" text-anchor="middle">1 : filterTours(keyword, price)</text>
+
+    <line x1="302" y1="190" x2="508" y2="190" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
+    <text x="405" y="183" font-size="11" text-anchor="middle">2 : GET /api/tours/search</text>
+
+    <line x1="522" y1="232" x2="728" y2="232" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
+    <text x="625" y="225" font-size="11" text-anchor="middle">3 : searchTours(spec, page)</text>
+
+    <line x1="742" y1="274" x2="938" y2="274" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
+    <text x="840" y="267" font-size="11" text-anchor="middle">4 : SELECT * FROM tours</text>
+
+    <line x1="938" y1="314" x2="742" y2="314" stroke="#800000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rr-ret)"/>
+    <text x="840" y="330" font-size="11" text-anchor="middle">5 : List&lt;Tour&gt;</text>
+
+    <line x1="728" y1="348" x2="522" y2="348" stroke="#800000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rr-ret)"/>
+    <text x="625" y="364" font-size="11" text-anchor="middle">6 : Page&lt;TourDto&gt;</text>
+
+    <line x1="508" y1="390" x2="302" y2="390" stroke="#800000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rr-ret)"/>
+    <text x="405" y="406" font-size="11" text-anchor="middle">7 : HTTP 200 OK (JSON)</text>
+
+    <!-- Self call -->
+    <polyline points="302,410 342,410 342,434 310,434" fill="none" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
+    <text x="348" y="426" font-size="11">8 : renderTourList()</text>
+
+    <line x1="288" y1="468" x2="90" y2="468" stroke="#800000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rr-ret)"/>
+    <text x="189" y="484" font-size="11" text-anchor="middle">9</text>
+  </svg>
+</body>
+</html>

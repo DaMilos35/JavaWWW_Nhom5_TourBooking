@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UC02 · Activity Diagram — Đặt Tour Đoàn B2B &amp; Chiết Khấu Bậc Thang</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, Helvetica, sans-serif; background: #ffffff; color: #000000; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+    h2 { font-size: 16px; font-weight: 700; margin-bottom: 16px; text-align: center; }
+    svg { max-width: 1000px; width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <h2>Hình 3.4: Sơ đồ Activity quy trình Đặt tour đoàn B2B và Tính chiết khấu bậc thang (UC02)</h2>
+  <svg viewBox="0 0 960 660" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="act-arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <polyline points="0 0, 9 4, 0 8" fill="none" stroke="#000000" stroke-width="1.2"/>
+      </marker>
+    </defs>
+
+    <rect width="100%" height="100%" fill="#ffffff"/>
+
+    <!-- SWIMLANES -->
+    <rect x="30" y="20" width="900" height="620" fill="none" stroke="#000000" stroke-width="1.5"/>
+    <line x1="30" y1="50" x2="930" y2="50" stroke="#000000" stroke-width="1.5"/>
+    <line x1="255" y1="20" x2="255" y2="640" stroke="#000000" stroke-width="1.5"/>
+    <line x1="480" y1="20" x2="480" y2="640" stroke="#000000" stroke-width="1.5"/>
+    <line x1="705" y1="20" x2="705" y2="640" stroke="#000000" stroke-width="1.5"/>
+
+    <text x="142.5" y="40" font-size="12" font-weight="700" text-anchor="middle">B2B Customer</text>
+    <text x="367.5" y="40" font-size="12" font-weight="700" text-anchor="middle">React Checkout</text>
+    <text x="592.5" y="40" font-size="12" font-weight="700" text-anchor="middle">OrderService</text>
+    <text x="817.5" y="40" font-size="12" font-weight="700" text-anchor="middle">MariaDB (@Lock)</text>
+
+    <!-- FLOWS -->
+    <line x1="142.5" y1="98" x2="142.5" y2="124" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <line x1="222.5" y1="150" x2="287.5" y2="150" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <line x1="367.5" y1="176" x2="367.5" y2="210" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+
+    <!-- Decision: Qty >= 10? -->
+    <line x1="367.5" y1="250" x2="367.5" y2="290" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <text x="375" y="274" font-size="11">10–19 (5%) / &gt;=20 (10%)</text>
+    <polyline points="347.5,230 272,230 272,380 287.5,380" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <text x="292" y="224" font-size="11">&lt; 10 (0%)</text>
+
+    <line x1="367.5" y1="342" x2="367.5" y2="358" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <!-- Submit order -> Backend -->
+    <line x1="447.5" y1="384" x2="512.5" y2="384" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <!-- Backend -> DB Lock -->
+    <line x1="672.5" y1="384" x2="737.5" y2="384" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <!-- DB Lock -> Decision Seats -->
+    <polyline points="817.5,410 817.5,465 612.5,465" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+
+    <!-- Decision Seats: [Đủ chỗ] -> Update DB -->
+    <polyline points="592.5,485 592.5,535 737.5,535" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <text x="600" y="514" font-size="11">Đủ chỗ</text>
+    <line x1="817.5" y1="561" x2="817.5" y2="582" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+
+    <!-- Decision Seats: [Không đủ] -> Rollback -->
+    <line x1="572.5" y1="465" x2="447.5" y2="465" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+    <text x="498" y="458" font-size="11">Không đủ</text>
+    <line x1="367.5" y1="491" x2="367.5" y2="582" stroke="#000000" stroke-width="1.1" marker-end="url(#act-arr)"/>
+
+    <!-- INITIAL -->
+    <circle cx="142.5" cy="86" r="12" fill="#000000"/>
+
+    <!-- ACTIONS -->
+    <rect x="62.5" y="124" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="142.5" y="146" font-size="11" text-anchor="middle">Chọn tour &amp; Nhập</text>
+    <text x="142.5" y="161" font-size="11" text-anchor="middle">số lượng khách, VAT</text>
+
+    <rect x="287.5" y="124" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="367.5" y="146" font-size="11" text-anchor="middle">Kiểm tra</text>
+    <text x="367.5" y="161" font-size="11" text-anchor="middle">số lượng đoàn B2B</text>
+
+    <polygon points="367.5,210 387.5,230 367.5,250 347.5,230" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+
+    <rect x="287.5" y="290" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="367.5" y="312" font-size="11" text-anchor="middle">Áp dụng chiết khấu</text>
+    <text x="367.5" y="327" font-size="11" text-anchor="middle">bậc thang (5% / 10%)</text>
+
+    <rect x="287.5" y="358" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="367.5" y="380" font-size="11" text-anchor="middle">Gửi POST /api/orders</text>
+    <text x="367.5" y="395" font-size="11" text-anchor="middle">xác nhận đặt tour</text>
+
+    <rect x="512.5" y="358" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="592.5" y="380" font-size="11" text-anchor="middle">Kích hoạt giao dịch</text>
+    <text x="592.5" y="395" font-size="11" text-anchor="middle">@Transactional</text>
+
+    <rect x="737.5" y="358" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="817.5" y="380" font-size="11" text-anchor="middle">SELECT * FOR UPDATE</text>
+    <text x="817.5" y="395" font-size="11" text-anchor="middle">Khóa bản ghi Tour</text>
+
+    <polygon points="592.5,445 612.5,465 592.5,485 572.5,465" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="618" y="458" font-size="11">Còn đủ chỗ?</text>
+
+    <rect x="287.5" y="439" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="367.5" y="461" font-size="11" text-anchor="middle">Báo lỗi hết chỗ &amp;</text>
+    <text x="367.5" y="476" font-size="11" text-anchor="middle">Rollback giao dịch</text>
+
+    <rect x="737.5" y="509" width="160" height="52" rx="14" fill="#85d3f2" stroke="#000000" stroke-width="1.1"/>
+    <text x="817.5" y="531" font-size="11" text-anchor="middle">Trừ chỗ nguyên tử &amp;</text>
+    <text x="817.5" y="546" font-size="11" text-anchor="middle">Lưu Orders, VAT</text>
+
+    <!-- FINALS -->
+    <circle cx="367.5" cy="596" r="14" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+    <circle cx="367.5" cy="596" r="9" fill="#000000"/>
+    <text x="367.5" y="626" font-size="11" text-anchor="middle">Đặt tour thất bại</text>
+
+    <circle cx="817.5" cy="596" r="14" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+    <circle cx="817.5" cy="596" r="9" fill="#000000"/>
+    <text x="817.5" y="626" font-size="11" text-anchor="middle">Xuất hóa đơn VAT</text>
+  </svg>
+</body>
+</html>

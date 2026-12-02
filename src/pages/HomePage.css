@@ -21,9 +21,7 @@
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: 
-    radial-gradient(ellipse at 50% 20%, rgba(1, 148, 243, 0.18) 0%, transparent 65%),
-    linear-gradient(180deg, rgba(11, 15, 25, 0.45) 0%, rgba(11, 15, 25, 0.84) 75%, var(--bg-main, #faf8f5) 100%);
+  background: linear-gradient(180deg, rgba(11, 15, 25, 0.42) 0%, rgba(11, 15, 25, 0.78) 76%, var(--bg-main, #faf8f5) 100%);
   z-index: 1;
 }
 
@@ -40,37 +38,32 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 23, 42, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #f8f6f0;
-  padding: 6px 18px;
+  padding: 6px 16px;
   border-radius: 9999px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  margin-bottom: 22px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  margin-bottom: 20px;
 }
 
 .live-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #10b981;
-  box-shadow: 0 0 8px #10b981;
 }
 
 .hero-title {
   color: #ffffff !important;
-  font-size: clamp(2.4rem, 4.5vw, 3.8rem);
-  font-weight: 800;
-  line-height: 1.2;
-  margin-bottom: 18px;
-  letter-spacing: -0.01em;
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  font-size: clamp(2.4rem, 4.5vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.18;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.30);
 }
 
 .hero-editorial-title {
@@ -141,23 +134,22 @@
 }
 
 .search-tab-btn.ai-tab.active {
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(124, 58, 237, 0.2)), var(--bg-surface, #1e293b);
-  border-color: rgba(124, 58, 237, 0.4);
-  color: #c084fc;
+  background: #ffffff;
+  border-color: rgba(1, 148, 243, 0.35);
+  color: #0194f3;
 }
 
 .ai-icon-sparkle {
-  color: #c084fc;
+  color: #0194f3;
 }
 
 .tab-pill-badge {
-  background: linear-gradient(135deg, #ec4899, #8b5cf6);
-  color: #fff;
-  font-size: 0.65rem;
-  font-weight: 800;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 0.7rem;
+  font-weight: 600;
   padding: 2px 6px;
-  border-radius: 8px;
-  letter-spacing: 0.5px;
+  border-radius: 6px;
 }
 
 /* Floating Luxury Capsule Search Widget */
@@ -245,7 +237,7 @@
 .btn-search-massive {
   background: #14171a;
   color: #ffffff;
-  padding: 13px 26px;
+  padding: 12px 24px;
   border-radius: 9999px;
   font-size: 0.92rem;
   font-weight: 600;
@@ -254,8 +246,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  transition: background-color 0.2s ease;
   white-space: nowrap;
 }
 
