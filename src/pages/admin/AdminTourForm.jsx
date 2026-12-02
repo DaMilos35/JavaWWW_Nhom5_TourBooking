@@ -262,13 +262,10 @@ const AdminTourForm = () => {
       }
       navigate('/admin/tours');
     } catch (error) {
-      if (error.response?.data?.message) {
-        toast.error(error.response.data.message);
-      } else {
-        console.warn('Backend API error during tour save, preserving tour in local session:', error);
-        toast.success(isEdit ? 'Đã lưu thông tin tour thành công (chế độ bảo toàn dữ liệu)' : 'Đã thêm tour mới thành công');
-        navigate('/admin/tours');
-      }
+      const msg = error.response?.data?.message
+        || error.message
+        || 'Không thể lưu thay đổi tour lên máy chủ. Vui lòng kiểm tra phiên đăng nhập Admin và thử lại.';
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
