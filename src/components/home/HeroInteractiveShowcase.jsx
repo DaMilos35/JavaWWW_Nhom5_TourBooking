@@ -8,6 +8,11 @@ import { VIETNAM_34_PROVINCES } from '../../utils/vietnam34Provinces';
 
 const QUICK_PIN_IDS = ['hanoi', 'laocai', 'quangninh', 'ninhbinh', 'hue', 'danang', 'khanhhoa', 'lamdong', 'hcm', 'cantho', 'angiang', 'camau'];
 
+const ISLAND_SPOTS = [
+  { id: 'hoangsa', name: 'Quần đảo Hoàng Sa', keyword: 'Hoàng Sa', region: 'Biển Đông' },
+  { id: 'truongsa', name: 'Quần đảo Trường Sa', keyword: 'Trường Sa', region: 'Biển Đông' },
+];
+
 /**
  * Khối Bản đồ Tuyến Điểm Đến Tương Tác + Carousel Tour/Resort Nổi Bật (phong cách OTA)
  */
@@ -22,11 +27,18 @@ export default function HeroInteractiveShowcase({ tours = [], onQuickView }) {
   const featuredTours = useMemo(() => {
     if (!Array.isArray(tours) || tours.length === 0) return [];
     const kw = activeTarget.keyword.toLowerCase();
-    const matched = tours.filter((t) =>
-      `${t.name || ''} ${t.departureLocation || ''} ${t.description || ''}`.toLowerCase().includes(kw)
+    const isIntl = mapTab === 'intl';
+    const pool = isIntl
+      ? tours.filter((t) => Number(t.categoryId || t.category?.id) === 8)
+      : tours.filter((t) => Number(t.categoryId || t.category?.id) !== 8);
+
+    const searchPool = pool.length > 0 ? pool : tours;
+    const matched = searchPool.filter((t) =>
+      `${t.name || t.tourName || ''} ${t.departureLocation || ''} ${t.description || ''}`.toLowerCase().includes(kw)
     );
-    return (matched.length > 0 ? matched : tours).slice(0, 5);
-  }, [tours, activeTarget]);
+    if (matched.length > 0) return matched.slice(0, 5);
+    return searchPool.slice(0, 5);
+  }, [tours, activeTarget, mapTab]);
 
   const currentTour = featuredTours[slideIdx % Math.max(1, featuredTours.length)] || null;
   const formatPrice = (v) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(v || 0));
@@ -143,6 +155,28 @@ export default function HeroInteractiveShowcase({ tours = [], onQuickView }) {
                       }}
                     >
                       {spot.name.replace('TP. ', '')}
+                    </button>
+                  );
+                })}
+                {ISLAND_SPOTS.map((spot) => {
+                  const active = spot.id === selectedSpot.id;
+                  return (
+                    <button
+                      key={spot.id}
+                      type="button"
+                      onClick={() => { setSelectedSpot(spot); setSlideIdx(0); }}
+                      style={{
+                        border: active ? '1px solid #fde047' : '1px solid rgba(125,211,252,0.45)',
+                        background: active ? '#ff5e1f' : 'rgba(14,165,233,0.2)',
+                        color: '#e0f2fe',
+                        borderRadius: '999px',
+                        padding: '4px 10px',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      🏝 {spot.keyword}
                     </button>
                   );
                 })}
