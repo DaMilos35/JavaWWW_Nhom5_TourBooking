@@ -157,7 +157,10 @@ const AdminTourForm = () => {
         imageUrl: tour.imageUrl || '',
         availableSeats: tour.availableSeats ?? 0,
         startDate: tour.startDate || '',
-        endDate: tour.endDate || '',
+        endDate:
+          tour.startDate && tour.endDate && String(tour.endDate) < String(tour.startDate)
+            ? computeEndDate(tour.startDate, tour.duration)
+            : (tour.endDate || ''),
         rating: tour.rating ?? '',
         status: tour.status || 'ACTIVE',
         highlights: formatListForInput(tour.highlights),
@@ -173,9 +176,25 @@ const AdminTourForm = () => {
     }
   };
 
+  const computeEndDate = (startStr, durationVal) => {
+    if (!startStr) return '';
+    const [y, m, d] = String(startStr).split('-').map(Number);
+    if (!y || !m || !d) return '';
+    const offset = Math.max((parseInt(durationVal, 10) || 1) - 1, 0);
+    const dt = new Date(y, m - 1, d + offset);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData(prev => {
+      const next = { ...prev, [name]: value };
+      if (name === 'startDate' && value && (!prev.endDate || prev.endDate < value)) {
+        next.endDate = computeEndDate(value, prev.duration);
+      }
+      return next;
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -501,6 +520,7 @@ const AdminTourForm = () => {
               <input 
                 type="date" 
                 name="endDate" 
+                min={formData.startDate || undefined}
                 value={formData.endDate} 
                 onChange={handleChange} 
                 style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.95rem' }}
