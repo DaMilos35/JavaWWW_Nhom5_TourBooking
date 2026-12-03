@@ -10,6 +10,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import api, { orderApi } from '../api/axiosConfig';
 import { b2bEcosystemStore } from '../utils/b2bEcosystemStore';
+import { downloadCsv, formatCsvDate, formatCsvDateTime, formatCsvMoney } from '../utils/csvExport';
 import './admin/AdminLayout.css';
 import './admin/AdminB2B.css';
 import './B2BPortal.css';
@@ -180,22 +181,169 @@ const B2BPortalPage = () => {
   };
 
   const exportCsv = () => {
-    const headers = ['Ma_Hop_Dong', 'Tuyen_Tour', 'So_Khach', 'Tong_Tien', 'Trang_Thai'];
-    const rows = orders.map((o) => [
-      o.orderCode || `HD-${o.id}`,
-      (o.details?.[0]?.tourName || 'Tour B2B').replace(/,/g, ' '),
-      (o.details || []).reduce((s, d) => s + (d.quantity || 0), 0),
-      o.totalAmount || 0,
-      o.status,
-    ]);
-    const csv = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `B2B_Orders_${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    if (activeSection === 'mice') {
+      const miceStatusLabel = (s) => ({
+        PENDING: 'Chờ báo giá',
+        SUBMITTED: 'Chờ báo giá',
+        QUOTED: 'Đã gửi báo giá',
+        ACCEPTED: 'Đã chốt đoàn',
+        REJECTED: 'Từ chối',
+      }[String(s || '').toUpperCase()] || s || 'Chờ báo giá');
+
+      const totalGuests = rfqs.reduce((sum, r) => sum + Number(r.guestCount || 0), 0);
+      const totalQuoted = rfqs.reduce((sum, r) => sum + Number(r.quotedPrice || 0), 0);
+
+      downloadCsv({
+        filename: `Yeu_Cau_MICE_${todayIso}.csv`,
+        headers: [
+          'STT',
+          'Mã Yêu Cầu',
+          'Doanh Nghiệp',
+          'Điểm Đến',
+          'Ngày Khởi Hành',
+          'Số Khách',
+          'Ngân Sách/Khách (VNĐ)',
+          'Báo Giá Trọn Gói (VNĐ)',
+          'Đơn Vị Thực Hiện',
+          'Trạng Thái',
+          'Yêu Cầu Chi Tiết',
+        ],
+        rows: rfqs.map((r, idx) => [
+          idx + 1,
+          r.rfqCode || `MICE-${r.id}`,
+          r.companyName || companyInfo.companyName,
+          r.destination || '—',
+          formatCsvDate(r.departureDate),
+          Number(r.guestCount || 0),
+          formatCsvMoney(r.budgetPerGuest || 0),
+          r.quotedPrice ? formatCsvMoney(r.quotedPrice) : 'Chưa báo giá',
+          r.providerName || 'Chưa phân bổ',
+          miceStatusLabel(r.status),
+          r.requirements || '—',
+        ]),
+        summaryRow: [
+          '',
+          'TỔNG CỘNG',
+          `${rfqs.length} yêu cầu`,
+          '',
+          '',
+          totalGuests,
+          '',
+          formatCsvMoney(totalQuoted),
+          '',
+          '',
+          '',
+        ],
+      });
+      toast.success('Đã xuất đầy đủ bảng yêu cầu MICE ra file CSV!');
+      return;
+    }
+
+    const paymentMethodLabel = (m) => ({
+      VIETQR: 'Chuyển khoản VietQR',
+      VNPAY: 'Cổng thanh toán VNPay',
+      CREDIT_LINE: 'Hạn mức công nợ B2B',
+      CASH: 'Tiền mặt / Văn phòng',
+    }[String(m || '').toUpperCase()] || m || 'Chuyển khoản');
+
+    const paymentStatusLabel = (p) => ({
+      PAID: 'Đã thanh toán đủ',
+      PARTIALLY_PAID: 'Đã đặt cọc 30%',
+      DEPOSIT_PAID: 'Đã đặt cọc 30%',
+      UNPAID: 'Chờ thanh toán',
+      REFUNDED: 'Đã hoàn tiền',
+    }[String(p || '').toUpperCase()] || p || 'Chờ thanh toán');
+
+    let sumGuests = 0;
+    let sumTotal = 0;
+    let sumPaid = 0;
+    let sumRemain = 0;
+
+    const rows = filteredOrders.map((o, idx) => {
+      const details = Array.isArray(o.details) ? o.details : [];
+      const tourNames = details.length > 0
+        ? details.map((d) => d.tourName || 'Gói tour doanh nghiệp').join(' | ')
+        : 'Gói tour doanh nghiệp';
+      const depDates = details.length > 0
+        ? details.map((d) => formatCsvDate(d.departureDate)).join(' | ')
+        : 'Linh hoạt';
+      const qty = details.reduce((s, d) => s + Number(d.quantity || 0), 0);
+      const total = Number(o.totalAmount || 0);
+      const paid = o.paymentStatus === 'PAID'
+        ? total
+        : (o.status === 'DEPOSITED' ? Number(o.depositAmount || Math.round(total * 0.3)) : 0);
+      const remain = o.paymentStatus === 'PAID'
+        ? 0
+        : Number(o.remainingAmount != null ? o.remainingAmount : Math.max(0, total - paid));
+
+      if (o.status !== 'CANCELLED') {
+        sumGuests += qty;
+        sumTotal += total;
+        sumPaid += paid;
+        sumRemain += remain;
+      }
+
+      const statusLabel = STATUS_BADGE[o.status]?.label || o.status || 'Chờ xử lý';
+      return [
+        idx + 1,
+        o.orderCode || `HD-${o.id}`,
+        tourNames,
+        depDates,
+        qty,
+        o.discountPercent > 0 ? `${o.discountPercent}%` : '0%',
+        formatCsvMoney(total),
+        formatCsvMoney(paid),
+        formatCsvMoney(remain),
+        paymentMethodLabel(o.paymentMethod),
+        statusLabel,
+        paymentStatusLabel(o.paymentStatus),
+        o.vatCompanyName || o.companyName || companyInfo.companyName,
+        o.vatTaxCode || o.taxCode || companyInfo.taxCode,
+        formatCsvDateTime(o.orderDate || o.createdAt),
+      ];
+    });
+
+    downloadCsv({
+      filename: `Don_Hang_B2B_${todayIso}.csv`,
+      headers: [
+        'STT',
+        'Mã Hợp Đồng',
+        'Tuyến Tour',
+        'Ngày Khởi Hành',
+        'Số Khách',
+        'Ưu Đãi Đoàn',
+        'Tổng Giá Trị (VNĐ)',
+        'Đã Cọc / Trả (VNĐ)',
+        'Còn Lại (VNĐ)',
+        'Hình Thức Thanh Toán',
+        'Trạng Thái Đơn',
+        'Trạng Thái Thanh Toán',
+        'Đơn Vị Xuất VAT',
+        'Mã Số Thuế',
+        'Ngày Đặt',
+      ],
+      rows,
+      summaryRow: [
+        '',
+        'TỔNG CỘNG',
+        `${filteredOrders.length} hợp đồng`,
+        '',
+        sumGuests,
+        '',
+        formatCsvMoney(sumTotal),
+        formatCsvMoney(sumPaid),
+        formatCsvMoney(sumRemain),
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+      ],
+    });
+    toast.success('Đã xuất đầy đủ bảng đơn hàng B2B ra file CSV!');
   };
 
   const handleLogout = () => {

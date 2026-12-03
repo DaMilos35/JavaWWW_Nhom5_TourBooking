@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { FaHistory, FaFilter, FaDownload, FaSearch, FaUser, FaMapMarkedAlt, FaShoppingCart, FaSignInAlt, FaTags, FaToggleOn, FaEye, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import { downloadCsv, formatCsvDateTime } from '../../utils/csvExport';
 
 // ---- Mock Data (replace with API call when backend ready) ----
 const MOCK_LOGS = [
@@ -46,13 +47,22 @@ const formatTs = (ts) => {
 };
 
 const downloadCSV = (data) => {
-  const headers = ['ID', 'Thời gian', 'Người dùng', 'Vai trò', 'Hành động', 'Đối tượng', 'ID đối tượng', 'Chi tiết', 'IP'];
-  const rows = data.map(r => [r.id, r.timestamp, r.actor, r.role, r.action, r.entity, r.entityId, `"${r.detail}"`, r.ip]);
-  const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url; a.download = `activity-log-${Date.now()}.csv`; a.click();
-  URL.revokeObjectURL(url);
+  downloadCsv({
+    filename: `NhatKy_HoatDong_${new Date().toISOString().slice(0, 10)}.csv`,
+    headers: ['STT', 'Mã Log', 'Thời Gian', 'Người Thực Hiện', 'Vai Trò', 'Hành Động', 'Đối Tượng', 'Mã Đối Tượng', 'Chi Tiết Thao Tác', 'Địa Chỉ IP'],
+    rows: data.map((r, idx) => [
+      idx + 1,
+      r.id,
+      formatCsvDateTime(r.timestamp),
+      r.actor,
+      r.role,
+      r.action,
+      r.entity,
+      r.entityId,
+      r.detail,
+      r.ip,
+    ]),
+  });
 };
 
 export default function AdminActivityLog() {

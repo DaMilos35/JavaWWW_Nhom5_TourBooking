@@ -9,6 +9,7 @@ import FallbackImage from '../../components/common/FallbackImage';
 import { formatTourCode } from '../../utils/contractDispatch';
 import VietnamInteractiveMap from '../../components/common/VietnamInteractiveMap';
 import { resolveTourCoordinates } from '../../utils/vietnam34Provinces';
+import { downloadCsv, formatCsvDate, formatCsvMoney } from '../../utils/csvExport';
 
 const AdminTours = () => {
   const [tours, setTours] = useState([]);
@@ -168,29 +169,25 @@ const AdminTours = () => {
     } catch {
       // Client-side fallback export
       try {
-        const BOM = '\uFEFF';
-        let csvContent = BOM + 'Mã Tour,Tên Tour,Danh Mục,Giá Bán,Giá Gốc,Số Chỗ,Thời Lượng,Điểm Khởi Hành,Trạng Thái\n';
-        tours.forEach(t => {
-          const id = t.id || '';
-          const name = `"${(t.name || t.tourName || '').replace(/"/g, '""')}"`;
-          const cat = `"${(t.category?.name || t.categoryName || 'Du lịch').replace(/"/g, '""')}"`;
-          const price = t.price || 0;
-          const origPrice = t.originalPrice || price;
-          const seats = t.availableSeats || 0;
-          const dur = t.duration || 1;
-          const dep = `"${(t.departureLocation || '').replace(/"/g, '""')}"`;
-          const st = t.status || 'ACTIVE';
-          csvContent += `${id},${name},${cat},${price},${origPrice},${seats},${dur},${dep},${st}\n`;
+        downloadCsv({
+          filename: `danh_sach_tour_${new Date().toISOString().slice(0, 10)}.csv`,
+          headers: ['STT', 'Mã Tour', 'Tên Tour', 'Danh Mục', 'Đơn Vị Tổ Chức', 'Giá Bán (VNĐ)', 'Giá Gốc (VNĐ)', 'Số Chỗ Còn', 'Thời Lượng (Ngày)', 'Điểm Khởi Hành', 'Ngày Khởi Hành', 'Khách Sạn', 'Trạng Thái'],
+          rows: tours.map((t, idx) => [
+            idx + 1,
+            formatTourCode(t.id),
+            t.name || t.tourName || '',
+            t.category?.name || t.categoryName || 'Du lịch',
+            t.providerName || t.provider?.fullName || 'Du Lịch Việt',
+            formatCsvMoney(t.price || 0),
+            formatCsvMoney(t.originalPrice || t.price || 0),
+            t.availableSeats ?? 0,
+            t.duration || 1,
+            t.departureLocation || 'Toàn quốc',
+            formatCsvDate(t.startDate),
+            t.hotelStar ? `${t.hotelStar} Sao` : 'Tiêu chuẩn',
+            t.status === 'INACTIVE' ? 'Tạm ẩn' : 'Đang mở bán',
+          ]),
         });
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.setAttribute('download', `danh_sach_tour_${new Date().toISOString().slice(0, 10)}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
         toast.success('Xuất file Excel CSV danh sách tour thành công!');
       } catch (err) {
         toast.error('Lỗi xuất file: ' + err.message);
