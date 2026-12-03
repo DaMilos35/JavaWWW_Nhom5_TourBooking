@@ -57,13 +57,22 @@ const AdminTours = () => {
   // Cập nhật trạng thái mở bán (ACTIVE <-> INACTIVE) dùng chung cho Soft-Delete, Restore và Toggle
   const updateTourStatus = async (tour, newStatus) => {
     try {
+      const durDays = parseInt(tour.duration) || 1;
+      let safeEndDate = tour.endDate || null;
+      if (tour.startDate && safeEndDate && String(safeEndDate) < String(tour.startDate)) {
+        const [y, m, d] = String(tour.startDate).split('-').map(Number);
+        const dt = new Date(y, (m || 1) - 1, (d || 1) + Math.max(durDays - 1, 0));
+        const pad = (n) => String(n).padStart(2, '0');
+        safeEndDate = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+      }
+
       await adminApi.updateTour(tour.id, {
         categoryId: parseInt(tour.categoryId || tour.category?.id || tour.category?.categoryId || 1),
         name: tour.name || tour.tourName || 'Tour Du Lịch',
         description: tour.description || '',
         price: parseFloat(tour.price || 1000000),
         originalPrice: tour.originalPrice ? parseFloat(tour.originalPrice) : null,
-        duration: parseInt(tour.duration) || 1,
+        duration: durDays,
         departureLocation: tour.departureLocation || 'TP. Hồ Chí Minh',
         vehicle: tour.vehicle || 'Xe du lịch cao cấp',
         hotelStar: parseInt(tour.hotelStar) || 3,
@@ -75,7 +84,7 @@ const AdminTours = () => {
         imageUrl: tour.imageUrl || '',
         availableSeats: Number.isFinite(Number(tour.availableSeats)) && Number(tour.availableSeats) >= 0 ? Number(tour.availableSeats) : 0,
         startDate: tour.startDate || null,
-        endDate: tour.endDate || null,
+        endDate: safeEndDate,
         status: newStatus,
         rating: parseFloat(tour.rating) || 5.0
       });
