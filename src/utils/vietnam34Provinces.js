@@ -132,3 +132,72 @@ export function resolveTourCoordinates(tour) {
 
   return { depCoords, destCoords: depCoords, destLabel: tour?.departureLocation || 'Việt Nam' };
 }
+
+/**
+ * Tạo lộ trình di chuyển nội địa phương (Khách sạn trung tâm → Các điểm tham quan trong ngày)
+ * để bản đồ zoom cận cảnh tại điểm đến và vẽ đường bộ thực tế thay vì đường chim bay từ điểm xuất phát.
+ */
+export function resolveLocalDayRoute(tour, dayObj = null, allDays = []) {
+  const base = resolveTourCoordinates(tour);
+  const cityCenter = base.destCoords || [16.0544, 108.2022];
+
+  const specialSpots = [
+    { kw: 'mỹ khê', name: 'Biển Mỹ Khê', coords: [16.0592, 108.2481] },
+    { kw: 'sơn trà', name: 'Bán Đảo Sơn Trà – Chùa Linh Ứng', coords: [16.1003, 108.2775] },
+    { kw: 'linh ứng', name: 'Chùa Linh Ứng Bãi Bụt', coords: [16.1003, 108.2775] },
+    { kw: 'bà nà', name: 'KDL Sun World Bà Nà Hills', coords: [15.9977, 107.9881] },
+    { kw: 'cầu vàng', name: 'Cầu Vàng – Bà Nà Hills', coords: [15.9953, 107.9961] },
+    { kw: 'ngũ hành sơn', name: 'Danh thắng Ngũ Hành Sơn', coords: [16.0033, 108.2633] },
+    { kw: 'hội an', name: 'Phố Cổ Hội An', coords: [15.8801, 108.3380] },
+    { kw: 'chợ hàn', name: 'Chợ Hàn Trung Tâm', coords: [16.0686, 108.2244] },
+    { kw: 'grand world', name: 'Grand World Phú Quốc', coords: [10.3328, 103.8586] },
+    { kw: 'hòn thơm', name: 'Cáp treo Hòn Thơm', coords: [10.0085, 104.0165] },
+    { kw: 'dương đông', name: 'Chợ đêm Dương Đông', coords: [10.2172, 103.9585] },
+    { kw: 'fansipan', name: 'Cáp treo Fansipan', coords: [22.3033, 103.7750] },
+    { kw: 'cát cát', name: 'Bản Cát Cát', coords: [22.3264, 103.8315] },
+    { kw: 'hồ xuân hương', name: 'Hồ Xuân Hương', coords: [11.9416, 108.4422] },
+    { kw: 'langbiang', name: 'KDL LangBiang', coords: [12.0475, 108.4388] },
+    { kw: 'cái răng', name: 'Chợ nổi Cái Răng', coords: [10.0044, 105.7475] },
+    { kw: 'sửng sốt', name: 'Hang Sửng Sốt – Vịnh Hạ Long', coords: [20.8447, 107.0947] },
+    { kw: 'titop', name: 'Đảo Titop', coords: [20.8586, 107.0786] },
+    { kw: 'vinwonders', name: 'VinWonders', coords: [12.2219, 109.2435] },
+  ];
+
+  const sourceText = dayObj
+    ? `${dayObj.title || ''} ${dayObj.content || ''}`.toLowerCase()
+    : `${tour?.name || ''} ${allDays.map((d) => `${d.title} ${d.content}`).join(' ')}`.toLowerCase();
+
+  const matchedStops = [];
+  for (const sp of specialSpots) {
+    if (sourceText.includes(sp.kw) && !matchedStops.some((m) => m.name === sp.name)) {
+      matchedStops.push({ name: sp.name, coords: sp.coords, kind: 'stop' });
+    }
+  }
+
+  // Điểm đón tại Khách sạn trung tâm địa phương (cách tâm ~2.5km nếu trùng tọa độ)
+  const firstStop = matchedStops[0]?.coords || cityCenter;
+  const distToCenter = Math.hypot(cityCenter[0] - firstStop[0], cityCenter[1] - firstStop[1]);
+  const hotelCoords = distToCenter > 0.015
+    ? cityCenter
+    : [Number((firstStop[0] - 0.022).toFixed(4)), Number((firstStop[1] - 0.018).toFixed(4))];
+
+  const hotelLabel = `🏨 Khách sạn trung tâm (${base.destLabel.split('(')[0].trim()})`;
+
+  const waypoints = [{ name: hotelLabel, coords: hotelCoords, kind: 'hotel' }];
+  if (matchedStops.length > 0) {
+    waypoints.push(...matchedStops.slice(0, 4));
+  } else {
+    waypoints.push({
+      name: dayObj ? `📍 ${dayObj.title}` : `📍 ${base.destLabel}`,
+      coords: cityCenter,
+      kind: 'stop',
+    });
+  }
+
+  return {
+    hotelCoords,
+    destCoords: waypoints[waypoints.length - 1].coords,
+    destLabel: dayObj ? `Ngày ${dayObj.day}: ${dayObj.title}` : base.destLabel,
+    waypoints,
+  };
+}
