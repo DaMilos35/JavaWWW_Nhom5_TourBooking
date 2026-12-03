@@ -70,8 +70,19 @@ const HomePage = () => {
       const toursList = Array.isArray(toursRes?.data)
         ? toursRes.data
         : (Array.isArray(toursRes?.data?.content) ? toursRes.data.content : []);
-      const catsList = Array.isArray(catsRes?.data) ? catsRes.data : [];
-      setTours(toursList);
+      const rawCats = Array.isArray(catsRes?.data) ? catsRes.data : [];
+      const inactiveCatIds = new Set(
+        rawCats
+          .filter((c) => c?.status && String(c.status).toUpperCase() !== 'ACTIVE')
+          .map((c) => String(c.id || c.categoryId))
+      );
+      const catsList = rawCats.filter((c) => !c?.status || String(c.status).toUpperCase() === 'ACTIVE');
+      const visibleTours = toursList.filter(
+        (t) =>
+          (!t?.status || String(t.status).toUpperCase() === 'ACTIVE') &&
+          !inactiveCatIds.has(String(t.categoryId || t.category?.id || ''))
+      );
+      setTours(visibleTours);
       setCategories(catsList);
 
       // Tải gợi ý cá nhân hóa CHỈ khi tài khoản đã đăng nhập
