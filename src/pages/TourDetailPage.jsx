@@ -608,7 +608,7 @@ const TourDetailPage = () => {
       toast.info('Vui lòng chọn ngày hết hạn hộ chiếu trên lịch');
       return;
     }
-    const result = validatePassportExpiry(passportInputDate, tour?.startDate || new Date());
+    const result = validatePassportExpiry(passportInputDate, activeDepartureDate || tour?.startDate || new Date());
     setPassportCheckResult(result);
   };
 
@@ -1140,9 +1140,12 @@ const TourDetailPage = () => {
                         type="button"
                         onClick={() => {
                           const cfg = currentPersona.applyConfig;
-                          setBookingMode(cfg.mode);
-                          setQuantity(Math.min(availableSeats || 100, cfg.adults));
-                          setChildCount(cfg.children || 0);
+                          const maxSeats = availableSeats || 100;
+                          const resolvedAdults = Math.min(maxSeats, cfg.adults);
+                          const resolvedMode = cfg.mode === 'enterprise' && resolvedAdults < 10 ? 'family' : cfg.mode;
+                          setBookingMode(resolvedMode);
+                          setQuantity(resolvedAdults);
+                          setChildCount(Math.min(Math.max(0, maxSeats - resolvedAdults), cfg.children || 0));
                           toast.info(`Đã cập nhật khung đặt tour: ${cfg.label}`);
                         }}
                         style={{

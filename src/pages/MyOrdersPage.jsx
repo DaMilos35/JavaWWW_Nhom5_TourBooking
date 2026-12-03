@@ -142,17 +142,20 @@ const MyOrdersPage = () => {
     }
   };
 
-  // Tính toán chính sách đổi hoàn hủy tour dựa trên ngày khởi hành
+  // Tính toán chính sách đổi hoàn hủy tour dựa trên ngày khởi hành thực tế của đơn
   const getCancellationPolicy = (order) => {
     let earliestDeparture = null;
     let departureDateStr = null;
-    if (order.details && order.details.length > 0) {
-      for (const d of order.details) {
-        if (d.tour?.startDate) {
-          const dDate = new Date(d.tour.startDate);
-          if (!earliestDeparture || dDate < earliestDeparture) {
+    const orderItems = order.details || order.orderDetails || [];
+    if (orderItems.length > 0) {
+      for (const d of orderItems) {
+        const rawDate = d.departureDate || d.tour?.startDate;
+        if (rawDate) {
+          const normalized = String(rawDate).includes('T') ? rawDate : `${rawDate}T00:00:00`;
+          const dDate = new Date(normalized);
+          if (!Number.isNaN(dDate.getTime()) && (!earliestDeparture || dDate < earliestDeparture)) {
             earliestDeparture = dDate;
-            departureDateStr = d.tour.startDate;
+            departureDateStr = String(rawDate).slice(0, 10);
           }
         }
       }
@@ -314,7 +317,7 @@ const MyOrdersPage = () => {
     );
   };
 
-  const getPaymentBadge = (paymentStatus, paymentMethod) => {
+  const getPaymentBadge = (paymentStatus, paymentMethod, order = null) => {
     const isPaid = paymentStatus === 'PAID';
     const isPendingPayment = paymentStatus === 'PENDING_PAYMENT';
     const isRefundPending = paymentStatus === 'REFUND_PENDING';
@@ -324,16 +327,19 @@ const MyOrdersPage = () => {
     let bg = 'rgba(234, 179, 8, 0.15)';
     let color = '#eab308';
 
+    const refundPct = order ? getCancellationPolicy(order)?.refundPercent : null;
+    const refundSuffix = Number.isFinite(refundPct) ? ` (${refundPct}%)` : '';
+
     if (isPaid) {
       label = 'Đã thanh toán (Admin đã duyệt)';
       bg = 'rgba(34, 197, 94, 0.15)';
       color = '#22c55e';
     } else if (isRefundPending) {
-      label = 'Chờ Admin hoàn tiền (97%)';
+      label = `Chờ Admin hoàn tiền${refundSuffix}`;
       bg = 'rgba(249, 115, 22, 0.15)';
       color = '#f97316';
     } else if (isRefunded) {
-      label = 'Đã hoàn tiền (97%)';
+      label = `Đã hoàn tiền${refundSuffix}`;
       bg = 'rgba(168, 85, 247, 0.15)';
       color = '#a855f7';
     }
@@ -387,8 +393,8 @@ const MyOrdersPage = () => {
         ) : orders.length === 0 ? (
           <div className="card-surface text-center py-5" style={{ borderRadius: '16px', padding: '60px 20px' }}>
             <FaShoppingBag size={56} style={{ color: '#64748b', marginBottom: '16px' }} />
-            <h3 style={{ color: '#fff', marginBottom: '8px' }}>Bạn chưa có đơn đặt tour nào</h3>
-            <p style={{ color: '#94a3b8', marginBottom: '24px' }}>
+            <h3 style={{ color: '#0f172a', marginBottom: '8px', fontWeight: 700 }}>Bạn chưa có đơn đặt tour nào</h3>
+            <p style={{ color: '#475569', marginBottom: '24px' }}>
               Hãy bắt đầu khám phá các chuyến hành trình hấp dẫn và đặt tour ngay hôm nay!
             </p>
             <Link to="/tours" className="btn btn-primary">
@@ -414,7 +420,7 @@ const MyOrdersPage = () => {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                         <strong>Mã đơn: #{order.id}</strong>
                         {order.orderCode && <span style={{ color: '#38bdf8', fontSize: '0.82rem' }}>({order.orderCode})</span>}
-                        {getPaymentBadge(order.paymentStatus, order.paymentMethod)}
+                        {getPaymentBadge(order.paymentStatus, order.paymentMethod, order)}
                       </div>
                       <span style={{ color: '#94a3b8', fontSize: '0.85rem', marginTop: '4px' }}>
                         Ngày đặt: {formatDate(order.createdAt || order.orderDate)}
@@ -578,7 +584,7 @@ const MyOrdersPage = () => {
                         <p><strong>Trạng thái thanh toán:</strong> {
                           order.paymentStatus === 'PAID' ? 'Đã thanh toán (Admin đã duyệt)' :
                           order.paymentStatus === 'PENDING_PAYMENT' ? 'Đang chờ xác minh giao dịch' :
-                          order.paymentStatus === 'REFUND_PENDING' ? 'Chờ Admin hoàn tiền 97%' :
+                          order.paymentStatus === 'REFUND_PENDING' ? 'Chờ Admin hoàn tiền theo chính sách' :
                           order.paymentStatus === 'REFUNDED' ? 'Đã hoàn tiền thành công' :
                           'Chưa thanh toán / Chờ Admin xác nhận chuyển khoản'
                         }</p>
@@ -902,33 +908,33 @@ const MyOrdersPage = () => {
               return (
                 <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '18px', marginBottom: '20px', fontSize: '0.9rem', lineHeight: 1.55 }}>
                   {pol.departureDateStr && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', paddingBottom: '6px', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                      <span style={{ color: '#94a3b8' }}>Ngày khởi hành:</span>
-                      <strong style={{ color: '#38bdf8' }}>{formatDate(pol.departureDateStr)} (còn {pol.days} ngày)</strong>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', paddingBottom: '6px', borderBottom: '1px solid #e2e8f0' }}>
+                      <span style={{ color: '#475569' }}>Ngày khởi hành:</span>
+                      <strong style={{ color: '#0284c7' }}>{formatDate(pol.departureDateStr)} (còn {pol.days} ngày)</strong>
                     </div>
                   )}
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                    <span style={{ color: '#cbd5e1' }}>Áp dụng chính sách:</span>
-                    <strong style={{ color: pol.percent === 0 ? '#4ade80' : pol.percent === 30 ? '#facc15' : '#f87171' }}>
+                    <span style={{ color: '#475569' }}>Áp dụng chính sách:</span>
+                    <strong style={{ color: pol.percent === 0 ? '#15803d' : pol.percent === 30 ? '#b45309' : '#dc2626' }}>
                       {pol.percent === 0 ? 'Hủy trước ≥ 7 ngày (Phí 0%)' : pol.percent === 30 ? 'Hủy từ 3 - 6 ngày (Phí 30%)' : 'Hủy trong vòng 48h (Phí 70%)'}
                     </strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                    <span style={{ color: '#64748b' }}>Số tiền thực tế đã đóng:</span>
+                    <span style={{ color: '#475569' }}>Số tiền thực tế đã đóng:</span>
                     <strong style={{ color: '#0f172a' }}>{formatPrice(paidAmount)} {isPartiallyPaid ? `(Đặt cọc ${cancelModalOrder.depositPercent || 30}%)` : '(100% trọn gói)'}</strong>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px', color: pol.percent === 0 ? '#4ade80' : '#f87171' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px', color: pol.percent === 0 ? '#15803d' : '#dc2626' }}>
                     <span>Phí đổi hủy áp dụng ({pol.percent}%):</span>
                     <strong>{pol.percent === 0 ? '0 đ (Miễn phí 100%)' : `-${formatPrice(feeAmount)}`}</strong>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed rgba(255, 255, 255, 0.2)', paddingTop: '8px', marginTop: '6px', color: '#86efac', fontWeight: 700, fontSize: '0.95rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed #cbd5e1', paddingTop: '8px', marginTop: '6px', color: '#15803d', fontWeight: 700, fontSize: '0.95rem' }}>
                     <span>Số tiền hoàn lại ({pol.refundPercent}%):</span>
-                    <span style={{ fontSize: '1.05rem', color: '#4ade80' }}>{formatPrice(refundAmount)}</span>
+                    <span style={{ fontSize: '1.05rem', color: '#16a34a' }}>{formatPrice(refundAmount)}</span>
                   </div>
 
                   {/* Tóm tắt 5 chính sách quy định */}
-                  <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.08)', fontSize: '0.78rem', color: '#94a3b8', lineHeight: 1.45 }}>
-                    <div style={{ fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' }}><FaFileAlt style={{ color: '#0194F3', marginRight: '6px' }} /> Chính sách hủy đổi tour Du Lịch Việt:</div>
+                  <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid #e2e8f0', fontSize: '0.78rem', color: '#475569', lineHeight: 1.45 }}>
+                    <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: '4px' }}><FaFileAlt style={{ color: '#0194F3', marginRight: '6px' }} /> Chính sách hủy đổi tour Du Lịch Việt:</div>
                     <div>• <strong>Trước 7 ngày:</strong> Hoàn 100% hoặc đổi hành trình miễn phí.</div>
                     <div>• <strong>Từ 3 - 6 ngày:</strong> Phí đổi hủy 30% giá tour.</div>
                     <div>• <strong>Trong vòng 48h:</strong> Phí đổi hủy 70% giá tour.</div>
@@ -941,7 +947,7 @@ const MyOrdersPage = () => {
             {/* Form điền STK */}
             <form onSubmit={handleExecuteCancel}>
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
                   Tên Ngân Hàng Thụ Hưởng *
                 </label>
                 <select 
@@ -961,7 +967,7 @@ const MyOrdersPage = () => {
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
                   Số Tài Khoản Ngân Hàng *
                 </label>
                 <input 
@@ -979,7 +985,7 @@ const MyOrdersPage = () => {
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
                   Tên Chủ Tài Khoản (Viết hoa không dấu) *
                 </label>
                 <input 
@@ -997,7 +1003,7 @@ const MyOrdersPage = () => {
               </div>
 
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
                   Lý do hủy tour (tùy chọn)
                 </label>
                 <textarea 
@@ -1082,11 +1088,11 @@ const MyOrdersPage = () => {
               color: '#166534',
               lineHeight: 1.6
             }}>
-              <div style={{ color: '#4ade80', fontWeight: 700, fontSize: '0.95rem', marginBottom: '6px' }}>
+              <div style={{ color: '#15803d', fontWeight: 700, fontSize: '0.95rem', marginBottom: '6px' }}>
                 Hủy Miễn Phí 100% Không Mất Phí Nào
               </div>
               <div>Vì đơn hàng này <strong>chưa thanh toán</strong>, quý khách sẽ <strong>không mất bất kỳ khoản phí nào</strong> (phí đổi hủy 0 đ).</div>
-              <div style={{ marginTop: '8px', fontSize: '0.82rem', color: '#94a3b8' }}>
+              <div style={{ marginTop: '8px', fontSize: '0.82rem', color: '#475569' }}>
                 Số chỗ ngồi của tour sẽ lập tức được hoàn trả về hệ thống để phục vụ các khách hàng khác.
               </div>
             </div>
@@ -1109,8 +1115,8 @@ const MyOrdersPage = () => {
                 onClick={() => setUnpaidCancelModalOrder(null)}
                 style={{
                   padding: '11px 20px', borderRadius: '8px',
-                  border: '1px solid rgba(255,255,255,0.2)', background: 'transparent',
-                  color: '#cbd5e1', cursor: 'pointer', fontWeight: 600,
+                  border: '1px solid #cbd5e1', background: '#f8fafc',
+                  color: '#334155', cursor: 'pointer', fontWeight: 600,
                   fontSize: '0.92rem'
                 }}
               >

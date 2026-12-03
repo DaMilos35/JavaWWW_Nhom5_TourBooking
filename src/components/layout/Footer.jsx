@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { 
   FaCompass, 
   FaFacebookF, 
@@ -13,8 +14,17 @@ import {
 import './Footer.css';
 
 const Footer = () => {
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+
   const handleSubmitNewsletter = (e) => {
     e.preventDefault();
+    const cleaned = newsletterEmail.trim();
+    if (!cleaned || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+      toast.info('Vui lòng nhập địa chỉ email hợp lệ để nhận ưu đãi.');
+      return;
+    }
+    toast.success(`Đã đăng ký nhận bản tin ưu đãi cho ${cleaned}!`);
+    setNewsletterEmail('');
   };
 
   return (
@@ -113,6 +123,8 @@ const Footer = () => {
               placeholder="Nhập email nhận ưu đãi..." 
               className="newsletter-input"
               aria-label="Email nhận ưu đãi"
+              value={newsletterEmail}
+              onChange={(e) => setNewsletterEmail(e.target.value)}
             />
             <button type="submit" className="newsletter-btn">Đăng ký</button>
           </form>

@@ -275,9 +275,10 @@ const Navbar = () => {
                             <strong>Đơn #{order.id}</strong>
                             <small>
                               {order.status === 'PENDING' ? 'Đang chờ xác nhận'
-                                : order.status === 'CONFIRMED' ? 'Đã xác nhận'
-                                  : order.status === 'CANCELLED' ? 'Đã hủy'
-                                    : order.status === 'COMPLETED' ? 'Đã hoàn thành' : order.status}
+                                : order.status === 'DEPOSITED' ? 'Đã đặt cọc'
+                                  : order.status === 'CONFIRMED' ? 'Đã xác nhận'
+                                    : order.status === 'CANCELLED' ? 'Đã hủy'
+                                      : order.status === 'COMPLETED' ? 'Đã hoàn thành' : order.status}
                             </small>
                           </span>
                         </Link>

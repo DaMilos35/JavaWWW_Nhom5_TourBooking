@@ -13,7 +13,7 @@ const articles = [
   {
     category: 'Đặt tour',
     question: 'Chính sách ưu đãi dành cho đoàn hoặc doanh nghiệp B2B như thế nào?',
-    answer: 'Hệ thống tự động kích hoạt mức chiết khấu 5% cho các đơn hàng từ 10 vé trở lên. Doanh nghiệp và đối tác B2B còn được nhận tài khoản định danh riêng và xuất hóa đơn điện tử hợp lệ.'
+    answer: 'Hệ thống tự động kích hoạt mức chiết khấu 5% cho đoàn từ 10–19 vé và 10% cho đoàn từ 20 vé trở lên. Doanh nghiệp và đối tác B2B còn được nhận tài khoản định danh riêng và xuất hóa đơn điện tử hợp lệ.'
   },
   {
     category: 'Thanh toán',

@@ -122,7 +122,7 @@ const ProfilePage = () => {
               color: user?.role === 'ADMIN' ? '#0369a1' : '#475569',
               border: user?.role === 'ADMIN' ? '1px solid #bae6fd' : '1px solid #e2e8f0'
             }}>
-              <FaShieldAlt /> {user?.role === 'ADMIN' ? 'Quản Trị Viên (Admin)' : 'Khách Hàng (Customer)'}
+              <FaShieldAlt /> {user?.role === 'ADMIN' ? 'Quản Trị Viên (Admin)' : user?.role === 'PROVIDER' ? 'Đối Tác Lữ Hành (Provider)' : 'Khách Hàng (Customer)'}
             </span>
           </div>
           
