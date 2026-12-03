@@ -12,7 +12,7 @@ import {
   FaFire,
   FaArrowRight
 } from 'react-icons/fa';
-import { useCart } from '../context/CartContext';
+import { useCart, calcCartItemSubtotal } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { hasTourDatePassed } from '../utils/tourDate';
 import { tourApi } from '../api/axiosConfig';
@@ -286,13 +286,28 @@ const CartPage = () => {
                     const tourId = tour.id || tour.tourId || item.tourId;
                     const isPassed = isItemPassed(item);
                     const isInactive = isItemInactive(item);
-                    const seats = Number(tour.availableSeats || 99);
+                    const seats = Math.max(0, Number(tour.availableSeats ?? tour.available_seats ?? 0));
+                    const childCount = Math.max(0, Number(item.childCount || 0));
+                    const chosenDep = item.selectedDepartureDate || tour.selectedDepartureDate || tour.departureDate || tour.startDate;
+                    const maxAdultQty = Math.max(1, seats - childCount);
                     return (
                       <tr key={tourId || Math.random()}>
                         <td className="col-product product-col">
                           <FallbackImage src={tour.imageUrl} alt={tour.name || 'Tour'} />
                           <div className="product-info">
                             <Link to={`/tours/${tourId}`} className="tour-name" title={tour.name || tour.tourName || 'Tour'}>{tour.name || tour.tourName || 'Tour'}</Link>
+                            {chosenDep && (
+                              <small style={{ display: 'block', color: '#475569', fontSize: '0.78rem', marginTop: '2px' }}>
+                                Khởi hành: <b>{new Date(`${chosenDep}T00:00:00`).toLocaleDateString('vi-VN')}</b>
+                              </small>
+                            )}
+                            {(childCount > 0 || item.singleRoom) && (
+                              <small style={{ display: 'block', color: '#0369a1', fontSize: '0.76rem', marginTop: '2px' }}>
+                                {childCount > 0 ? `+ ${childCount} trẻ em (70%)` : ''}
+                                {childCount > 0 && item.singleRoom ? ' · ' : ''}
+                                {item.singleRoom ? '+ Phụ thu phòng đơn (650.000₫)' : ''}
+                              </small>
+                            )}
                             {isInactive && (
                               <div className="mt-1">
                                 <span className="badge badge-warning" style={{ background: '#fef3c7', color: '#92400e', padding: '2px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 600 }}>
@@ -317,16 +332,16 @@ const CartPage = () => {
                               value={item.quantity} 
                               onChange={(e) => updateQuantity(tourId, parseInt(e.target.value) || 1)}
                               min="1"
-                              max={seats}
+                              max={maxAdultQty}
                             />
                             <button
                               aria-label="Tăng số lượng vé"
-                              disabled={item.quantity >= seats}
+                              disabled={item.quantity >= maxAdultQty}
                               onClick={() => updateQuantity(tourId, item.quantity + 1)}
                             >+</button>
                           </div>
                         </td>
-                        <td className="col-total item-total">{formatPrice((tour.price || 0) * item.quantity)}</td>
+                        <td className="col-total item-total">{formatPrice(calcCartItemSubtotal(item))}</td>
                         <td className="col-action">
                           <button
                             type="button"

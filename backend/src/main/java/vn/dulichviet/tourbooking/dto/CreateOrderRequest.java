@@ -39,21 +39,22 @@ public record CreateOrderRequest(
         List<Item> items,
         String voucherCode,
         List<Passenger> passengers,
-        BigDecimal insuranceFee) {
+        BigDecimal insuranceFee,
+        String insuranceTier) {
 
     public CreateOrderRequest(String contactName, String contactPhone, String contactEmail, String notes, List<Item> items) {
-        this(contactName, contactPhone, contactEmail, notes, false, null, null, "CASH", "FULL", 0, 0, items, null, List.of(), BigDecimal.ZERO);
+        this(contactName, contactPhone, contactEmail, notes, false, null, null, "CASH", "FULL", 0, 0, items, null, List.of(), BigDecimal.ZERO, "BASIC");
     }
 
     public CreateOrderRequest(String contactName, String contactPhone, String contactEmail, String notes, Boolean isB2b, String companyName, String taxId, List<Item> items) {
-        this(contactName, contactPhone, contactEmail, notes, isB2b, companyName, taxId, "CASH", "FULL", 0, 0, items, null, List.of(), BigDecimal.ZERO);
+        this(contactName, contactPhone, contactEmail, notes, isB2b, companyName, taxId, "CASH", "FULL", 0, 0, items, null, List.of(), BigDecimal.ZERO, "BASIC");
     }
 
     public CreateOrderRequest(String contactName, String contactPhone, String contactEmail, String notes,
                               Boolean isB2b, String companyName, String taxId, String paymentMethod,
                               String paymentType, Integer depositPercent, Integer pointsUsed, List<Item> items) {
         this(contactName, contactPhone, contactEmail, notes, isB2b, companyName, taxId, paymentMethod,
-                paymentType, depositPercent, pointsUsed, items, null, List.of(), BigDecimal.ZERO);
+                paymentType, depositPercent, pointsUsed, items, null, List.of(), BigDecimal.ZERO, "BASIC");
     }
 
     public CreateOrderRequest(String contactName, String contactPhone, String contactEmail, String notes,
@@ -61,7 +62,15 @@ public record CreateOrderRequest(
                               String paymentType, Integer depositPercent, Integer pointsUsed, List<Item> items,
                               String voucherCode, List<Passenger> passengers) {
         this(contactName, contactPhone, contactEmail, notes, isB2b, companyName, taxId, paymentMethod,
-                paymentType, depositPercent, pointsUsed, items, voucherCode, passengers, BigDecimal.ZERO);
+                paymentType, depositPercent, pointsUsed, items, voucherCode, passengers, BigDecimal.ZERO, "BASIC");
+    }
+
+    public CreateOrderRequest(String contactName, String contactPhone, String contactEmail, String notes,
+                              Boolean isB2b, String companyName, String taxId, String paymentMethod,
+                              String paymentType, Integer depositPercent, Integer pointsUsed, List<Item> items,
+                              String voucherCode, List<Passenger> passengers, BigDecimal insuranceFee) {
+        this(contactName, contactPhone, contactEmail, notes, isB2b, companyName, taxId, paymentMethod,
+                paymentType, depositPercent, pointsUsed, items, voucherCode, passengers, insuranceFee, "BASIC");
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -71,9 +80,15 @@ public record CreateOrderRequest(
 
             @NotNull(message = "Số lượng vé không được để trống")
             Integer quantity,
-            LocalDate departureDate) {
+            LocalDate departureDate,
+            Integer childCount,
+            Boolean singleRoom) {
         public Item(Integer tourId, Integer quantity) {
-            this(tourId, quantity, null);
+            this(tourId, quantity, null, 0, false);
+        }
+
+        public Item(Integer tourId, Integer quantity, LocalDate departureDate) {
+            this(tourId, quantity, departureDate, 0, false);
         }
     }
 

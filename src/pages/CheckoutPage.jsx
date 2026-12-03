@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import GoogleMapEmbed from '../components/common/GoogleMapEmbed';
-import { useCart } from '../context/CartContext';
+import { useCart, calcCartItemSubtotal } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { orderApi, paymentApi } from '../api/axiosConfig';
 import { toast } from 'react-toastify';
@@ -86,22 +86,37 @@ const CheckoutPage = () => {
     }
   }, [user, useMyProfile, isCorporateAccount]);
 
-  // Danh sách hành khách đi cùng
-  const totalTravelers = useMemo(() => {
+  // Danh sách hành khách đi cùng (bao gồm người lớn + trẻ em)
+  const totalAdultTravelers = useMemo(() => {
     return items.reduce((sum, item) => sum + (item.quantity || 1), 0);
   }, [items]);
+  const totalChildTravelers = useMemo(() => {
+    return items.reduce((sum, item) => sum + Math.max(0, Number(item.childCount || 0)), 0);
+  }, [items]);
+  const totalTravelers = totalAdultTravelers + totalChildTravelers;
 
   const [passengers, setPassengers] = useState([]);
   useEffect(() => {
-    // Khởi tạo danh sách hành khách theo số lượng vé
+    // Khởi tạo / cập nhật danh sách hành khách theo tổng số vé mà vẫn giữ tên đã nhập
     const count = Math.max(1, totalTravelers);
-    setPassengers(Array.from({ length: count }, (_, i) => ({
-      id: i + 1,
-      name: i === 0 && user ? (user.fullName || user.username) : '',
-      gender: 'Nam',
-      ageGroup: 'Người lớn (> 12 tuổi)'
-    })));
-  }, [totalTravelers, user]);
+    setPassengers((prev) => Array.from({ length: count }, (_, i) => {
+      const existing = prev[i];
+      const defaultAgeGroup = i >= totalAdultTravelers ? 'Trẻ em (5 - 11 tuổi)' : 'Người lớn (> 12 tuổi)';
+      if (existing) {
+        return {
+          ...existing,
+          id: i + 1,
+          name: existing.name || (i === 0 && user ? (user.fullName || user.username) : ''),
+        };
+      }
+      return {
+        id: i + 1,
+        name: i === 0 && user ? (user.fullName || user.username) : '',
+        gender: 'Nam',
+        ageGroup: defaultAgeGroup
+      };
+    }));
+  }, [totalTravelers, totalAdultTravelers, user]);
 
   // Đồng hồ đếm ngược giữ chỗ 15 phút
   const [timeLeft, setTimeLeft] = useState(900); // 15 phút
@@ -171,19 +186,18 @@ const CheckoutPage = () => {
     }
   }, [items, navigate, createdOrder, step, hasInactiveTours]);
 
-  // Tính toán giá và chiết khấu
+  // Tính toán giá và chiết khấu (đồng bộ 100% với OrderService)
   const subTotal = getTotal();
 
   // Chiết khấu đoàn B2B / Khách đoàn: >=20 người giảm 10%, >=10 người giảm 5%
   const b2bDiscountAmount = useMemo(() => items.reduce((sum, item) => {
-    const quantity = Number(item.quantity || 1);
-    const rate = quantity >= 20 ? 0.10 : quantity >= 10 ? 0.05 : 0;
-    const unitPrice = Number(item.price || item.tour?.price || 0);
-    return sum + unitPrice * quantity * rate;
+    const guestCount = Number(item.quantity || 1) + Math.max(0, Number(item.childCount || 0));
+    const rate = guestCount >= 20 ? 0.10 : guestCount >= 10 ? 0.05 : 0;
+    return sum + Math.round(calcCartItemSubtotal(item) * rate);
   }, 0), [items]);
   const b2bDiscountPercent = useMemo(() => items.reduce((maxRate, item) => {
-    const quantity = Number(item.quantity || 1);
-    return Math.max(maxRate, quantity >= 20 ? 10 : quantity >= 10 ? 5 : 0);
+    const guestCount = Number(item.quantity || 1) + Math.max(0, Number(item.childCount || 0));
+    return Math.max(maxRate, guestCount >= 20 ? 10 : guestCount >= 10 ? 5 : 0);
   }, 0), [items]);
   const afterGroupDiscount = Math.max(0, subTotal - b2bDiscountAmount);
 
@@ -196,10 +210,11 @@ const CheckoutPage = () => {
   // Chiết khấu voucher
   const voucherDiscountAmount = useMemo(() => {
     if (!appliedVoucher) return 0;
+    const base = Math.max(0, afterGroupDiscount - memberDiscountAmount);
     if (appliedVoucher.type === 'PERCENT') {
-      return Math.min(afterGroupDiscount - memberDiscountAmount, (Math.max(0, afterGroupDiscount - memberDiscountAmount) * appliedVoucher.value) / 100);
+      return Math.min(base, Math.round((base * appliedVoucher.value) / 100));
     }
-    return Math.min(afterGroupDiscount - memberDiscountAmount, appliedVoucher.value);
+    return Math.min(base, appliedVoucher.value);
   }, [appliedVoucher, afterGroupDiscount, memberDiscountAmount]);
 
   // 2. Điểm thưởng tích lũy (Points Redemption: 1 điểm = 1.000 VNĐ)
@@ -211,7 +226,7 @@ const CheckoutPage = () => {
 
   // 3. Gói bảo hiểm du lịch (BASIC 0đ vs PLUS +150.000đ/khách) & Tổng giá trị đơn
   const [insuranceTier, setInsuranceTier] = useState('BASIC'); // 'BASIC' | 'PLUS'
-  const totalPassengersCount = useMemo(() => items.reduce((s, it) => s + (it.quantity || 1), 0), [items]);
+  const totalPassengersCount = totalTravelers;
   const insuranceFee = insuranceTier === 'PLUS' ? totalPassengersCount * 150000 : 0;
   const finalTotalAmount = Math.max(0, afterGroupDiscount - memberDiscountAmount - voucherDiscountAmount - pointsDiscountAmount + insuranceFee);
 
@@ -313,8 +328,8 @@ const CheckoutPage = () => {
       toast.error('Tour đã hết hạn khởi hành. Vui lòng kiểm tra lại giỏ hàng.');
       return;
     }
-    if (!['VIETQR', 'VNPAY'].includes(paymentMethod)) {
-      toast.error('Phương thức thanh toán này chưa được tích hợp. Vui lòng chọn VietQR hoặc VNPay.');
+    if (!['VIETQR', 'VNPAY', 'OFFICE'].includes(paymentMethod)) {
+      toast.error('Phương thức thanh toán này chưa được tích hợp. Vui lòng chọn VietQR, VNPay hoặc Thanh toán tại văn phòng.');
       return;
     }
 
@@ -347,6 +362,7 @@ const CheckoutPage = () => {
         depositPercent: paymentPlan === 'DEPOSIT' ? depositPercent : 100,
         pointsUsed: useLoyaltyPoints ? maxPointsUsable : 0,
         insuranceFee,
+        insuranceTier,
         voucherCode: appliedVoucher?.code || null,
         passengers: passengers.map(p => ({
           fullName: (p.name || p.fullName || '').trim(),
@@ -356,6 +372,8 @@ const CheckoutPage = () => {
         items: items.map(item => ({
           tourId: item?.tour?.id || item?.tour?.tourId || item?.tourId || item?.id,
           quantity: item.quantity,
+          childCount: Math.max(0, Number(item.childCount || 0)),
+          singleRoom: Boolean(item.singleRoom),
           departureDate: item.selectedDepartureDate || item.departureDate || item.tour?.selectedDepartureDate || item.tour?.departureDate || item.tour?.startDate || null
         }))
       };
@@ -518,6 +536,54 @@ const CheckoutPage = () => {
 
               <div className="eticket-divider-dashed"></div>
 
+              {/* Bảng kê chi tiết hóa đơn trên E-Ticket */}
+              <div style={{ fontSize: '0.88rem', color: '#334155', display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '12px' }}>
+                {createdOrder.discountPercent > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#15803d' }}>
+                    <span>Ưu đãi khách đoàn (đã áp dụng vào đơn giá):</span>
+                    <b>-{createdOrder.discountPercent}%</b>
+                  </div>
+                )}
+                {Number(createdOrder.memberDiscount || 0) > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#15803d' }}>
+                    <span>Đặc quyền hội viên:</span>
+                    <b>-{formatPrice(createdOrder.memberDiscount)}</b>
+                  </div>
+                )}
+                {Number(createdOrder.voucherDiscount || 0) > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#15803d' }}>
+                    <span>Mã ưu đãi ({createdOrder.voucherCode}):</span>
+                    <b>-{formatPrice(createdOrder.voucherDiscount)}</b>
+                  </div>
+                )}
+                {Number(createdOrder.pointsDiscount || 0) > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#15803d' }}>
+                    <span>Đổi điểm tích lũy ({createdOrder.pointsUsed} điểm):</span>
+                    <b>-{formatPrice(createdOrder.pointsDiscount)}</b>
+                  </div>
+                )}
+                {insuranceFee > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#0369a1' }}>
+                    <span>Bảo hiểm Toàn Diện Plus ({totalPassengersCount} khách):</span>
+                    <b>+{formatPrice(insuranceFee)}</b>
+                  </div>
+                )}
+                {createdOrder.paymentType === 'DEPOSIT' && (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#b45309', paddingTop: '4px', borderTop: '1px dashed #e2e8f0' }}>
+                      <span>Đặt cọc đợt 1 ({createdOrder.depositPercent || depositPercent}%):</span>
+                      <b>{formatPrice(createdOrder.depositAmount || depositAmount)}</b>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b' }}>
+                      <span>Còn lại thanh toán sau:</span>
+                      <b>{formatPrice(createdOrder.remainingAmount ?? remainingAmount)}</b>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div className="eticket-divider-dashed"></div>
+
               {/* Footer vé: Mã QR tra cứu, Bảo hiểm & Tổng tiền */}
               <div className="eticket-footer-row">
                 <div className="barcode-box">
@@ -538,8 +604,12 @@ const CheckoutPage = () => {
 
                 <div className="final-amount-box text-right">
                 <span className="final-label">TỔNG GIÁ TRỊ ĐƠN HÀNG</span>
-                  <span className="final-val">{formatPrice(createdOrder.totalAmount || finalTotalAmount)}</span>
-                  <span className="tax-included-note">Chỗ được giữ tạm 30 phút; đơn chỉ được xác nhận sau khi thanh toán được đối soát.</span>
+                  <span className="final-val">{formatPrice(createdOrder.totalAmount ?? finalTotalAmount)}</span>
+                  <span className="tax-included-note">
+                    {paymentMethod === 'OFFICE'
+                      ? 'Vui lòng mang mã đơn hàng đến quầy giao dịch trong 24 giờ để thanh toán và nhận hợp đồng.'
+                      : 'Chỗ được giữ tạm 30 phút; đơn chỉ được xác nhận sau khi thanh toán được đối soát.'}
+                  </span>
                 </div>
               </div>
             </div>
@@ -551,30 +621,31 @@ const CheckoutPage = () => {
                 Thông tin đơn hàng được lưu trong tài khoản của quý khách. Đây chưa phải vé xác nhận khởi hành.
               </span>
             </div>
-            {paymentMethod === 'VIETQR' && paymentInfo && createdOrder.paymentStatus !== 'PAID' && (
-              <div className="vietqr-details-box mt-4">
-                <h3>Thanh toán bằng chuyển khoản ngân hàng</h3>
-                <div className="vietqr-row">
-                  <div className="vietqr-image-wrapper"><img src={paymentInfo.vietQrUrl} alt="Mã VietQR thanh toán đơn hàng" className="vietqr-img" /></div>
-                  <div className="vietqr-info-list">
-                    <div className="info-item"><span className="lbl">Ngân hàng:</span><span className="val">{paymentInfo.bankName}</span></div>
-                    <div className="info-item"><span className="lbl">Số tài khoản:</span><span className="val">{paymentInfo.accountNumber}</span></div>
-                    <div className="info-item"><span className="lbl">Chủ tài khoản:</span><span className="val">{paymentInfo.accountName}</span></div>
-                    <div className="info-item"><span className="lbl">Số tiền cần chuyển:</span><span className="val text-danger font-bold">{formatPrice(paymentInfo.amount)}</span></div>
-                    <div className="info-item"><span className="lbl">Nội dung chuyển khoản:</span><span className="val font-mono font-bold">{paymentInfo.transferContent}</span></div>
-                    {createdOrder.paymentStatus !== 'PENDING_PAYMENT' && (
-                      <button type="button" className="btn btn-primary mt-3" onClick={handlePaymentNotice}>Tôi đã chuyển khoản</button>
-                    )}
-                  </div>
+          </div>
+
+          {paymentMethod === 'VIETQR' && paymentInfo && createdOrder.paymentStatus !== 'PAID' && (
+            <div className="vietqr-details-box mt-4 no-print" style={{ background: '#fff', borderRadius: '16px', padding: '20px', border: '1px solid #e2e8f0' }}>
+              <h3>Thanh toán bằng chuyển khoản ngân hàng</h3>
+              <div className="vietqr-row">
+                <div className="vietqr-image-wrapper"><img src={paymentInfo.vietQrUrl} alt="Mã VietQR thanh toán đơn hàng" className="vietqr-img" /></div>
+                <div className="vietqr-info-list">
+                  <div className="info-item"><span className="lbl">Ngân hàng:</span><span className="val">{paymentInfo.bankName}</span></div>
+                  <div className="info-item"><span className="lbl">Số tài khoản:</span><span className="val">{paymentInfo.accountNumber}</span></div>
+                  <div className="info-item"><span className="lbl">Chủ tài khoản:</span><span className="val">{paymentInfo.accountName}</span></div>
+                  <div className="info-item"><span className="lbl">Số tiền cần chuyển:</span><span className="val text-danger font-bold">{formatPrice(paymentInfo.amount)}</span></div>
+                  <div className="info-item"><span className="lbl">Nội dung chuyển khoản:</span><span className="val font-mono font-bold">{paymentInfo.transferContent}</span></div>
+                  {createdOrder.paymentStatus !== 'PENDING_PAYMENT' && (
+                    <button type="button" className="btn btn-primary mt-3" onClick={handlePaymentNotice}>Tôi đã chuyển khoản</button>
+                  )}
                 </div>
               </div>
-            )}
-            {paymentMethod === 'VIETQR' && !paymentInfo && createdOrder.paymentStatus !== 'PAID' && (
-              <div className="vietqr-details-box mt-4">
-                <p>Chưa tải được thông tin chuyển khoản. Đơn hàng đã được lưu; bạn có thể mở lại mục “Đơn hàng của tôi” để thử thanh toán.</p>
-              </div>
-            )}
-          </div>
+            </div>
+          )}
+          {paymentMethod === 'VIETQR' && !paymentInfo && createdOrder.paymentStatus !== 'PAID' && (
+            <div className="vietqr-details-box mt-4 no-print">
+              <p>Chưa tải được thông tin chuyển khoản. Đơn hàng đã được lưu; bạn có thể mở lại mục “Đơn hàng của tôi” để thử thanh toán.</p>
+            </div>
+          )}
 
           {/* Các nút hành động */}
           <div className="success-actions mt-4">
@@ -1532,11 +1603,12 @@ const CheckoutPage = () => {
                     <div className="tour-mini-info">
                       <h4 className="tour-mini-name">{item.tour.name || item.tour.tourName}</h4>
                       <div className="tour-mini-meta">
-                        <span>Số vé: <b>{item.quantity} người</b></span>
+                        <span>Số vé: <b>{item.quantity + Math.max(0, Number(item.childCount || 0))} khách</b>{item.childCount > 0 ? ` (${item.quantity} NL, ${item.childCount} TE)` : ''}</span>
                         <span>Điểm đón: <b>{item.tour.departureLocation || 'TP.HCM'}</b></span>
+                        {item.singleRoom && <span>Phòng đơn: <b>+650.000₫</b></span>}
                       </div>
                       <div className="tour-mini-price">
-                        {formatPrice(item.tour.price * item.quantity)}
+                        {formatPrice(calcCartItemSubtotal(item))}
                       </div>
                     </div>
                   </div>
@@ -1565,6 +1637,7 @@ const CheckoutPage = () => {
                       <span className="suggest-hint">Gợi ý mã:</span>
                       <button type="button" className="voucher-pill" onClick={() => setVoucherInput('TRAVELOKA2026')}>TRAVELOKA2026 (-10%)</button>
                       <button type="button" className="voucher-pill" onClick={() => setVoucherInput('DULICHVIET')}>DULICHVIET (-200k)</button>
+                      <button type="button" className="voucher-pill" onClick={() => setVoucherInput('SUMMER500')}>SUMMER500 (-500k)</button>
                     </div>
                   </form>
                 ) : (
@@ -1666,22 +1739,22 @@ const CheckoutPage = () => {
                   <div className="policy-step step-free">
                     <div className="step-marker">100%</div>
                     <div className="step-info">
-                      <div className="step-title">Hủy trước 7 ngày</div>
+                      <div className="step-title">Hủy trước ≥ 7 ngày</div>
                       <div className="step-desc">Hoàn tiền 100% không mất phí</div>
                     </div>
                   </div>
                   <div className="policy-step step-partial">
-                    <div className="step-marker">80%</div>
+                    <div className="step-marker">70%</div>
                     <div className="step-info">
-                      <div className="step-title">Hủy từ 3 – 7 ngày</div>
-                      <div className="step-desc">Phí hủy 20% tiền tour</div>
+                      <div className="step-title">Hủy từ 3 – 6 ngày</div>
+                      <div className="step-desc">Phí hủy 30% · Hoàn lại 70%</div>
                     </div>
                   </div>
                   <div className="policy-step step-locked">
-                    <div className="step-marker">0%</div>
+                    <div className="step-marker">30%</div>
                     <div className="step-info">
-                      <div className="step-title">Dưới 72 giờ</div>
-                      <div className="step-desc">Không áp dụng hoàn phí</div>
+                      <div className="step-title">Dưới 3 ngày / 48 giờ</div>
+                      <div className="step-desc">Phí hủy 70% · Hoàn lại 30%</div>
                     </div>
                   </div>
                 </div>
