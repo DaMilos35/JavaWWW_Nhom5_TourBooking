@@ -258,7 +258,7 @@ export default function AdminB2B() {
       <div className="b2b-tabs">
         {[
           { key: 'companies', label: 'Danh sách công ty', icon: <FaBuilding /> },
-          { key: 'rfq', label: `Báo giá MICE (${rfqs.filter(r => r.status === 'SUBMITTED').length})`, icon: <FaFileContract /> },
+          { key: 'rfq', label: `Báo giá MICE (${rfqs.length})`, icon: <FaFileContract /> },
           ...(selectedCompany ? [{ key: 'detail', label: selectedCompany.companyName, icon: <FaEye /> }] : []),
         ].map(t => (
           <button key={t.key} className={`b2b-tab ${tab === t.key ? 'active' : ''}`}

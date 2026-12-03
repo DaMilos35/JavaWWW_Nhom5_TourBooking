@@ -85,8 +85,9 @@ export function resolveTourCoordinates(tour) {
     { kw: 'los angeles', name: 'Los Angeles, Hoa Kỳ', lat: 34.0522, lng: -118.2437 },
     { kw: 'hoa kỳ', name: 'Los Angeles, Hoa Kỳ', lat: 34.0522, lng: -118.2437 },
     { kw: 'nước mỹ', name: 'Los Angeles, Hoa Kỳ', lat: 34.0522, lng: -118.2437 },
-    // Địa danh du lịch nổi tiếng Việt Nam
+    // Địa danh du lịch nổi tiếng Việt Nam (hỗ trợ cả có dấu & không dấu)
     { kw: 'phú quốc', name: 'Đảo Ngọc Phú Quốc (An Giang)', lat: 10.2899, lng: 103.9840 },
+    { kw: 'grand world', name: 'Grand World Phú Quốc', lat: 10.3328, lng: 103.8586 },
     { kw: 'côn đảo', name: 'Côn Đảo (TP. HCM)', lat: 8.6869, lng: 106.6085 },
     { kw: 'sa pa', name: 'Sa Pa (Lào Cai)', lat: 22.3364, lng: 103.8438 },
     { kw: 'fansipan', name: 'Đỉnh Fansipan, Sa Pa', lat: 22.3033, lng: 103.7750 },
@@ -101,10 +102,18 @@ export function resolveTourCoordinates(tour) {
     { kw: 'vĩnh hy', name: 'Vịnh Vĩnh Hy (Khánh Hòa)', lat: 11.7167, lng: 109.2000 },
     { kw: 'quy nhơn', name: 'Quy Nhơn - Kỳ Co', lat: 13.7829, lng: 109.2197 },
     { kw: 'hội an', name: 'Phố Cổ Hội An (Đà Nẵng)', lat: 15.8801, lng: 108.3380 },
+    { kw: 'cù lao chàm', name: 'Cù Lao Chàm (Đà Nẵng)', lat: 15.9556, lng: 108.5083 },
     { kw: 'bà nà', name: 'Bà Nà Hills (Đà Nẵng)', lat: 15.9977, lng: 107.9881 },
+    { kw: 'ba na', name: 'Bà Nà Hills (Đà Nẵng)', lat: 15.9977, lng: 107.9881 },
+    { kw: 'cầu vàng', name: 'Cầu Vàng - Bà Nà Hills (Đà Nẵng)', lat: 15.9953, lng: 107.9961 },
+    { kw: 'sơn trà', name: 'Bán Đảo Sơn Trà (Đà Nẵng)', lat: 16.1200, lng: 108.2700 },
+    { kw: 'mỹ khê', name: 'Biển Mỹ Khê (Đà Nẵng)', lat: 16.0592, lng: 108.2481 },
     { kw: 'lý sơn', name: 'Đảo Lý Sơn (Quảng Ngãi)', lat: 15.3806, lng: 109.1189 },
     { kw: 'phong nha', name: 'Phong Nha - Kẻ Bàng', lat: 17.5900, lng: 106.2800 },
     { kw: 'măng đen', name: 'Măng Đen (Quảng Ngãi)', lat: 14.5973, lng: 108.2886 },
+    { kw: 'cửu phần', name: 'Phố Cổ Cửu Phần (Đài Loan)', lat: 25.1099, lng: 121.8452 },
+    { kw: 'hồ nhật nguyệt', name: 'Hồ Nhật Nguyệt (Đài Loan)', lat: 23.8583, lng: 120.9161 },
+    { kw: 'cao hùng', name: 'Cao Hùng (Đài Loan)', lat: 22.6273, lng: 120.3014 },
   ];
 
   const specialMatch = specialCoords.find((c) => nameText.includes(c.kw)) || specialCoords.find((c) => text.includes(c.kw));
