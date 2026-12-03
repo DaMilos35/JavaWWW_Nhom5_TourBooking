@@ -858,7 +858,18 @@ const TourDetailPage = () => {
                   <VietnamInteractiveMap
                     mode="tour"
                     height="260px"
-                    tourRoute={resolveTourCoordinates(tour)}
+                    tourRoute={(() => {
+                      const base = resolveTourCoordinates(tour);
+                      if (selectedDayFilter === null) return base;
+                      const dayItem = itineraryDays.find((d) => d.day === selectedDayFilter);
+                      if (!dayItem) return base;
+                      const dayCoord = resolveTourCoordinates({ ...tour, name: dayItem.title, description: dayItem.content });
+                      return {
+                        depCoords: base.depCoords,
+                        destCoords: dayCoord.destCoords,
+                        destLabel: `Ngày ${dayItem.day}: ${dayItem.title}`,
+                      };
+                    })()}
                   />
                 </div>
 

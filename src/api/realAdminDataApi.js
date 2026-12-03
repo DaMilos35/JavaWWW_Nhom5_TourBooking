@@ -222,7 +222,17 @@ export const realAdminApi = {
       }
     };
   },
-  getOrders: async () => ({ data: [...demoOrdersCache] }),
+  getOrders: async () => {
+    let standaloneOrders = [];
+    try {
+      const raw = localStorage.getItem('dlv_standalone_my_orders');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) standaloneOrders = parsed;
+      }
+    } catch {}
+    return { data: [...standaloneOrders, ...demoOrdersCache] };
+  },
   getOrderById: async (id) => ({
     data: demoOrdersCache.find((o) => String(o.id) === String(id)) || demoOrdersCache[0]
   }),
