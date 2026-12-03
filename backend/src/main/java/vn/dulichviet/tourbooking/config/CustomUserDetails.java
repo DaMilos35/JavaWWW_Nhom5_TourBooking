@@ -7,6 +7,7 @@ import vn.dulichviet.tourbooking.entity.User;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 public class CustomUserDetails implements UserDetails {
     private final User user;
@@ -39,5 +40,20 @@ public class CustomUserDetails implements UserDetails {
     @Override
     public boolean isEnabled() {
         return Boolean.TRUE.equals(user.getActive());
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof CustomUserDetails other)) return false;
+        String u1 = user != null && user.getUsername() != null ? user.getUsername().toLowerCase() : null;
+        String u2 = other.user != null && other.user.getUsername() != null ? other.user.getUsername().toLowerCase() : null;
+        return Objects.equals(u1, u2);
+    }
+
+    @Override
+    public int hashCode() {
+        String u = user != null && user.getUsername() != null ? user.getUsername().toLowerCase() : null;
+        return Objects.hashCode(u);
     }
 }
