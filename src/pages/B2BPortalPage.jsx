@@ -378,7 +378,7 @@ const B2BPortalPage = () => {
   const navItems = [
     { key: 'dashboard', label: 'Tổng quan B2B', icon: <FaTachometerAlt /> },
     { key: 'orders', label: 'Đơn & Cọc', icon: <FaClipboardList />, count: pendingOrdersCount },
-    { key: 'rfq', label: 'Yêu cầu Tour Đoàn (MICE)', icon: <FaFileContract />, count: rfqs.filter((r) => r.status === 'QUOTED').length },
+    { key: 'rfq', label: 'Tour Đoàn (MICE)', icon: <FaFileContract />, count: rfqs.filter((r) => r.status === 'QUOTED').length },
     { key: 'approvals', label: 'Phê duyệt đoàn', icon: <FaCheckCircle />, count: pendingApprovalsCount },
     { key: 'credit', label: 'Hạn mức & Công nợ', icon: <FaCreditCard /> },
     { key: 'team', label: 'Nhân sự & Chính sách', icon: <FaUsers /> },
@@ -437,8 +437,14 @@ const B2BPortalPage = () => {
                   >
                     <span className="nav-icon">{item.icon}</span>
                     {sidebarOpen && (
-                      <div className="nav-text-group" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                        <span className="nav-text">{item.label}</span>
+                      <div className="nav-text-group" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 }}>
+                        <span
+                          className="nav-text"
+                          title={item.label}
+                          style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}
+                        >
+                          {item.label}
+                        </span>
                         {item.count > 0 && (
                           <span style={{
                             background: '#ef4444',
@@ -447,6 +453,8 @@ const B2BPortalPage = () => {
                             fontWeight: 700,
                             padding: '2px 7px',
                             borderRadius: '10px',
+                            flexShrink: 0,
+                            lineHeight: 1.4,
                           }}>
                             {item.count}
                           </span>
