@@ -115,7 +115,13 @@ public class SecurityConfig {
                         : rememberMeKey))
             .sessionManagement(session -> session
                 .maximumSessions(1)
-                .maxSessionsPreventsLogin(false))
+                .maxSessionsPreventsLogin(false)
+                .sessionRegistry(sessionRegistry())
+                .expiredSessionStrategy(event -> writeError(
+                    event.getResponse(),
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    "Tài khoản đã được đăng nhập ở thiết bị hoặc trình duyệt khác. Vui lòng đăng nhập lại."
+                )))
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint((request, response, authException) ->
                     writeError(response, HttpServletResponse.SC_UNAUTHORIZED, "Vui lòng đăng nhập để tiếp tục."))
@@ -133,6 +139,11 @@ public class SecurityConfig {
         JdbcTokenRepositoryImpl repo = new JdbcTokenRepositoryImpl();
         repo.setDataSource(dataSource);
         return repo;
+    }
+
+    @Bean
+    public org.springframework.security.core.session.SessionRegistry sessionRegistry() {
+        return new org.springframework.security.core.session.SessionRegistryImpl();
     }
 
     @Bean
