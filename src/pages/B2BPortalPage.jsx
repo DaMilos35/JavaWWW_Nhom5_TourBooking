@@ -10,6 +10,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import api, { orderApi } from '../api/axiosConfig';
 import { b2bEcosystemStore } from '../utils/b2bEcosystemStore';
+import './admin/AdminLayout.css';
 import './admin/AdminB2B.css';
 import './B2BPortal.css';
 
@@ -227,67 +228,148 @@ const B2BPortalPage = () => {
   ];
 
   return (
-    <div className="b2b-shell">
-      <aside className={`b2b-sidebar ${sidebarOpen ? '' : 'closed'}`}>
-        <Link to="/b2b-portal" className="b2b-brand" onClick={() => setActiveSection('dashboard')}>
-          <span className="b2b-brand-mark"><FaBuilding /></span>
-          {sidebarOpen && <span>B2B Control</span>}
-        </Link>
+    <div className="admin-wrapper">
+      {sidebarOpen && window.innerWidth <= 768 && (
+        <div className="admin-sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
+      )}
 
-        {sidebarOpen && <div className="b2b-nav-section">Điều khiển doanh nghiệp</div>}
+      {/* Sidebar dùng chung cấu trúc với AdminLayout (khác số lượng chức năng dành riêng B2B) */}
+      <aside className={`admin-sidebar ${sidebarOpen ? 'open' : 'closed'}`}>
+        <div className="sidebar-brand">
+          <Link to="/b2b-portal" onClick={() => setActiveSection('dashboard')}>
+            <img src="/logo-dulichviet.svg" alt="Du Lịch Việt" style={{ width: '32px', height: '32px', borderRadius: '8px', flexShrink: 0 }} />
+            {sidebarOpen && <span className="brand-text">B2B Control</span>}
+          </Link>
+        </div>
 
-        <nav className="b2b-nav-list">
-          {navItems.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setActiveSection(item.key)}
-              className={`b2b-nav-btn ${activeSection === item.key ? 'active' : ''}`}
-            >
-              <span className="b2b-nav-icon">{item.icon}</span>
-              {sidebarOpen && <span className="b2b-nav-label">{item.label}</span>}
-              {sidebarOpen && item.count > 0 && <span className="b2b-nav-count">{item.count}</span>}
-            </button>
-          ))}
+        <div className="sidebar-menu-label">
+          {sidebarOpen ? 'ĐƠN & CỌC DOANH NGHIỆP' : '---'}
+        </div>
+
+        <nav className="sidebar-nav">
+          <ul>
+            {navItems.map((item) => {
+              const isActive = activeSection === item.key;
+              return (
+                <li key={item.key} className={isActive ? 'active' : ''}>
+                  <a
+                    href={`#${item.key}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setActiveSection(item.key);
+                      if (window.innerWidth <= 768) setSidebarOpen(false);
+                    }}
+                  >
+                    <span className="nav-icon">{item.icon}</span>
+                    {sidebarOpen && (
+                      <div className="nav-text-group" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                        <span className="nav-text">{item.label}</span>
+                        {item.count > 0 && (
+                          <span style={{
+                            background: '#ef4444',
+                            color: '#fff',
+                            fontSize: '0.7rem',
+                            fontWeight: 700,
+                            padding: '2px 7px',
+                            borderRadius: '10px',
+                          }}>
+                            {item.count}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
 
-        <div className="b2b-sidebar-footer">
-          <Link to="/tours" className="b2b-nav-btn">
-            <span className="b2b-nav-icon"><FaPlus /></span>
-            {sidebarOpen && <span className="b2b-nav-label">Đặt tour đoàn mới</span>}
-          </Link>
-          <Link to="/" className="b2b-nav-btn">
-            <span className="b2b-nav-icon"><FaHome /></span>
-            {sidebarOpen && <span className="b2b-nav-label">Về trang chủ OTA</span>}
-          </Link>
-          <button type="button" onClick={handleLogout} className="b2b-nav-btn danger">
-            <span className="b2b-nav-icon"><FaSignOutAlt /></span>
-            {sidebarOpen && <span className="b2b-nav-label">Đăng xuất</span>}
-          </button>
+        <div className="sidebar-profile-badge" style={{
+          padding: sidebarOpen ? '14px 16px' : '12px 8px',
+          borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+          marginTop: 'auto',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+        }}>
+          <div className="profile-avatar" style={{ minWidth: '32px', color: '#38bdf8' }}>
+            <FaBuilding />
+          </div>
+          {sidebarOpen && (
+            <div className="profile-info" style={{ overflow: 'hidden' }}>
+              <div className="profile-name" style={{ fontWeight: 600, fontSize: '0.85rem', color: '#f8fafc', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                {user?.fullName || companyInfo.companyName}
+              </div>
+              <div className="profile-role" style={{ fontSize: '0.75rem', color: '#38bdf8', fontWeight: 500 }}>
+                Doanh nghiệp B2B
+              </div>
+            </div>
+          )}
         </div>
       </aside>
 
-      <div className="b2b-main">
-        <header className="b2b-topbar">
-          <div className="b2b-topbar-left">
+      <div className="admin-main">
+        <header className="admin-header">
+          <div className="header-left">
             <button
               type="button"
-              className="b2b-toggle-btn"
+              className="toggle-btn"
               onClick={() => setSidebarOpen((p) => !p)}
               aria-label="Mở hoặc thu gọn thanh điều hướng"
             >
               <FaBars />
             </button>
-            <span className="b2b-breadcrumb">{sectionTitles[activeSection]}</span>
+            <div className="header-page-title" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', fontWeight: 600, color: '#334155', fontSize: '0.95rem' }}>
+              <span>Du Lịch Việt • {sectionTitles[activeSection]}</span>
+              <span style={{
+                background: '#eff6ff',
+                color: '#1d4ed8',
+                border: '1px solid #bfdbfe',
+                borderRadius: '999px',
+                padding: '3px 10px',
+                fontSize: '0.76rem',
+                fontWeight: 700,
+              }}>
+                MST: {companyInfo.taxCode}
+              </span>
+            </div>
           </div>
-          <div className="b2b-user-pill">
-            <span className="b2b-user-avatar">{(user?.fullName || 'B').charAt(0).toUpperCase()}</span>
-            <span className="b2b-user-name">{user?.fullName || companyInfo.companyName}</span>
+
+          <div className="header-right">
+            <Link
+              to="/"
+              className="btn btn-outline admin-view-website-btn"
+              style={{
+                margin: '0 12px',
+                borderRadius: '6px',
+                padding: '6px 14px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontSize: '0.85rem',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <FaHome /> Về Website
+            </Link>
+            <div className="header-profile">
+              <div className="profile-avatar">
+                <FaBuilding />
+              </div>
+              <div className="profile-info">
+                <span className="profile-name">{user?.fullName || companyInfo.companyName}</span>
+                <span className="profile-role">Doanh nghiệp B2B</span>
+              </div>
+              <button type="button" onClick={handleLogout} className="logout-btn" title="Đăng xuất khỏi hệ thống">
+                <FaSignOutAlt />
+              </button>
+            </div>
           </div>
         </header>
 
-        <div className="b2b-scroll">
-          <div className="b2b-container">
+        <main className="admin-content-area">
+          <div className="b2b-container" style={{ maxWidth: '100%', padding: 0 }}>
             <div className="b2b-header">
               <div>
                 <h1>Điều khiển Đơn &amp; Cọc B2B</h1>
@@ -776,7 +858,7 @@ const B2BPortalPage = () => {
               </div>
             )}
           </div>
-        </div>
+        </main>
       </div>
 
       {/* Modal Chi tiết Hợp đồng */}
