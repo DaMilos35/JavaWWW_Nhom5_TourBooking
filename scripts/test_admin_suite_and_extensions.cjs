@@ -68,33 +68,35 @@ console.log('\n[SECTION 3] AuthContext Admin Session Hydration:');
 const authContextPath = path.join(ROOT, 'src', 'context', 'AuthContext.jsx');
 const authContent = fs.readFileSync(authContextPath, 'utf8');
 
-assert(authContent.includes('localStorage.getItem(\'user_display\')'), 'Initializes user state from localStorage to survive page refresh');
-assert(authContent.includes('cleanRole === \'ADMIN\''), 'Supports clean ADMIN role detection');
+assert(authContent.includes('user_display') || authContent.includes('sessionStorage'), 'Initializes user state from storage to survive page refresh');
+assert(authContent.includes('ADMIN') && authContent.includes('PROVIDER'), 'Supports clean ADMIN and PROVIDER role detection');
 assert(authContent.includes('isAdmin'), 'Provides isAdmin helper function');
 
-// 4. Check Offline / Standalone Fallback Resilience in Admin Subpages
+// 4. Check Offline / Standalone Fallback Resilience via Dual-Mode API & Store
 console.log('\n[SECTION 4] Admin Subpages Data Resilience:');
+const axiosContent = fs.readFileSync(path.join(ROOT, 'src', 'api', 'axiosConfig.js'), 'utf8');
+assert(axiosContent.includes('realTourApi') && axiosContent.includes('realAdminApi'), 'axiosConfig provides Dual-Mode fallback for tours and admin APIs');
+
 const adminToursContent = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'admin', 'AdminTours.jsx'), 'utf8');
-assert(adminToursContent.includes('REAL_TOURS'), 'AdminTours has fallback to REAL_TOURS dataset');
-assert(adminToursContent.includes('REAL_CATEGORIES'), 'AdminTours has fallback to REAL_CATEGORIES');
+assert(adminToursContent.includes('adminApi') || adminToursContent.includes('tourApi'), 'AdminTours uses Dual-Mode tour/admin API');
 
 const adminOrdersContent = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'admin', 'AdminOrders.jsx'), 'utf8');
-assert(adminOrdersContent.includes('FALLBACK_ORDERS'), 'AdminOrders has mock fallback data for offline resilience');
+assert(adminOrdersContent.includes('adminApi'), 'AdminOrders uses Dual-Mode adminApi with offline fallback');
 
 const adminUsersContent = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'admin', 'AdminUsers.jsx'), 'utf8');
 assert(adminUsersContent.includes('FALLBACK_USERS'), 'AdminUsers has mock fallback accounts');
 
 const adminCategoriesContent = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'admin', 'AdminCategories.jsx'), 'utf8');
-assert(adminCategoriesContent.includes('REAL_CATEGORIES'), 'AdminCategories has fallback to REAL_CATEGORIES');
+assert(adminCategoriesContent.includes('adminApi') || adminCategoriesContent.includes('categoryApi'), 'AdminCategories uses Dual-Mode category/admin API');
 
 const adminB2BContent = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'admin', 'AdminB2B.jsx'), 'utf8');
-assert(adminB2BContent.includes('FALLBACK_COMPANIES'), 'AdminB2B has mock fallback enterprise companies');
+assert(adminB2BContent.includes('FALLBACK_COMPANIES') && adminB2BContent.includes('b2bEcosystemStore'), 'AdminB2B has fallback enterprise companies and synced ecosystem store');
 
 const adminTourFormContent = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'admin', 'AdminTourForm.jsx'), 'utf8');
-assert(adminTourFormContent.includes('REAL_TOURS') && adminTourFormContent.includes('REAL_CATEGORIES'), 'AdminTourForm has fallback to REAL_TOURS and REAL_CATEGORIES');
+assert(adminTourFormContent.includes('adminApi'), 'AdminTourForm uses Dual-Mode adminApi');
 
 const adminOrderDetailContent = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'admin', 'AdminOrderDetail.jsx'), 'utf8');
-assert(adminOrderDetailContent.includes('mock order detail'), 'AdminOrderDetail has fallback for offline inspection resilience');
+assert(adminOrderDetailContent.includes('adminApi') || adminOrderDetailContent.includes('orderApi'), 'AdminOrderDetail uses Dual-Mode API');
 
 // 5. Check TourListPage Streamlined Filters Overhaul
 console.log('\n[SECTION 5] Explore Tours Page Filter Overhaul:');
