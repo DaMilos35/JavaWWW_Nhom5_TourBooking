@@ -31,6 +31,7 @@ import {
   FaUtensils,
   FaCamera,
   FaUsers,
+  FaChevronLeft,
   FaChevronRight,
   FaExpand,
   FaThumbsUp,
@@ -103,6 +104,7 @@ const TourDetailPage = () => {
 
   // Dynamic Departure Date Selection
   const [selectedDepartureDate, setSelectedDepartureDate] = useState(null);
+  const [calendarMonth, setCalendarMonth] = useState(null);
 
   // Reviews are loaded from the server and only completed travelers may submit one.
   const [reviewFilter, setReviewFilter] = useState('Tất cả');
@@ -281,6 +283,7 @@ const TourDetailPage = () => {
     setSelectedDayFilter(null);
     setQuantity(isEnterpriseAccount ? 10 : 1);
     setSelectedDepartureDate(null);
+    setCalendarMonth(null);
     setPassportInputDate('');
     setPassportCheckResult(null);
     setShowReviewForm(false);
@@ -1520,33 +1523,112 @@ const TourDetailPage = () => {
                 </div>
               </div>
               
-              {/* Upcoming Departure Dates Picker */}
-              <div className="departure-schedule-box mb-3">
-                <label className="schedule-box-label">
-                  <FaCalendarAlt style={{ color: '#0194f3', marginRight: '6px' }} />
-                  Chọn ngày khởi hành phù hợp:
-                </label>
-                <div className="schedule-pills-list">
-                  {departureDatesList.map((d, dIdx) => (
-                    <div 
-                      key={dIdx} 
-                      className={`schedule-pill-card ${selectedDepartureDate === d.isoDate || (!selectedDepartureDate && dIdx === 0) ? 'active' : ''}`}
-                      onClick={() => setSelectedDepartureDate(d.isoDate)}
-                    >
-                      <div className="schedule-pill-left">
-                        <span className="schedule-pill-dow">{d.dayOfWeek}</span>
-                        <span className="schedule-pill-date">{d.dateStr}</span>
-                      </div>
-                      <div className="schedule-pill-right">
-                        <span className={`schedule-seats-badge ${d.seats <= 6 ? 'badge-urgent' : 'badge-ok'}`}>
-                          {d.seats <= 6 ? `Sắp hết vé (còn ${d.seats})` : `Còn ${d.seats} chỗ`}
+              {/* Upcoming Departure Dates Calendar Picker */}
+              {(() => {
+                const departureMap = new Map(departureDatesList.map((d) => [d.isoDate, d]));
+                const refIso = activeDepartureDate || (departureDatesList[0] && departureDatesList[0].isoDate);
+                const refDateObj = refIso ? new Date(`${refIso}T00:00:00`) : new Date();
+                const viewYear = calendarMonth ? calendarMonth.year : refDateObj.getFullYear();
+                const viewMonth = calendarMonth ? calendarMonth.month : refDateObj.getMonth();
+                const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+                // Monday = 0 ... Sunday = 6
+                const firstDayDow = (new Date(viewYear, viewMonth, 1).getDay() + 6) % 7;
+                const formatShortPrice = (val) => {
+                  const num = Number(val || 0);
+                  if (num >= 1000000) return `${Number((num / 1000000).toFixed(2))}tr`;
+                  if (num >= 1000) return `${Math.round(num / 1000)}k`;
+                  return `${num}đ`;
+                };
+                const shiftMonth = (delta) => {
+                  const next = new Date(viewYear, viewMonth + delta, 1);
+                  setCalendarMonth({ year: next.getFullYear(), month: next.getMonth() });
+                };
+                const cells = [];
+                for (let b = 0; b < firstDayDow; b++) cells.push(null);
+                for (let day = 1; day <= daysInMonth; day++) {
+                  const mm = String(viewMonth + 1).padStart(2, '0');
+                  const dd = String(day).padStart(2, '0');
+                  const iso = `${viewYear}-${mm}-${dd}`;
+                  cells.push({ day, iso, info: departureMap.get(iso) || null });
+                }
+
+                return (
+                  <div className="departure-schedule-box mb-3">
+                    <label className="schedule-box-label">
+                      <FaCalendarAlt style={{ color: '#0194f3', marginRight: '6px' }} />
+                      Chọn ngày khởi hành phù hợp:
+                    </label>
+
+                    <div className="schedule-calendar-card">
+                      <div className="schedule-calendar-header">
+                        <button
+                          type="button"
+                          className="calendar-nav-btn"
+                          onClick={() => shiftMonth(-1)}
+                          aria-label="Tháng trước"
+                        >
+                          <FaChevronLeft />
+                        </button>
+                        <span className="calendar-month-title">
+                          Tháng {viewMonth + 1} / {viewYear}
                         </span>
-                        <span className="schedule-pill-price">{formatPrice(d.price)}</span>
+                        <button
+                          type="button"
+                          className="calendar-nav-btn"
+                          onClick={() => shiftMonth(1)}
+                          aria-label="Tháng sau"
+                        >
+                          <FaChevronRight />
+                        </button>
+                      </div>
+
+                      <div className="schedule-calendar-weekdays">
+                        {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((w) => (
+                          <span key={w}>{w}</span>
+                        ))}
+                      </div>
+
+                      <div className="schedule-calendar-grid">
+                        {cells.map((cell, idx) => {
+                          if (!cell) return <span key={`empty-${idx}`} className="calendar-day-empty" />;
+                          const isAvailable = Boolean(cell.info);
+                          const isSelected = activeDepartureDate === cell.iso;
+                          return (
+                            <button
+                              key={cell.iso}
+                              type="button"
+                              disabled={!isAvailable}
+                              onClick={() => isAvailable && setSelectedDepartureDate(cell.iso)}
+                              className={`calendar-day-cell ${isAvailable ? 'available' : 'disabled'} ${isSelected ? 'active' : ''}`}
+                              title={isAvailable ? `${cell.info.dayOfWeek}, ${cell.info.dateStr} — Còn ${cell.info.seats} chỗ` : 'Không có lịch khởi hành'}
+                            >
+                              <span className="calendar-day-num">{cell.day}</span>
+                              {isAvailable && (
+                                <span className="calendar-day-price">{formatShortPrice(cell.info.price)}</span>
+                              )}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
-                  ))}
-                </div>
-              </div>
+
+                    {selectedDateObj && (
+                      <div className="schedule-selected-summary">
+                        <div className="schedule-pill-left">
+                          <span className="schedule-pill-dow">{selectedDateObj.dayOfWeek}</span>
+                          <span className="schedule-pill-date">{selectedDateObj.dateStr}</span>
+                        </div>
+                        <div className="schedule-pill-right">
+                          <span className={`schedule-seats-badge ${selectedDateObj.seats <= 6 ? 'badge-urgent' : 'badge-ok'}`}>
+                            {selectedDateObj.seats <= 6 ? `Sắp hết vé (còn ${selectedDateObj.seats})` : `Còn ${selectedDateObj.seats} chỗ`}
+                          </span>
+                          <span className="schedule-pill-price">{formatPrice(selectedDateObj.price)}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Phân luồng nghiệp vụ Đặt Chỗ: Cá Nhân / Gia Đình vs Doanh Nghiệp Lớn B2B */}
               <div style={{ marginBottom: '14px' }}>
