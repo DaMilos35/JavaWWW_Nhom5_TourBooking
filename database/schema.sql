@@ -438,7 +438,7 @@ CREATE TABLE IF NOT EXISTS trip_dispatches (
     dispatch_status     VARCHAR(30)     NOT NULL DEFAULT 'ASSIGNED',
     dispatched_at       DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT FK_Dispatch_Order   FOREIGN KEY (order_id)   REFERENCES tour_orders(order_id) ON DELETE CASCADE,
+    CONSTRAINT FK_Dispatch_Order   FOREIGN KEY (order_id)   REFERENCES orders(order_id) ON DELETE CASCADE,
     CONSTRAINT FK_Dispatch_Vehicle FOREIGN KEY (vehicle_id) REFERENCES fleet_vehicles(vehicle_id) ON DELETE SET NULL,
     CONSTRAINT FK_Dispatch_Guide   FOREIGN KEY (guide_id)   REFERENCES staff_guides(staff_id) ON DELETE SET NULL,
     CONSTRAINT FK_Dispatch_Driver  FOREIGN KEY (driver_id)  REFERENCES staff_guides(staff_id) ON DELETE SET NULL,

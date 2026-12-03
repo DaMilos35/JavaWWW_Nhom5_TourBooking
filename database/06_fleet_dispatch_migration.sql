@@ -2,6 +2,8 @@
 -- MIGRATION 06: ĐỘI XE, HƯỚNG DẪN VIÊN (LIÊN KẾT PARTNER / BÊN THỨ 3) & ĐIỀU PHỐI ĐOÀN LỚN
 -- =================================================================================
 
+USE tourbookingdb;
+
 CREATE TABLE IF NOT EXISTS fleet_vehicles (
     vehicle_id          BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     vehicle_code        VARCHAR(30)     NOT NULL UNIQUE, -- VD: XE-001
@@ -46,7 +48,7 @@ CREATE TABLE IF NOT EXISTS trip_dispatches (
     dispatch_status     VARCHAR(30)     NOT NULL DEFAULT 'ASSIGNED', -- ASSIGNED, IN_TRANSIT, COMPLETED
     dispatched_at       DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT FK_Dispatch_Order   FOREIGN KEY (order_id)   REFERENCES tour_orders(order_id) ON DELETE CASCADE,
+    CONSTRAINT FK_Dispatch_Order   FOREIGN KEY (order_id)   REFERENCES orders(order_id) ON DELETE CASCADE,
     CONSTRAINT FK_Dispatch_Vehicle FOREIGN KEY (vehicle_id) REFERENCES fleet_vehicles(vehicle_id) ON DELETE SET NULL,
     CONSTRAINT FK_Dispatch_Guide   FOREIGN KEY (guide_id)   REFERENCES staff_guides(staff_id) ON DELETE SET NULL,
     CONSTRAINT FK_Dispatch_Driver  FOREIGN KEY (driver_id)  REFERENCES staff_guides(staff_id) ON DELETE SET NULL,

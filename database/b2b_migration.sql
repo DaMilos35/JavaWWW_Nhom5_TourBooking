@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS corporate_users (
     manager_corp_user_id BIGINT         NULL,
     is_active           TINYINT(1)      NOT NULL DEFAULT 1,
     joined_at           DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT FK_CorpUser_User    FOREIGN KEY (user_id)             REFERENCES Users(user_id) ON DELETE CASCADE,
+    CONSTRAINT FK_CorpUser_User    FOREIGN KEY (user_id)             REFERENCES users(user_id) ON DELETE CASCADE,
     CONSTRAINT FK_CorpUser_Company FOREIGN KEY (company_id)          REFERENCES companies(company_id),
     CONSTRAINT FK_CorpUser_Manager FOREIGN KEY (manager_corp_user_id) REFERENCES corporate_users(corp_user_id) ON DELETE SET NULL,
     UNIQUE INDEX uq_user_company   (user_id, company_id),
@@ -148,7 +148,7 @@ CREATE TABLE IF NOT EXISTS corporate_bookings (
     CONSTRAINT FK_CorpBooking_Booker   FOREIGN KEY (booker_corp_user_id)   REFERENCES corporate_users(corp_user_id),
     CONSTRAINT FK_CorpBooking_Traveler FOREIGN KEY (traveler_corp_user_id) REFERENCES corporate_users(corp_user_id),
     CONSTRAINT FK_CorpBooking_Policy   FOREIGN KEY (policy_id)             REFERENCES travel_policies(policy_id),
-    CONSTRAINT FK_CorpBooking_Tour     FOREIGN KEY (tour_id)               REFERENCES Tours(tour_id),
+    CONSTRAINT FK_CorpBooking_Tour     FOREIGN KEY (tour_id)               REFERENCES tours(tour_id),
     INDEX idx_corp_booking_company     (company_id),
     INDEX idx_corp_booking_status      (booking_status),
     INDEX idx_corp_booking_created     (created_at)
