@@ -38,7 +38,7 @@ const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState(0);
-  const { user, register, socialLogin } = useAuth();
+  const { user, login, register, socialLogin } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {

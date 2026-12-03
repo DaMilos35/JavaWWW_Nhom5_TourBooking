@@ -124,6 +124,7 @@ const TourListPage = () => {
   };
   const [priceTier, setPriceTier] = useState(paramPrice);
   const [sliderMaxPrice, setSliderMaxPrice] = useState(() => resolveSliderFromTier(paramPrice));
+  const preserveSliderOnUrlClearRef = useRef(false);
 
   useEffect(() => {
     const p = new URLSearchParams(location.search);
@@ -132,7 +133,11 @@ const TourListPage = () => {
     const nextKw = p.get('keyword') || '';
     const nextDep = p.get('departure') || '';
     setPriceTier(nextPrice);
-    setSliderMaxPrice(resolveSliderFromTier(nextPrice));
+    if (preserveSliderOnUrlClearRef.current) {
+      preserveSliderOnUrlClearRef.current = false;
+    } else {
+      setSliderMaxPrice(resolveSliderFromTier(nextPrice));
+    }
     setSelectedCategory(nextCat);
     setSearchTerm(nextKw);
     setSelectedDeparture(nextDep);
@@ -457,8 +462,13 @@ const TourListPage = () => {
                 value={sliderMaxPrice}
                 aria-label="Kéo chọn mức giá tối đa"
                 onChange={(e) => {
-                  setPriceTier('');
-                  setSliderMaxPrice(Number(e.target.value));
+                  const nextVal = Number(e.target.value);
+                  setSliderMaxPrice(nextVal);
+                  if (priceTier) {
+                    preserveSliderOnUrlClearRef.current = true;
+                    setPriceTier('');
+                    updateUrlParam('price', '');
+                  }
                 }}
                 style={{ width: '100%', height: '6px', accentColor: '#0194F3', cursor: 'pointer', margin: '3px 0', display: 'block' }}
               />
