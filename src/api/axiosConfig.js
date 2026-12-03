@@ -313,10 +313,10 @@ export const adminApi = {
   // Quản lý Danh mục (dùng endpoint /api/categories với ADMIN, Smart Dual-Mode fallback)
   getCategories: () => categoryApi.getAll(),
   getCategoryById: (id) => categoryApi.getById(id),
-  createCategory: (data) => api.post('/categories', data),
-  updateCategory: (id, data) => api.put('/categories/' + id, data),
+  createCategory: (data) => withFallback(() => api.post('/categories', data), () => realCategoryApi.create(data)),
+  updateCategory: (id, data) => withFallback(() => api.put('/categories/' + id, data), () => realCategoryApi.update(id, data)),
   deleteCategory: (id) => api.delete('/categories/' + id),
-  toggleCategoryStatus: (id) => api.patch('/categories/' + id + '/status'),
+  toggleCategoryStatus: (id) => withFallback(() => api.patch('/categories/' + id + '/status'), () => realCategoryApi.toggleStatus(id)),
 
   // Quản lý Người dùng
   getUsers: () => withFallback(() => api.get('/admin/users'), () => realAdminApi.getUsers()),
