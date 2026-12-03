@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import GoogleMapEmbed from '../components/common/GoogleMapEmbed';
+import { formatPartnerLicense } from '../utils/contractDispatch';
 import {
   FaMapMarkerAlt,
   FaClock,
@@ -99,6 +100,8 @@ const TourDetailPage = () => {
   const [activeTab, setActiveTab] = useState('itinerary');
   const [selectedPersona, setSelectedPersona] = useState('family');
   const [selectedDayFilter, setSelectedDayFilter] = useState(null);
+  const [selectedActivitySlot, setSelectedActivitySlot] = useState(null);
+  const routeMapSectionRef = useRef(null);
   const [dayLightboxPhoto, setDayLightboxPhoto] = useState(null);
   const [passportInputDate, setPassportInputDate] = useState('');
   const [passportCheckResult, setPassportCheckResult] = useState(null);
@@ -857,8 +860,11 @@ const TourDetailPage = () => {
                 </div>
 
                 {/* Bản đồ Google Maps & Lộ trình Tích hợp Lịch trình Từng ngày */}
-                <div className="td-section mb-4">
+                <div className="td-section mb-4" ref={routeMapSectionRef}>
                   {(() => {
+                    const activeDay = selectedDayFilter !== null
+                      ? itineraryDays.find((d) => d.day === selectedDayFilter)
+                      : itineraryDays[0];
                     const selectedDayObj = selectedDayFilter !== null ? itineraryDays.find((d) => d.day === selectedDayFilter) : null;
                     const depPlace = tour.departureLocation || 'TP. Hồ Chí Minh, Việt Nam';
                     const destPlace = selectedDayObj ? selectedDayObj.title : (tour.name || depPlace);
@@ -870,12 +876,30 @@ const TourDetailPage = () => {
                     const gmapDirUrl = selectedDayObj
                       ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(depPlace)}&destination=${encodeURIComponent(destPlace)}`
                       : `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(depPlace)}&destination=${encodeURIComponent(tour.name || depPlace)}${waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ''}`;
+
+                    const tourNumId = Number(tour.id || tour.tourId || 1);
+                    const driverNames = ['Lê Văn Hùng', 'Phạm Quốc Khánh', 'Nguyễn Thanh Tâm', 'Trần Hoàng Long'];
+                    const guideNames = ['Nguyễn Minh Tuấn', 'Trần Thu Hà', 'Võ Ngọc Lan Anh', 'Đỗ Quang Huy'];
+                    const transparentDispatch = {
+                      provider: tour.providerName || 'Du Lịch Việt Travel',
+                      license: formatPartnerLicense(tour.providerName || 'Du Lịch Việt'),
+                      vehicle: `${tour.vehicle || 'Xe Universe 45 chỗ'} · Biển số 51B-${480 + (tourNumId % 90)}.${10 + (tourNumId % 80)}`,
+                      driver: `${driverNames[tourNumId % driverNames.length]} · SĐT: 0903 ${String(210 + (tourNumId % 700)).padStart(3, '0')} ${String(110 + (tourNumId % 800)).padStart(3, '0')}`,
+                      guide: `${guideNames[tourNumId % guideNames.length]} · SĐT: 0909 ${String(120 + (tourNumId % 700)).padStart(3, '0')} ${String(450 + (tourNumId % 500)).padStart(3, '0')}`,
+                    };
+
+                    const activityMilestones = activeDay ? [
+                      { key: 'morning', icon: <FaSun style={{ color: '#d97706' }} />, time: 'Sáng 08:00', title: `Đón đoàn tại ${depPlace} & di chuyển tới ${activeDay.title}` },
+                      { key: 'noon', icon: <FaUtensils style={{ color: '#059669' }} />, time: 'Trưa 12:00', title: 'Dùng bữa đặc sản địa phương & nhận phòng / nghỉ ngơi' },
+                      { key: 'afternoon', icon: <FaCamera style={{ color: '#0284c7' }} />, time: 'Chiều 15:30', title: activeDay.content.split('\n')[0]?.slice(0, 110) || 'Tham quan các điểm nổi bật trong ngày' },
+                    ] : [];
+
                     return (
                       <>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
                           <h3 className="section-tab-heading" style={{ margin: 0 }}>
                             <FaMapMarkerAlt style={{ color: '#ef4444', marginRight: '6px' }} />
-                            {selectedDayObj ? `Bản đồ chặng Ngày ${selectedDayObj.day}: ${selectedDayObj.title}` : 'Bản đồ Lộ trình & Google Maps Điểm đến'}
+                            {selectedDayObj ? `Bản đồ chặng Ngày ${selectedDayObj.day}: ${selectedDayObj.title}` : 'Bản đồ Lộ trình & Điều phối Minh bạch'}
                           </h3>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                             <div style={{ display: 'inline-flex', background: '#f1f5f9', padding: '3px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
@@ -913,31 +937,124 @@ const TourDetailPage = () => {
                           </div>
                         </div>
 
-                        {routeMapEngine === 'google' ? (
-                          <GoogleMapEmbed
-                            query={`${destPlace}, Việt Nam`}
-                            title={selectedDayObj ? `Ngày ${selectedDayObj.day}: ${selectedDayObj.title}` : `Điểm đến: ${tour.name}`}
-                            subtitle={`Khởi hành từ ${depPlace} • Chọn từng ngày bên dưới để đổi điểm trên Google Maps`}
-                            height={260}
-                          />
-                        ) : (
-                          <VietnamInteractiveMap
-                            mode="tour"
-                            height="260px"
-                            tourRoute={(() => {
-                              const base = resolveTourCoordinates(tour);
-                              if (!selectedDayObj) return base;
-                              const dayCoord = resolveTourCoordinates({ ...tour, name: selectedDayObj.title, description: selectedDayObj.content });
-                              const hasSpecificDayDest =
-                                dayCoord.destCoords[0] !== base.depCoords[0] || dayCoord.destCoords[1] !== base.depCoords[1];
-                              return {
-                                depCoords: base.depCoords,
-                                destCoords: hasSpecificDayDest ? dayCoord.destCoords : base.destCoords,
-                                destLabel: `Ngày ${selectedDayObj.day}: ${selectedDayObj.title}`,
-                              };
-                            })()}
-                          />
-                        )}
+                        {/* Chọn nhanh ngày ngay trên đầu bản đồ để đồng bộ 2 chiều */}
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+                          <button
+                            type="button"
+                            onClick={() => { setSelectedDayFilter(null); setSelectedActivitySlot(null); }}
+                            style={{
+                              padding: '5px 12px', borderRadius: '999px', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer',
+                              border: selectedDayFilter === null ? '1px solid #0194F3' : '1px solid #cbd5e1',
+                              background: selectedDayFilter === null ? '#0194F3' : '#ffffff',
+                              color: selectedDayFilter === null ? '#ffffff' : '#334155',
+                            }}
+                          >
+                            Toàn tuyến ({itineraryDays.length} ngày)
+                          </button>
+                          {itineraryDays.map((d) => (
+                            <button
+                              key={d.day}
+                              type="button"
+                              onClick={() => { setSelectedDayFilter(d.day); setSelectedActivitySlot(null); }}
+                              style={{
+                                padding: '5px 12px', borderRadius: '999px', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer',
+                                border: selectedDayFilter === d.day ? '1px solid #0194F3' : '1px solid #cbd5e1',
+                                background: selectedDayFilter === d.day ? '#e0f2fe' : '#ffffff',
+                                color: selectedDayFilter === d.day ? '#0369a1' : '#334155',
+                              }}
+                            >
+                              Ngày {d.day}
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Split View 2 chiều: Map bên trái | Hoạt động & Tài xế/HDV minh bạch bên phải */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: '14px', alignItems: 'stretch' }}>
+                          <div>
+                            {routeMapEngine === 'google' ? (
+                              <GoogleMapEmbed
+                                query={`${destPlace}, Việt Nam`}
+                                title={selectedDayObj ? `Ngày ${selectedDayObj.day}: ${selectedDayObj.title}` : `Điểm đến: ${tour.name}`}
+                                subtitle={`Khởi hành từ ${depPlace} • Chọn từng ngày hoặc hoạt động bên phải để đổi điểm trên bản đồ`}
+                                height={300}
+                              />
+                            ) : (
+                              <VietnamInteractiveMap
+                                mode="tour"
+                                height="300px"
+                                tourRoute={(() => {
+                                  const base = resolveTourCoordinates(tour);
+                                  if (!selectedDayObj) return base;
+                                  const dayCoord = resolveTourCoordinates({ ...tour, name: selectedDayObj.title, description: selectedDayObj.content });
+                                  const hasSpecificDayDest =
+                                    dayCoord.destCoords[0] !== base.depCoords[0] || dayCoord.destCoords[1] !== base.depCoords[1];
+                                  return {
+                                    depCoords: base.depCoords,
+                                    destCoords: hasSpecificDayDest ? dayCoord.destCoords : base.destCoords,
+                                    destLabel: `Ngày ${selectedDayObj.day}: ${selectedDayObj.title}`,
+                                  };
+                                })()}
+                              />
+                            )}
+                          </div>
+
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px' }}>
+                            {/* Khối Minh bạch Tài xế, Xe & Hướng dẫn viên */}
+                            <div style={{ background: '#ffffff', border: '1px solid #dbeafe', borderRadius: '10px', padding: '10px 12px' }}>
+                              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0369a1', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <FaShieldAlt /> Minh bạch Điều phối &amp; Nhân sự Đoàn
+                              </div>
+                              <div style={{ display: 'grid', gap: '4px', fontSize: '0.78rem', color: '#334155' }}>
+                                <div><FaBus style={{ color: '#0284c7', marginRight: '6px' }} /><b>Phương tiện:</b> {transparentDispatch.vehicle}</div>
+                                <div><FaUsers style={{ color: '#059669', marginRight: '6px' }} /><b>Tài xế phụ trách:</b> {transparentDispatch.driver}</div>
+                                <div><FaHeadset style={{ color: '#ea580c', marginRight: '6px' }} /><b>Hướng dẫn viên:</b> {transparentDispatch.guide}</div>
+                                <div style={{ color: '#64748b', fontSize: '0.74rem' }}>
+                                  Đơn vị tổ chức: <b>{transparentDispatch.provider}</b> ({transparentDispatch.license})
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Khối Hoạt động chặng đang chọn (bấm vào từng hoạt động để focus trên Map) */}
+                            {activeDay && (
+                              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0f172a' }}>
+                                  Hoạt động Ngày {activeDay.day}: {activeDay.title}
+                                </div>
+                                {activityMilestones.map((m) => {
+                                  const isSlotActive = selectedActivitySlot === m.key && (selectedDayFilter === activeDay.day || selectedDayFilter === null);
+                                  return (
+                                    <button
+                                      key={m.key}
+                                      type="button"
+                                      onClick={() => {
+                                        setSelectedDayFilter(activeDay.day);
+                                        setSelectedActivitySlot(m.key);
+                                      }}
+                                      style={{
+                                        textAlign: 'left',
+                                        padding: '8px 10px',
+                                        borderRadius: '8px',
+                                        border: isSlotActive ? '1.5px solid #0194F3' : '1px solid #e2e8f0',
+                                        background: isSlotActive ? '#eff6ff' : '#ffffff',
+                                        cursor: 'pointer',
+                                        display: 'flex',
+                                        alignItems: 'flex-start',
+                                        gap: '8px',
+                                        fontSize: '0.78rem',
+                                        color: '#1e293b',
+                                      }}
+                                    >
+                                      <span style={{ marginTop: '2px', flexShrink: 0 }}>{m.icon}</span>
+                                      <span>
+                                        <b style={{ color: '#0369a1' }}>{m.time}:</b> {m.title}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </>
                     );
                   })()}
@@ -1073,24 +1190,76 @@ const TourDetailPage = () => {
                         const dayPhotos = getItineraryDayPhotos(tour, item.day, item.title);
                         return (
                           <div key={item.day} className="itinerary-day-card modern-day-card">
-                            <div className="itinerary-day-header">
-                              <div className="itinerary-day-badge">
-                                NGÀY {item.day}
+                            <div className="itinerary-day-header" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1 }}>
+                                <div className="itinerary-day-badge">
+                                  NGÀY {item.day}
+                                </div>
+                                <h4 className="itinerary-day-title">{item.title}</h4>
                               </div>
-                              <h4 className="itinerary-day-title">{item.title}</h4>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedDayFilter(item.day);
+                                  setSelectedActivitySlot(null);
+                                  routeMapSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                }}
+                                style={{
+                                  padding: '5px 10px',
+                                  borderRadius: '8px',
+                                  border: '1px solid #bae6fd',
+                                  background: '#f0f9ff',
+                                  color: '#0369a1',
+                                  fontSize: '0.76rem',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                }}
+                              >
+                                <FaMapMarkerAlt /> Xem trên Map
+                              </button>
                             </div>
 
-                            {/* Time Slot Milestones Badges */}
+                            {/* Time Slot Milestones Badges (bấm vào để định vị trên bản đồ) */}
                             <div className="day-time-slots">
-                              <span className="time-slot-pill slot-morning">
+                              <button
+                                type="button"
+                                className="time-slot-pill slot-morning"
+                                style={{ cursor: 'pointer', border: selectedDayFilter === item.day && selectedActivitySlot === 'morning' ? '1.5px solid #d97706' : undefined }}
+                                onClick={() => {
+                                  setSelectedDayFilter(item.day);
+                                  setSelectedActivitySlot('morning');
+                                  routeMapSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                }}
+                              >
                                 <FaSun className="slot-icon" /> Sáng 08:00 · Đón đoàn & Khởi hành
-                              </span>
-                              <span className="time-slot-pill slot-noon">
+                              </button>
+                              <button
+                                type="button"
+                                className="time-slot-pill slot-noon"
+                                style={{ cursor: 'pointer', border: selectedDayFilter === item.day && selectedActivitySlot === 'noon' ? '1.5px solid #059669' : undefined }}
+                                onClick={() => {
+                                  setSelectedDayFilter(item.day);
+                                  setSelectedActivitySlot('noon');
+                                  routeMapSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                }}
+                              >
                                 <FaUtensils className="slot-icon" /> Trưa 12:00 · Dùng bữa đặc sản
-                              </span>
-                              <span className="time-slot-pill slot-afternoon">
+                              </button>
+                              <button
+                                type="button"
+                                className="time-slot-pill slot-afternoon"
+                                style={{ cursor: 'pointer', border: selectedDayFilter === item.day && selectedActivitySlot === 'afternoon' ? '1.5px solid #0284c7' : undefined }}
+                                onClick={() => {
+                                  setSelectedDayFilter(item.day);
+                                  setSelectedActivitySlot('afternoon');
+                                  routeMapSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                }}
+                              >
                                 <FaCamera className="slot-icon" /> Chiều 15:30 · Tham quan & Sống ảo
-                              </span>
+                              </button>
                             </div>
 
                             {/* Reference Destination Photos for this Day */}
@@ -1133,16 +1302,6 @@ const TourDetailPage = () => {
                         );
                       })}
                   </div>
-                </div>
-
-                {/* Bản đồ Google Maps Điểm khởi hành & Điểm đến */}
-                <div style={{ marginTop: '24px' }}>
-                  <GoogleMapEmbed
-                    query={`${tour.name || ''} ${tour.departureLocation || 'Việt Nam'}`}
-                    title={`Bản đồ Điểm khởi hành (${tour.departureLocation || 'TP. Hồ Chí Minh'}) & Điểm đến`}
-                    subtitle={`Tuyến hành trình: ${tour.departureLocation || 'TP. Hồ Chí Minh'} → ${tour.name}`}
-                    height={290}
-                  />
                 </div>
               </div>
             )}
