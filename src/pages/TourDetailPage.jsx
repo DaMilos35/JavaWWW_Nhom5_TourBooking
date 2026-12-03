@@ -136,7 +136,7 @@ const TourDetailPage = () => {
         isoDate,
         dayOfWeek: d.toLocaleDateString('vi-VN', { weekday: 'long' }),
         dateStr: d.toLocaleDateString('vi-VN'),
-        seats: idx === 0 ? baseSeats : Math.max(8, Math.min(45, baseSeats - (idx % 4) * 3)),
+        seats: baseSeats <= 10 ? baseSeats : Math.min(baseSeats, idx === 0 ? baseSeats : Math.max(1, baseSeats - (idx % 4) * 3)),
         price: basePrice,
       };
     });
