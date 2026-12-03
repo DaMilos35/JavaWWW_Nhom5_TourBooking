@@ -42,10 +42,24 @@ const LoginPage = () => {
   const [socialLoading, setSocialLoading] = useState(null);
   const [selectedRole, setSelectedRole] = useState(null);
   const [socialAccountType, setSocialAccountType] = useState('PERSONAL');
-  
+  const [sessionNotice, setSessionNotice] = useState('');
+
   const { login, socialLogin, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    try {
+      const notice = sessionStorage.getItem('auth_redirect_notice');
+      if (notice) {
+        sessionStorage.removeItem('auth_redirect_notice');
+        setSessionNotice(notice);
+        toast.warning(notice, { autoClose: 5000 });
+      }
+    } catch (_) {
+      // ignore
+    }
+  }, []);
   // Chuyển hướng an toàn sau khi đã đăng nhập (tránh navigate cứng '/' đè lên '/admin' hoặc '/b2b-portal')
   useEffect(() => {
     if (user) {
@@ -138,6 +152,21 @@ const LoginPage = () => {
         <div className="auth-card">
           <h2>Đăng Nhập</h2>
           <p className="auth-subtitle">Chào mừng bạn quay trở lại với Du Lịch Việt!</p>
+          {sessionNotice && (
+            <div style={{
+              marginBottom: '14px',
+              padding: '10px 14px',
+              borderRadius: '10px',
+              background: '#fffbeb',
+              border: '1px solid #fcd34d',
+              color: '#92400e',
+              fontSize: '0.86rem',
+              fontWeight: 600,
+              lineHeight: 1.45
+            }}>
+              {sessionNotice}
+            </div>
+          )}
 
           {/* Quick Demo Fill Buttons - 4 Vai trò đầy đủ chuẩn Báo cáo */}
           <div style={{

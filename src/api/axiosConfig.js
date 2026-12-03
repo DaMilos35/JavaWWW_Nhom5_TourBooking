@@ -51,6 +51,13 @@ api.interceptors.response.use(
       !String(error.config?.url || '').includes('/auth/login') &&
       !String(error.config?.url || '').includes('/auth/me')
     ) {
+      const serverMsg = error.response?.data?.message
+        || 'Phiên đăng nhập đã hết hạn hoặc tài khoản đã được đăng nhập ở nơi khác.';
+      try {
+        sessionStorage.setItem('auth_redirect_notice', serverMsg);
+      } catch (_) {
+        // ignore storage errors
+      }
       localStorage.removeItem('user_display');
       localStorage.removeItem('user');
       if (window.location.pathname !== '/login') window.location.href = '/login';

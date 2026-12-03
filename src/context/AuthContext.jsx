@@ -50,9 +50,19 @@ export const AuthProvider = ({ children }) => {
             // ignore
           }
         }
+        const hadPreviousSession = Boolean(localStorage.getItem('user_display'));
+        if (status === 401 && hadPreviousSession) {
+          const kickMsg = err?.response?.data?.message
+            || 'Phiên đăng nhập đã hết hạn hoặc tài khoản đã đăng nhập ở thiết bị khác.';
+          try {
+            sessionStorage.setItem('auth_redirect_notice', kickMsg);
+          } catch (_) {
+            // ignore
+          }
+        }
         // Local storage is display-only; it must never restore an authenticated role without a server session.
         sessionStorage.removeItem('demo_auth_user');
-      localStorage.removeItem('user_display');
+        localStorage.removeItem('user_display');
         setUser(null);
       })
       .finally(() => setLoading(false));
