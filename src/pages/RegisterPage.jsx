@@ -30,9 +30,11 @@ const RegisterPage = () => {
   });
   const [step, setStep] = useState(1); // 1: Thông tin đăng ký, 2: Xác thực OTP qua Gmail
   const [otp, setOtp] = useState('');
+  const [otpError, setOtpError] = useState('');
   const [countdown, setCountdown] = useState(60);
   const [loading, setLoading] = useState(false);
   const [sendingOtp, setSendingOtp] = useState(false);
+  const [socialLoading, setSocialLoading] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState(0);
@@ -103,6 +105,7 @@ const RegisterPage = () => {
     }
 
     setSendingOtp(true);
+    setOtpError('');
     try {
       const res = await authApi.sendOtp({
         email: formData.email.trim(),
@@ -113,7 +116,7 @@ const RegisterPage = () => {
       setCountdown(60);
     } catch (error) {
       const status = error.response?.status;
-      if (error.code === 'ERR_NETWORK' || !error.response || status === 404 || status >= 500) {
+      if (error.code === 'ERR_NETWORK' || !error.response || status === 404) {
         const res = await register({
           ...formData,
           accountType,
@@ -161,24 +164,35 @@ const RegisterPage = () => {
   // Bước 2: Xác nhận OTP & Hoàn tất tạo tài khoản
   const handleVerifyAndRegister = async (e) => {
     e.preventDefault();
-    if (!otp.trim() || otp.trim().length !== 6) {
-      toast.error('Vui lòng nhập đủ 6 chữ số mã xác thực OTP!');
+    const cleanOtp = otp.replace(/\D/g, '').trim();
+    if (cleanOtp.length !== 6) {
+      const errMsg = 'Vui lòng nhập đủ 6 chữ số mã xác thực OTP!';
+      setOtpError(errMsg);
+      toast.error(errMsg);
       return;
     }
 
     setLoading(true);
+    setOtpError('');
     try {
-      const submitData = { ...formData, otp: otp.trim() };
+      const submitData = {
+        ...formData,
+        username: formData.username.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        fullName: formData.fullName.trim(),
+        otp: cleanOtp
+      };
       delete submitData.confirmPassword;
       await authApi.register(submitData);
       if (accountType === 'ENTERPRISE') {
-        b2bEcosystemStore.upsertCompanyFromAccount(formData);
+        b2bEcosystemStore.upsertCompanyFromAccount(submitData);
       }
       toast.success('Đăng ký tài khoản thành công! Đang tự động đăng nhập...');
 
       // Tự động đăng nhập luôn để khách không phải gõ lại
       try {
-        const loginRes = await login({ username: formData.username.trim(), password: formData.password });
+        const loginRes = await login({ username: submitData.username, password: formData.password });
         if (loginRes.success) {
           navigate('/');
           return;
@@ -190,7 +204,8 @@ const RegisterPage = () => {
     } catch (error) {
       const msg = error.response?.data?.message 
         || (typeof error.response?.data === 'string' && error.response.data.length < 150 ? error.response.data : null)
-        || (error.code === 'ERR_NETWORK' || !error.response || error.response?.status >= 500 ? 'Không thể kết nối đến máy chủ Backend (Port 8080).' : 'Có lỗi xảy ra khi xác thực OTP.');
+        || (error.code === 'ERR_NETWORK' || !error.response || error.response?.status >= 500 ? 'Không thể kết nối đến máy chủ Backend.' : 'Có lỗi xảy ra khi xác thực OTP.');
+      setOtpError(msg);
       toast.error(msg);
     } finally {
       setLoading(false);
@@ -413,29 +428,45 @@ const RegisterPage = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                   <button
                     type="button"
+                    disabled={Boolean(socialLoading)}
                     onClick={async () => {
-                      const res = await socialLogin('google', accountType);
-                      if (res.success) {
-                        toast.success(`Đã đăng ký & đăng nhập Google (${accountType === 'ENTERPRISE' ? 'B2B' : 'Cá nhân'})!`);
-                        navigate('/', { replace: true });
+                      setSocialLoading('google');
+                      try {
+                        const res = await socialLogin('google', accountType);
+                        if (res.success) {
+                          toast.success(`Đã đăng ký & đăng nhập Google (${accountType === 'ENTERPRISE' ? 'B2B' : 'Cá nhân'})!`);
+                          navigate('/', { replace: true });
+                        } else {
+                          toast.error(res.error);
+                        }
+                      } finally {
+                        setSocialLoading(null);
                       }
                     }}
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '9px', borderRadius: '8px', border: '1px solid #e2e8f0', background: '#fff', color: '#0f172a', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer' }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '9px', borderRadius: '8px', border: '1px solid #e2e8f0', background: '#fff', color: '#0f172a', fontWeight: 700, fontSize: '0.84rem', cursor: socialLoading ? 'wait' : 'pointer', opacity: socialLoading && socialLoading !== 'google' ? 0.6 : 1 }}
                   >
-                    <FaGoogle style={{ color: '#ea4335' }} /> Google
+                    <FaGoogle style={{ color: '#ea4335' }} /> {socialLoading === 'google' ? 'Đang kết nối...' : 'Google'}
                   </button>
                   <button
                     type="button"
+                    disabled={Boolean(socialLoading)}
                     onClick={async () => {
-                      const res = await socialLogin('facebook', accountType);
-                      if (res.success) {
-                        toast.success(`Đã đăng ký & đăng nhập Facebook (${accountType === 'ENTERPRISE' ? 'B2B' : 'Cá nhân'})!`);
-                        navigate('/', { replace: true });
+                      setSocialLoading('facebook');
+                      try {
+                        const res = await socialLogin('facebook', accountType);
+                        if (res.success) {
+                          toast.success(`Đã đăng ký & đăng nhập Facebook (${accountType === 'ENTERPRISE' ? 'B2B' : 'Cá nhân'})!`);
+                          navigate('/', { replace: true });
+                        } else {
+                          toast.error(res.error);
+                        }
+                      } finally {
+                        setSocialLoading(null);
                       }
                     }}
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '9px', borderRadius: '8px', border: '1px solid #1877f2', background: '#1877f2', color: '#fff', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer' }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '9px', borderRadius: '8px', border: '1px solid #1877f2', background: '#1877f2', color: '#fff', fontWeight: 700, fontSize: '0.84rem', cursor: socialLoading ? 'wait' : 'pointer', opacity: socialLoading && socialLoading !== 'facebook' ? 0.6 : 1 }}
                   >
-                    <FaFacebookF /> Facebook
+                    <FaFacebookF /> {socialLoading === 'facebook' ? 'Đang kết nối...' : 'Facebook'}
                   </button>
                 </div>
               </div>
@@ -454,14 +485,26 @@ const RegisterPage = () => {
 
                 <input
                   type="text"
-                  maxLength="6"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]*"
+                  maxLength={6}
                   className="otp-input-field"
                   placeholder="------"
                   value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                  onChange={(e) => {
+                    setOtp(e.target.value.replace(/\D/g, '').slice(0, 6));
+                    if (otpError) setOtpError('');
+                  }}
                   autoFocus
                   required
                 />
+
+                {otpError && (
+                  <div style={{ marginTop: '10px', padding: '8px 12px', borderRadius: '8px', background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', fontSize: '0.84rem', fontWeight: 600 }}>
+                    {otpError}
+                  </div>
+                )}
 
                 <div className="otp-countdown-wrap">
                   {countdown > 0 ? (

@@ -1,16 +1,27 @@
 package vn.dulichviet.tourbooking.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.dulichviet.tourbooking.dto.OAuthLoginRequest;
 import vn.dulichviet.tourbooking.dto.RegisterRequest;
 import vn.dulichviet.tourbooking.entity.User;
 import vn.dulichviet.tourbooking.exception.ApiException;
 import vn.dulichviet.tourbooking.repository.UserRepository;
 
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.security.SecureRandom;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -133,4 +144,136 @@ public class AuthService {
 
         return Map.of("message", "Đăng ký tài khoản thành công.");
     }
+
+    @Transactional
+    public User authenticateOAuth(String provider, OAuthLoginRequest request) {
+        String token = request != null && request.token() != null ? request.token().trim() : "";
+        if (token.isBlank()) {
+            throw new ApiException(400, "Thiếu token xác thực từ " + provider + ".");
+        }
+
+        OAuthProfile profile = "facebook".equalsIgnoreCase(provider)
+            ? verifyFacebookToken(token)
+            : verifyGoogleToken(token);
+
+        User user = userRepository.findFirstByEmailIgnoreCase(profile.email()).orElse(null);
+        if (user == null) {
+            user = new User();
+            user.setUsername(buildUniqueUsername(provider, profile.email(), profile.providerId()));
+            user.setEmail(profile.email());
+            user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
+            user.setFullName(profile.fullName());
+            user.setRole("CUSTOMER");
+            user.setPhone("");
+            user.setAddress("");
+            user.setActive(true);
+            user.setCreatedAt(LocalDateTime.now());
+            user = userRepository.save(user);
+            emailService.sendWelcomeEmail(user.getEmail(), user.getFullName());
+        } else if (Boolean.FALSE.equals(user.getActive())) {
+            throw new ApiException(403, "Tài khoản đã bị khóa.");
+        }
+        return user;
+    }
+
+    private OAuthProfile verifyGoogleToken(String token) {
+        try {
+            HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(8))
+                .build();
+            HttpRequest req;
+            if (token.split("\\.").length == 3) {
+                String url = "https://oauth2.googleapis.com/tokeninfo?id_token="
+                    + URLEncoder.encode(token, StandardCharsets.UTF_8);
+                req = HttpRequest.newBuilder(URI.create(url))
+                    .timeout(Duration.ofSeconds(10))
+                    .GET()
+                    .build();
+            } else {
+                req = HttpRequest.newBuilder(URI.create("https://www.googleapis.com/oauth2/v3/userinfo"))
+                    .timeout(Duration.ofSeconds(10))
+                    .header("Authorization", "Bearer " + token)
+                    .GET()
+                    .build();
+            }
+            HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() != 200) {
+                throw new ApiException(401, "Token Google không hợp lệ hoặc đã hết hạn.");
+            }
+            JsonNode json = new ObjectMapper().readTree(resp.body());
+            String email = json.path("email").asText("").trim().toLowerCase();
+            if (email.isBlank()) {
+                throw new ApiException(401, "Không lấy được email từ tài khoản Google.");
+            }
+            if (json.has("email_verified") && !json.path("email_verified").asBoolean(true)
+                && !"true".equalsIgnoreCase(json.path("email_verified").asText(""))) {
+                throw new ApiException(401, "Email Google chưa được xác minh.");
+            }
+            String fullName = json.path("name").asText("").trim();
+            if (fullName.isBlank()) {
+                fullName = email.substring(0, email.indexOf('@'));
+            }
+            String sub = json.path("sub").asText("");
+            return new OAuthProfile(sub, email, fullName);
+        } catch (ApiException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new ApiException(502, "Không thể kết nối máy chủ xác thực Google.");
+        }
+    }
+
+    private OAuthProfile verifyFacebookToken(String token) {
+        try {
+            HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(8))
+                .build();
+            String url = "https://graph.facebook.com/me?fields=id,name,email&access_token="
+                + URLEncoder.encode(token, StandardCharsets.UTF_8);
+            HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(10))
+                .GET()
+                .build();
+            HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() != 200) {
+                throw new ApiException(401, "Token Facebook không hợp lệ hoặc đã hết hạn.");
+            }
+            JsonNode json = new ObjectMapper().readTree(resp.body());
+            String fbId = json.path("id").asText("").trim();
+            if (fbId.isBlank()) {
+                throw new ApiException(401, "Không lấy được thông tin tài khoản Facebook.");
+            }
+            String email = json.path("email").asText("").trim().toLowerCase();
+            if (email.isBlank()) {
+                email = "fb_" + fbId + "@facebook.local";
+            }
+            String fullName = json.path("name").asText("").trim();
+            if (fullName.isBlank()) {
+                fullName = "Facebook User";
+            }
+            return new OAuthProfile(fbId, email, fullName);
+        } catch (ApiException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new ApiException(502, "Không thể kết nối máy chủ xác thực Facebook.");
+        }
+    }
+
+    private String buildUniqueUsername(String provider, String email, String providerId) {
+        String prefix = "facebook".equalsIgnoreCase(provider) ? "fb_" : "gg_";
+        String baseSource = email.contains("@") && !email.endsWith("@facebook.local")
+            ? email.substring(0, email.indexOf('@'))
+            : (providerId == null || providerId.isBlank() ? "user" : providerId);
+        String sanitized = baseSource.replaceAll("[^a-zA-Z0-9_]", "_");
+        if (sanitized.isBlank()) sanitized = "user";
+        String base = (prefix + sanitized);
+        if (base.length() > 38) base = base.substring(0, 38);
+        String candidate = base;
+        int suffix = 1;
+        while (userRepository.existsByUsername(candidate)) {
+            candidate = base + "_" + suffix++;
+        }
+        return candidate;
+    }
+
+    private record OAuthProfile(String providerId, String email, String fullName) {}
 }

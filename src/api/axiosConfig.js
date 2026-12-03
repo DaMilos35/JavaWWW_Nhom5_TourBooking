@@ -78,6 +78,9 @@ export const authApi = {
   /** POST /api/auth/register */
   register: (data) => api.post('/auth/register', data),
 
+  /** POST /api/auth/oauth/:provider — xác thực Google/Facebook token thật và tạo session */
+  oauthLogin: (provider, data) => api.post(`/auth/oauth/${provider}`, data),
+
   /** POST /api/auth/password/forgot — Yêu cầu đặt lại mật khẩu */
   forgotPassword: (data) => api.post('/auth/password/forgot', data),
 
