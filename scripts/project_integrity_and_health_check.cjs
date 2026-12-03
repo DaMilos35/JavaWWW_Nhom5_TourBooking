@@ -222,8 +222,13 @@ check('AdminOrders.jsx implements CSV Export handler', () => {
 
 check('AdminTours.jsx implements CSV Export handler', () => {
   const code = fs.readFileSync(path.join(SRC_DIR, 'pages/admin/AdminTours.jsx'), 'utf8');
+  const csvUtilPath = path.join(SRC_DIR, 'utils/csvExport.js');
+  const csvUtilCode = fs.existsSync(csvUtilPath) ? fs.readFileSync(csvUtilPath, 'utf8') : '';
   assert(code.includes('handleExportCsv'), 'AdminTours must provide handleExportCsv');
-  assert(code.includes('\\uFEFF'), 'Client-side fallback must include UTF-8 BOM');
+  assert(
+    code.includes('\\uFEFF') || (code.includes('downloadCsv') && csvUtilCode.includes('\\uFEFF')),
+    'Client-side fallback must include UTF-8 BOM'
+  );
 });
 
 // ------------------------------------------------------------------------------

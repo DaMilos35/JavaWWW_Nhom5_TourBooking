@@ -5,7 +5,7 @@ import {
   FaBuilding, FaTachometerAlt, FaClipboardList, FaCreditCard,
   FaCheckCircle, FaSearch, FaPlus, FaHome, FaSignOutAlt,
   FaBars, FaCheck, FaTimes,
-  FaFileDownload, FaUsers, FaFileContract
+  FaFileDownload, FaUsers, FaFileContract, FaEdit, FaTrash, FaUserPlus
 } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import api, { orderApi } from '../api/axiosConfig';
@@ -72,35 +72,38 @@ const B2BPortalPage = () => {
     requirements: 'Cần xe 45 chỗ đời mới, phòng 4 sao, Gala Dinner + xuất hóa đơn VAT.',
   });
 
-  const [companyInfo, setCompanyInfo] = useState(() => {
-    const fpt = b2bEcosystemStore.getCompanies().find((c) => Number(c.companyId) === 1);
-    return (
-      fpt || {
-        companyId: 1,
-        companyName: user?.fullName || 'Tập Đoàn FPT (FPT Corporation)',
-        taxCode: '0101248141',
-        billingEmail: user?.email || 'accounting@fpt.com',
-        paymentMethod: 'CREDIT_LINE',
-      }
-    );
-  });
+  const [companyInfo, setCompanyInfo] = useState(() => b2bEcosystemStore.getCompanyByUser(user));
 
   const [credit, setCredit] = useState(() => {
-    const fpt = b2bEcosystemStore.getCompanies().find((c) => Number(c.companyId) === 1);
+    const comp = b2bEcosystemStore.getCompanyByUser(user);
     return {
-      creditLimit: fpt?.creditLimit ?? 500000000,
-      usedCredit: fpt?.usedCredit ?? 145000000,
-      reservedCredit: fpt?.reservedCredit ?? 32000000,
+      creditLimit: comp?.creditLimit ?? 500000000,
+      usedCredit: comp?.usedCredit ?? 145000000,
+      reservedCredit: comp?.reservedCredit ?? 32000000,
     };
   });
 
   const [approvals, setApprovals] = useState(() => b2bEcosystemStore.getApprovals());
 
-  const [corpUsers] = useState([
-    { id: 1, name: user?.fullName || 'Quản Lý Tài Khoản FPT', email: user?.email || 'fpt_corp@fpt.com', department: 'Ban Điều Hành', corpRole: 'CORP_ADMIN', grade: 'L6' },
-    { id: 2, name: 'Nguyễn Minh Tuấn', email: 'tuan.nm@fpt.com', department: 'Khối Kỹ Thuật', corpRole: 'EMPLOYEE', grade: 'L3' },
-    { id: 3, name: 'Trần Lan Anh', email: 'anh.tl@fpt.com', department: 'Phòng Nhân Sự', corpRole: 'MANAGER', grade: 'L4' },
-  ]);
+  const [corpUsers, setCorpUsers] = useState(() =>
+    b2bEcosystemStore.getEmployees(b2bEcosystemStore.getCompanyByUser(user)?.companyId || 1)
+  );
+  const [empSearch, setEmpSearch] = useState('');
+  const [showEmpForm, setShowEmpForm] = useState(false);
+  const [editingEmpId, setEditingEmpId] = useState(null);
+  const [empForm, setEmpForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    idNumber: '',
+    department: 'Khối Kỹ Thuật',
+    corpRole: 'EMPLOYEE',
+    grade: 'L3',
+    createAccount: true,
+    username: '',
+  });
+  const [showBulkImport, setShowBulkImport] = useState(false);
+  const [bulkText, setBulkText] = useState('');
 
   const [policies] = useState([
     {
@@ -988,28 +991,334 @@ const B2BPortalPage = () => {
             {activeSection === 'team' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                 <div className="b2b-panel">
-                  <div className="panel-toolbar">
-                    <strong style={{ fontSize: '0.9375rem' }}>Nhân sự doanh nghiệp ({corpUsers.length})</strong>
+                  <div className="panel-toolbar" style={{ flexWrap: 'wrap', gap: 10 }}>
+                    <strong style={{ fontSize: '0.9375rem' }}>
+                      Nhân sự doanh nghiệp ({corpUsers.length}) — {companyInfo?.companyName}
+                    </strong>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <div style={{ position: 'relative' }}>
+                        <FaSearch style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', fontSize: '0.8rem' }} />
+                        <input
+                          type="text"
+                          value={empSearch}
+                          onChange={(e) => setEmpSearch(e.target.value)}
+                          placeholder="Tìm tên, email, phòng ban..."
+                          style={{ padding: '7px 10px 7px 30px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.82rem', minWidth: 200 }}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        className="btn-outline"
+                        onClick={() => setShowBulkImport((prev) => !prev)}
+                        style={{ padding: '7px 12px', fontSize: '0.82rem' }}
+                      >
+                        <FaPlus /> Nhập nhanh nhiều người
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={() => {
+                          setEditingEmpId(null);
+                          setEmpForm({
+                            name: '',
+                            email: '',
+                            phone: '',
+                            idNumber: '',
+                            department: 'Phòng Nhân Sự',
+                            corpRole: 'EMPLOYEE',
+                            grade: 'L3',
+                            createAccount: true,
+                            username: '',
+                          });
+                          setShowEmpForm(true);
+                        }}
+                        style={{ padding: '7px 14px', fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                      >
+                        <FaUserPlus /> Thêm nhân sự / Cấp TK
+                      </button>
+                    </div>
                   </div>
+
+                  {showEmpForm && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!empForm.name.trim() || !empForm.email.trim()) {
+                          toast.warning('Vui lòng nhập đầy đủ Họ tên và Email công ty của nhân sự.');
+                          return;
+                        }
+                        const compId = companyInfo?.companyId || 1;
+                        if (editingEmpId) {
+                          b2bEcosystemStore.updateEmployee(editingEmpId, {
+                            ...empForm,
+                            accountStatus: empForm.createAccount ? 'ACTIVE' : 'INVITED',
+                          });
+                          setCorpUsers(b2bEcosystemStore.getEmployees(compId));
+                          toast.success(`Đã cập nhật thông tin nhân sự ${empForm.name}`);
+                        } else {
+                          const updated = b2bEcosystemStore.addEmployee({
+                            ...empForm,
+                            companyId: compId,
+                          });
+                          setCorpUsers(updated);
+                          toast.success(
+                            empForm.createAccount
+                              ? `Đã thêm nhân sự ${empForm.name} & cấp tài khoản B2B thành công!`
+                              : `Đã thêm nhân sự ${empForm.name} vào danh sách công ty!`
+                          );
+                        }
+                        setShowEmpForm(false);
+                        setEditingEmpId(null);
+                      }}
+                      style={{ padding: 16, margin: '0 16px 16px', background: '#f8fafc', borderRadius: 12, border: '1px solid #cbd5e1' }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                        <strong style={{ fontSize: '0.9rem', color: '#0f172a' }}>
+                          {editingEmpId ? 'Chỉnh sửa thông tin nhân sự' : 'Nhập thông tin nhân sự & đăng ký tài khoản B2B'}
+                        </strong>
+                        <button type="button" onClick={() => setShowEmpForm(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}>
+                          <FaTimes />
+                        </button>
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10 }}>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.8rem', fontWeight: 600 }}>
+                          Họ và tên *
+                          <input
+                            type="text"
+                            required
+                            value={empForm.name}
+                            onChange={(e) => setEmpForm((p) => ({ ...p, name: e.target.value }))}
+                            placeholder="VD: Lê Hoàng Nam"
+                            style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                          />
+                        </label>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.8rem', fontWeight: 600 }}>
+                          Email công ty *
+                          <input
+                            type="email"
+                            required
+                            value={empForm.email}
+                            onChange={(e) => setEmpForm((p) => ({ ...p, email: e.target.value }))}
+                            placeholder={`VD: nam.lh@${companyInfo?.emailDomain || 'company.vn'}`}
+                            style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                          />
+                        </label>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.8rem', fontWeight: 600 }}>
+                          Số điện thoại
+                          <input
+                            type="tel"
+                            value={empForm.phone}
+                            onChange={(e) => setEmpForm((p) => ({ ...p, phone: e.target.value }))}
+                            placeholder="VD: 0912345678"
+                            style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                          />
+                        </label>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.8rem', fontWeight: 600 }}>
+                          CCCD / Hộ chiếu
+                          <input
+                            type="text"
+                            value={empForm.idNumber}
+                            onChange={(e) => setEmpForm((p) => ({ ...p, idNumber: e.target.value }))}
+                            placeholder="VD: 079200012345"
+                            style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                          />
+                        </label>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.8rem', fontWeight: 600 }}>
+                          Phòng ban
+                          <input
+                            type="text"
+                            value={empForm.department}
+                            onChange={(e) => setEmpForm((p) => ({ ...p, department: e.target.value }))}
+                            placeholder="VD: Khối Kinh Doanh"
+                            style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                          />
+                        </label>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.8rem', fontWeight: 600 }}>
+                          Vai trò B2B
+                          <select
+                            value={empForm.corpRole}
+                            onChange={(e) => setEmpForm((p) => ({ ...p, corpRole: e.target.value }))}
+                            style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                          >
+                            <option value="EMPLOYEE">Nhân viên</option>
+                            <option value="MANAGER">Quản lý phê duyệt</option>
+                            <option value="CORP_ADMIN">Quản trị Doanh nghiệp</option>
+                          </select>
+                        </label>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.8rem', fontWeight: 600 }}>
+                          Cấp bậc
+                          <input
+                            type="text"
+                            value={empForm.grade}
+                            onChange={(e) => setEmpForm((p) => ({ ...p, grade: e.target.value }))}
+                            placeholder="VD: L3, L4, L6"
+                            style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                          />
+                        </label>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.8rem', fontWeight: 600 }}>
+                          Tên đăng nhập (tuỳ chọn)
+                          <input
+                            type="text"
+                            value={empForm.username}
+                            onChange={(e) => setEmpForm((p) => ({ ...p, username: e.target.value }))}
+                            placeholder="Mặc định lấy theo email"
+                            style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                          />
+                        </label>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, flexWrap: 'wrap', gap: 10 }}>
+                        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.84rem', fontWeight: 600, cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={empForm.createAccount}
+                            onChange={(e) => setEmpForm((p) => ({ ...p, createAccount: e.target.checked }))}
+                          />
+                          Kích hoạt tài khoản đặt tour doanh nghiệp ngay cho nhân sự này
+                        </label>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <button type="button" className="btn-outline" onClick={() => setShowEmpForm(false)}>Hủy</button>
+                          <button type="submit" className="btn-primary">
+                            <FaCheck /> {editingEmpId ? 'Lưu cập nhật' : 'Lưu nhân sự'}
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  )}
+
+                  {showBulkImport && (
+                    <div style={{ padding: 16, margin: '0 16px 16px', background: '#fffbeb', borderRadius: 12, border: '1px solid #fde68a' }}>
+                      <strong style={{ fontSize: '0.86rem', color: '#92400e', display: 'block', marginBottom: 6 }}>
+                        Nhập nhanh danh sách nhân sự (mỗi dòng 1 người: Họ tên, Email, Phòng ban, SĐT, CCCD)
+                      </strong>
+                      <textarea
+                        rows={4}
+                        value={bulkText}
+                        onChange={(e) => setBulkText(e.target.value)}
+                        placeholder={`Nguyễn Văn An, an.nv@fpt.com, Khối Công Nghệ, 0901112233, 001095001122\nPhạm Thị Bình, binh.pt@fpt.com, Phòng Marketing, 0904445566, 001196003344`}
+                        style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #fcd34d', fontSize: '0.82rem', fontFamily: 'inherit', marginBottom: 8 }}
+                      />
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                        <button type="button" className="btn-outline" onClick={() => setShowBulkImport(false)}>Đóng</button>
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          onClick={() => {
+                            const lines = bulkText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+                            if (lines.length === 0) {
+                              toast.warning('Vui lòng nhập ít nhất 1 dòng nhân sự.');
+                              return;
+                            }
+                            const entries = lines.map((line) => {
+                              const [name, email, department, phone, idNumber] = line.split(/[,;\t|]/).map((s) => (s || '').trim());
+                              return { name, email, department, phone, idNumber };
+                            });
+                            const compId = companyInfo?.companyId || 1;
+                            const updated = b2bEcosystemStore.bulkAddEmployees(compId, entries);
+                            setCorpUsers(updated);
+                            setBulkText('');
+                            setShowBulkImport(false);
+                            toast.success(`Đã thêm nhanh ${entries.length} nhân sự vào công ty!`);
+                          }}
+                        >
+                          <FaCheck /> Nhập danh sách
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="b2b-table-wrap">
                     <table className="b2b-table">
                       <thead>
-                        <tr><th>Họ tên</th><th>Email</th><th>Phòng ban</th><th>Vai trò B2B</th><th>Cấp bậc</th></tr>
+                        <tr>
+                          <th>Họ tên &amp; SĐT</th>
+                          <th>Email / Tài khoản</th>
+                          <th>Phòng ban</th>
+                          <th>Vai trò B2B</th>
+                          <th>Cấp bậc</th>
+                          <th>Trạng thái TK</th>
+                          <th>Thao tác</th>
+                        </tr>
                       </thead>
                       <tbody>
-                        {corpUsers.map((u) => (
-                          <tr key={u.id}>
-                            <td><strong>{u.name}</strong></td>
-                            <td>{u.email}</td>
-                            <td>{u.department}</td>
-                            <td>
-                              <span style={{ background: '#eff6ff', color: '#1d4ed8', padding: '3px 10px', borderRadius: 999, fontSize: '0.76rem', fontWeight: 700 }}>
-                                {CORP_ROLE_LABELS[u.corpRole] || u.corpRole}
-                              </span>
-                            </td>
-                            <td>{u.grade}</td>
-                          </tr>
-                        ))}
+                        {corpUsers
+                          .filter((u) => {
+                            const q = empSearch.trim().toLowerCase();
+                            if (!q) return true;
+                            return (`${u.name} ${u.email} ${u.department} ${u.phone || ''}`).toLowerCase().includes(q);
+                          })
+                          .map((u) => (
+                            <tr key={u.id}>
+                              <td>
+                                <strong>{u.name}</strong>
+                                {(u.phone || u.idNumber) && (
+                                  <div style={{ fontSize: '0.76rem', color: '#64748b' }}>
+                                    {u.phone || ''}{u.phone && u.idNumber ? ' · ' : ''}{u.idNumber ? `CCCD: ${u.idNumber}` : ''}
+                                  </div>
+                                )}
+                              </td>
+                              <td>
+                                <div>{u.email}</div>
+                                {u.username && <div style={{ fontSize: '0.75rem', color: '#64748b' }}>TK: @{u.username}</div>}
+                              </td>
+                              <td>{u.department}</td>
+                              <td>
+                                <span style={{ background: '#eff6ff', color: '#1d4ed8', padding: '3px 10px', borderRadius: 999, fontSize: '0.76rem', fontWeight: 700 }}>
+                                  {CORP_ROLE_LABELS[u.corpRole] || u.corpRole}
+                                </span>
+                              </td>
+                              <td>{u.grade}</td>
+                              <td>
+                                <span style={{
+                                  background: u.accountStatus === 'ACTIVE' ? '#dcfce7' : '#fef3c7',
+                                  color: u.accountStatus === 'ACTIVE' ? '#15803d' : '#b45309',
+                                  padding: '3px 9px',
+                                  borderRadius: 999,
+                                  fontSize: '0.74rem',
+                                  fontWeight: 700,
+                                }}>
+                                  {u.accountStatus === 'ACTIVE' ? 'Đã kích hoạt' : 'Chờ kích hoạt'}
+                                </span>
+                              </td>
+                              <td>
+                                <div style={{ display: 'flex', gap: 6 }}>
+                                  <button
+                                    type="button"
+                                    title="Chỉnh sửa"
+                                    onClick={() => {
+                                      setEditingEmpId(u.id);
+                                      setEmpForm({
+                                        name: u.name || '',
+                                        email: u.email || '',
+                                        phone: u.phone || '',
+                                        idNumber: u.idNumber || '',
+                                        department: u.department || '',
+                                        corpRole: u.corpRole || 'EMPLOYEE',
+                                        grade: u.grade || 'L3',
+                                        createAccount: u.accountStatus === 'ACTIVE',
+                                        username: u.username || '',
+                                      });
+                                      setShowEmpForm(true);
+                                    }}
+                                    style={{ padding: '5px 8px', borderRadius: 6, border: '1px solid #cbd5e1', background: '#fff', color: '#0369a1', cursor: 'pointer' }}
+                                  >
+                                    <FaEdit />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    title="Xóa nhân sự"
+                                    onClick={() => {
+                                      b2bEcosystemStore.removeEmployee(u.id);
+                                      setCorpUsers(b2bEcosystemStore.getEmployees(companyInfo?.companyId || 1));
+                                      toast.info(`Đã xóa nhân sự ${u.name}`);
+                                    }}
+                                    style={{ padding: '5px 8px', borderRadius: 6, border: '1px solid #fecaca', background: '#fff5f5', color: '#dc2626', cursor: 'pointer' }}
+                                  >
+                                    <FaTrash />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
                       </tbody>
                     </table>
                   </div>

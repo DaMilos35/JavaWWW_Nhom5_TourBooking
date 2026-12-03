@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { authApi } from '../api/axiosConfig';
 import { useAuth } from '../context/AuthContext';
+import { b2bEcosystemStore } from '../utils/b2bEcosystemStore';
 import { toast } from 'react-toastify';
 import { 
   FaIdCard, 
@@ -25,7 +26,7 @@ import './AuthPages.css';
 const RegisterPage = () => {
   const [accountType, setAccountType] = useState('PERSONAL');
   const [formData, setFormData] = useState({
-    username: '', password: '', confirmPassword: '', email: '', fullName: '', phone: '', companyName: '', taxCode: ''
+    username: '', password: '', confirmPassword: '', email: '', fullName: '', phone: '', companyName: '', taxCode: '', department: '', address: ''
   });
   const [step, setStep] = useState(1); // 1: Thông tin đăng ký, 2: Xác thực OTP qua Gmail
   const [otp, setOtp] = useState('');
@@ -119,6 +120,12 @@ const RegisterPage = () => {
           username: cleanUsername
         });
         if (res.success) {
+          if (accountType === 'ENTERPRISE') {
+            b2bEcosystemStore.upsertCompanyFromAccount({
+              ...formData,
+              username: cleanUsername
+            });
+          }
           toast.success(`Đã tạo tài khoản ${accountType === 'ENTERPRISE' ? 'Doanh nghiệp B2B' : 'Cá nhân'} thành công!`);
           navigate('/', { replace: true });
           return;
@@ -164,6 +171,9 @@ const RegisterPage = () => {
       const submitData = { ...formData, otp: otp.trim() };
       delete submitData.confirmPassword;
       await authApi.register(submitData);
+      if (accountType === 'ENTERPRISE') {
+        b2bEcosystemStore.upsertCompanyFromAccount(formData);
+      }
       toast.success('Đăng ký tài khoản thành công! Đang tự động đăng nhập...');
 
       // Tự động đăng nhập luôn để khách không phải gõ lại
@@ -267,22 +277,40 @@ const RegisterPage = () => {
               </div>
 
               {accountType === 'ENTERPRISE' && (
-                <div className="form-row">
-                  <div className="form-group half-width">
-                    <label>Tên Doanh Nghiệp <span className="text-danger">*</span></label>
-                    <div className="input-icon-wrapper">
-                      <FaBuilding className="input-icon" />
-                      <input type="text" name="companyName" placeholder="VD: Công ty TNHH ABC" value={formData.companyName} onChange={handleChange} required />
+                <>
+                  <div className="form-row">
+                    <div className="form-group half-width">
+                      <label>Tên Doanh Nghiệp <span className="text-danger">*</span></label>
+                      <div className="input-icon-wrapper">
+                        <FaBuilding className="input-icon" />
+                        <input type="text" name="companyName" placeholder="VD: Công ty TNHH ABC" value={formData.companyName} onChange={handleChange} required />
+                      </div>
+                    </div>
+                    <div className="form-group half-width">
+                      <label>Mã Số Thuế (VAT) <span className="text-danger">*</span></label>
+                      <div className="input-icon-wrapper">
+                        <FaIdCard className="input-icon" />
+                        <input type="text" name="taxCode" placeholder="VD: 0301465890" value={formData.taxCode} onChange={handleChange} required />
+                      </div>
                     </div>
                   </div>
-                  <div className="form-group half-width">
-                    <label>Mã Số Thuế (VAT) <span className="text-danger">*</span></label>
-                    <div className="input-icon-wrapper">
-                      <FaIdCard className="input-icon" />
-                      <input type="text" name="taxCode" placeholder="VD: 0301465890" value={formData.taxCode} onChange={handleChange} required />
+                  <div className="form-row">
+                    <div className="form-group half-width">
+                      <label>Phòng ban người đại diện</label>
+                      <div className="input-icon-wrapper">
+                        <FaUser className="input-icon" />
+                        <input type="text" name="department" placeholder="VD: Phòng Hành chính - Nhân sự" value={formData.department} onChange={handleChange} />
+                      </div>
+                    </div>
+                    <div className="form-group half-width">
+                      <label>Địa chỉ công ty</label>
+                      <div className="input-icon-wrapper">
+                        <FaBuilding className="input-icon" />
+                        <input type="text" name="address" placeholder="VD: Quận 1, TP. Hồ Chí Minh" value={formData.address} onChange={handleChange} />
+                      </div>
                     </div>
                   </div>
-                </div>
+                </>
               )}
 
               <div className="form-row">

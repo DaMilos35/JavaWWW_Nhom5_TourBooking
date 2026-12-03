@@ -17,6 +17,7 @@ import './CheckoutPage.css';
 import { getTierInfo } from '../utils/membershipUtils';
 import { isInternationalTour } from '../utils/travelBusinessRules';
 import { formatContractId } from '../utils/contractDispatch';
+import { b2bEcosystemStore } from '../utils/b2bEcosystemStore';
 import { FaGlobeAsia } from 'react-icons/fa';
 import { FaCrown, FaGem, FaMedal, FaCoins } from 'react-icons/fa';
 
@@ -39,11 +40,22 @@ const CheckoutPage = () => {
   // Nhận diện tài khoản Doanh nghiệp B2B
   const isCorporateAccount = useMemo(() => {
     if (!user) return false;
+    if (String(user.accountType || '').toUpperCase() === 'ENTERPRISE') return true;
     const corpKeywords = ['corp', 'group', 'company', 'vietnam', 'vin', 'fpt', 'viettel', 'vcb'];
     const u = (user.username || '').toLowerCase();
     const e = (user.email || '').toLowerCase();
     return corpKeywords.some(kw => u.includes(kw) || e.includes(kw));
   }, [user]);
+
+  const corpCompany = useMemo(
+    () => (isCorporateAccount ? b2bEcosystemStore.getCompanyByUser(user) : null),
+    [isCorporateAccount, user]
+  );
+
+  const corpEmployees = useMemo(
+    () => (corpCompany ? b2bEcosystemStore.getEmployees(corpCompany.companyId) : []),
+    [corpCompany]
+  );
 
   // Form liên hệ
   const [formData, setFormData] = useState({
@@ -65,8 +77,8 @@ const CheckoutPage = () => {
         contactPhone: user.phone || '0901234567',
         contactEmail: user.email || '',
         contactAddress: user.address || 'Hồ Chí Minh, Việt Nam',
-        companyName: isCorporateAccount ? (user.fullName || 'Tập đoàn Doanh nghiệp') : prev.companyName,
-        taxId: isCorporateAccount ? '0312345678' : prev.taxId,
+        companyName: isCorporateAccount ? (user.companyName || corpCompany?.companyName || user.fullName || 'Tập đoàn Doanh nghiệp') : prev.companyName,
+        taxId: isCorporateAccount ? (user.taxCode || corpCompany?.taxCode || '') : prev.taxId,
       }));
       if (isCorporateAccount) {
         setIsB2bInvoice(true);
@@ -825,6 +837,52 @@ const CheckoutPage = () => {
                           : 'Phục vụ mua bảo hiểm lữ hành bắt buộc theo quy định Tổng cục Du Lịch.'}
                       </span>
                     </div>
+
+                    {(isCorporateAccount || isB2bInvoice) && corpEmployees.length > 0 && (
+                      <div style={{ marginTop: 12, padding: '10px 12px', background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 10 }}>
+                        <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0369a1', marginBottom: 8 }}>
+                          Chọn nhanh nhân sự từ {corpCompany?.companyName || 'Doanh nghiệp'} (hoặc tự nhập bên dưới):
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                          {corpEmployees.map((emp) => {
+                            const alreadyPicked = passengers.some((px) => (px.name || '').trim().toLowerCase() === (emp.name || '').trim().toLowerCase());
+                            return (
+                              <button
+                                key={emp.id}
+                                type="button"
+                                disabled={alreadyPicked}
+                                onClick={() => {
+                                  const next = [...passengers];
+                                  let targetIdx = next.findIndex((px) => !String(px.name || '').trim());
+                                  if (targetIdx === -1) targetIdx = next.length - 1;
+                                  if (targetIdx >= 0) {
+                                    next[targetIdx] = {
+                                      ...next[targetIdx],
+                                      name: emp.name,
+                                      fullName: emp.name,
+                                      idNumber: emp.idNumber || next[targetIdx].idNumber || '',
+                                    };
+                                    setPassengers(next);
+                                  }
+                                }}
+                                style={{
+                                  padding: '5px 10px',
+                                  borderRadius: 999,
+                                  border: alreadyPicked ? '1px solid #86efac' : '1px solid #7dd3fc',
+                                  background: alreadyPicked ? '#dcfce7' : '#ffffff',
+                                  color: alreadyPicked ? '#15803d' : '#0369a1',
+                                  fontSize: '0.78rem',
+                                  fontWeight: 600,
+                                  cursor: alreadyPicked ? 'default' : 'pointer',
+                                }}
+                              >
+                                {alreadyPicked ? '✓ ' : '+ '}{emp.name} ({emp.department})
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
 
                     <div className="passenger-items-list mt-3">
                       {passengers.map((p, idx) => (
