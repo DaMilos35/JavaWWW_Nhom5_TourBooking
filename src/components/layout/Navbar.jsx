@@ -72,6 +72,10 @@ const Navbar = () => {
 
   const userRole = String(user?.role || '').replace(/^ROLE_/, '').trim().toUpperCase();
   const canAccessAdmin = (typeof isStaff === 'function' && isStaff()) || (typeof isAdmin === 'function' && isAdmin()) || userRole === 'ADMIN' || userRole === 'PROVIDER';
+  const isCorporateUser = !!user && (
+    String(user.accountType || '').toUpperCase() === 'ENTERPRISE' ||
+    String(user.username || '').toLowerCase().includes('corp')
+  );
 
   useEffect(() => {
     const handlePointerDown = (event) => {
@@ -204,7 +208,7 @@ const Navbar = () => {
 
         {/* Các nút chức năng bên phải */}
         <div className="nav-right">
-          {/* Chỉ hiển thị 1 nút điều hướng cổng tương ứng vai trò (Quản Trị cho Admin/Đối tác, Đơn & Cọc cho B2B/Khách) */}
+          {/* Nút cổng theo vai trò: Quản Trị cho Admin/Đối tác, Đơn & Cọc chỉ dành cho tài khoản Doanh nghiệp */}
           {canAccessAdmin ? (
             <Link 
               to="/admin" 
@@ -212,9 +216,9 @@ const Navbar = () => {
             >
               <FaShieldAlt /> Quản Trị
             </Link>
-          ) : user ? (
+          ) : isCorporateUser ? (
             <Link
-              to={(user.accountType === 'ENTERPRISE' || (user.username || '').includes('corp')) ? '/b2b-portal' : '/my-orders'}
+              to="/b2b-portal"
               className="btn btn-outline admin-quick-btn"
             >
               <FaBuilding /> Đơn &amp; Cọc
@@ -327,13 +331,13 @@ const Navbar = () => {
                       <FaCog /> <span>Trang Quản Trị Hệ Thống</span>
                     </Link>
                   )}
-                  {(canAccessAdmin || user.accountType === 'ENTERPRISE' || (user.username || '').includes('corp')) && (
+                  {(canAccessAdmin || isCorporateUser) && (
                     <Link to="/b2b-portal" className="dropdown-item" role="menuitem" onClick={() => setOpenPanel(null)}>
                       <FaBuilding /> <span>Cổng Điều Khiển B2B</span>
                     </Link>
                   )}
                   <Link
-                    to={(user.accountType === 'ENTERPRISE' || (user.username || '').includes('corp')) ? '/b2b-portal' : '/my-orders'}
+                    to={isCorporateUser ? '/b2b-portal' : '/my-orders'}
                     className="dropdown-item"
                     role="menuitem"
                     onClick={() => setOpenPanel(null)}
