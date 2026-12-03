@@ -52,14 +52,22 @@ public class TourService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private EmbeddingService embeddingService;
 
+    private boolean hasActiveCategory(Tour tour) {
+        return tour.getCategory() == null
+                || tour.getCategory().getStatus() == null
+                || "ACTIVE".equalsIgnoreCase(tour.getCategory().getStatus());
+    }
+
     public List<TourDto> findAll() {
         return tourRepository.findByStatus("ACTIVE").stream()
+                .filter(this::hasActiveCategory)
                 .map(TourDto::from)
                 .collect(Collectors.toList());
     }
 
     public List<TourDto> findAll(boolean includeInactive) {
         return (includeInactive ? tourRepository.findAll() : tourRepository.findByStatus("ACTIVE")).stream()
+                .filter(t -> includeInactive || hasActiveCategory(t))
                 .map(TourDto::from).collect(Collectors.toList());
     }
 
@@ -155,12 +163,14 @@ public class TourService {
                 filter.maxPrice(), filter.minDuration(), filter.maxDuration(), filter.hotelStar(), filter.vehicle(), "ACTIVE", filter.sortBy());
         var spec = vn.dulichviet.tourbooking.specification.TourSpecification.withFilter(effectiveFilter);
         return tourRepository.findAll(spec, sort).stream()
+                .filter(t -> includeInactive || hasActiveCategory(t))
                 .map(TourDto::from)
                 .collect(Collectors.toList());
     }
 
     public List<TourDto> findByCategoryId(Integer categoryId) {
         return tourRepository.findByCategoryIdAndStatus(categoryId, "ACTIVE").stream()
+                .filter(this::hasActiveCategory)
                 .map(TourDto::from)
                 .collect(Collectors.toList());
     }

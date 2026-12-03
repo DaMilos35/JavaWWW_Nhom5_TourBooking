@@ -147,9 +147,50 @@ function normalizeSearchKeyword(keyword) {
   return s;
 }
 
+const CAT_STATUS_KEY = 'dlv_category_status_overrides_v1';
+
+const getCategoryStatusOverrides = () => {
+  try {
+    const raw = localStorage.getItem(CAT_STATUS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+};
+
+const saveCategoryStatusOverride = (id, status) => {
+  try {
+    const prev = getCategoryStatusOverrides();
+    localStorage.setItem(CAT_STATUS_KEY, JSON.stringify({ ...prev, [String(id)]: status }));
+  } catch {}
+};
+
+const getLiveCategories = () => {
+  const overrides = getCategoryStatusOverrides();
+  return REAL_CATEGORIES.map((c) => {
+    const cid = String(c.id || c.categoryId);
+    const st = overrides[cid] || c.status || 'ACTIVE';
+    return { ...c, status: st };
+  });
+};
+
+const isCategoryActive = (categoryId) => {
+  const cats = getLiveCategories();
+  const found = cats.find((c) => Number(c.id || c.categoryId) === Number(categoryId));
+  return !found || String(found.status || 'ACTIVE').toUpperCase() === 'ACTIVE';
+};
+
+const getPublicActiveTours = () =>
+  REAL_TOURS.filter(
+    (t) => String(t.status || 'ACTIVE').toUpperCase() === 'ACTIVE' && isCategoryActive(t.categoryId)
+  );
+
 export const realTourApi = {
-  getAll: async () => {
-    return { data: REAL_TOURS };
+  getAll: async (params = {}) => {
+    if (params?.includeInactive) {
+      return { data: REAL_TOURS };
+    }
+    return { data: getPublicActiveTours() };
   },
 
   getById: async (id) => {
@@ -157,16 +198,23 @@ export const realTourApi = {
     if (!tour) {
       throw new Error(`Tour #${id} không tìm thấy trong bộ dữ liệu thực tế.`);
     }
-    return { data: tour };
+    const cat = getLiveCategories().find((c) => Number(c.id || c.categoryId) === Number(tour.categoryId));
+    return {
+      data: {
+        ...tour,
+        category: cat ? { id: cat.id, name: cat.name, status: cat.status } : tour.category,
+      },
+    };
   },
 
   getByCategory: async (categoryId) => {
-    const filtered = REAL_TOURS.filter((t) => t.categoryId === Number(categoryId));
+    const filtered = getPublicActiveTours().filter((t) => t.categoryId === Number(categoryId));
     return { data: filtered };
   },
 
   search: async (keyword) => {
-    if (!keyword) return { data: REAL_TOURS };
+    const activePool = getPublicActiveTours();
+    if (!keyword) return { data: activePool };
     const rawKw = keyword.toLowerCase().trim();
     const cleanKw = normalizeSearchKeyword(keyword);
     const kwTokens = cleanKw.split(/\s+/).filter(Boolean);
@@ -199,20 +247,20 @@ export const realTourApi = {
     };
 
     if (isQueryAsiaPacific) {
-      const asiaTours = REAL_TOURS.filter(isAsia);
+      const asiaTours = activePool.filter(isAsia);
       return { data: asiaTours.slice(0, 8) };
     }
     if (isQueryAustralia && !isQueryAmericas) {
-      return { data: REAL_TOURS.filter(isAus) };
+      return { data: activePool.filter(isAus) };
     }
     if (isQueryAmericas && !isQueryAsiaPacific) {
-      return { data: REAL_TOURS.filter(isUs) };
+      return { data: activePool.filter(isUs) };
     }
     if (isQueryEurope) {
-      return { data: REAL_TOURS.filter(isEu) };
+      return { data: activePool.filter(isEu) };
     }
 
-    const filtered = REAL_TOURS.filter((t) => {
+    const filtered = activePool.filter((t) => {
       const rawText = (t.name + ' ' + (t.description || '') + ' ' + (t.departureLocation || '')).toLowerCase();
       const cleanText = removeVietnameseTones(rawText);
 
@@ -224,16 +272,19 @@ export const realTourApi = {
       return matchesTokens;
     });
 
-    return { data: filtered.length > 0 ? filtered : REAL_TOURS.slice(0, 8) };
+    return { data: filtered.length > 0 ? filtered : activePool.slice(0, 8) };
   },
 
   filter: async (filterParams = {}) => {
     let result = [...REAL_TOURS];
-    // status
+    // status + category status
     if (filterParams.status && filterParams.status !== 'ALL') {
       result = result.filter(t => (t.status || 'ACTIVE').toUpperCase() === filterParams.status.toUpperCase());
-    } else {
-      result = result.filter(t => (t.status || 'ACTIVE').toUpperCase() === 'ACTIVE');
+      if (filterParams.status.toUpperCase() === 'ACTIVE') {
+        result = result.filter(t => isCategoryActive(t.categoryId));
+      }
+    } else if (filterParams.status !== 'ALL') {
+      result = result.filter(t => (t.status || 'ACTIVE').toUpperCase() === 'ACTIVE' && isCategoryActive(t.categoryId));
     }
     // keyword
     if (filterParams.keyword) {
@@ -327,11 +378,11 @@ export const realTourApi = {
 
 export const realCategoryApi = {
   getAll: async () => {
-    return { data: REAL_CATEGORIES };
+    return { data: getLiveCategories() };
   },
   getById: async (id) => {
-    const cat = REAL_CATEGORIES.find((c) => Number(c.id || c.categoryId) === Number(id));
-    return { data: cat || REAL_CATEGORIES[0] };
+    const cat = getLiveCategories().find((c) => Number(c.id || c.categoryId) === Number(id));
+    return { data: cat || getLiveCategories()[0] };
   },
   create: async (data) => {
     const newId = REAL_CATEGORIES.length > 0 ? Math.max(...REAL_CATEGORIES.map(c => Number(c.id || c.categoryId))) + 1 : 1;
@@ -356,7 +407,10 @@ export const realCategoryApi = {
       }
       if (data.description !== undefined) found.description = data.description;
       if (data.imageUrl !== undefined) found.imageUrl = data.imageUrl;
-      if (data.status !== undefined) found.status = data.status;
+      if (data.status !== undefined) {
+        found.status = data.status;
+        saveCategoryStatusOverride(id, data.status);
+      }
       return { data: found };
     }
     throw new Error('Không tìm thấy danh mục');
@@ -364,7 +418,10 @@ export const realCategoryApi = {
   toggleStatus: async (id) => {
     const found = REAL_CATEGORIES.find((c) => Number(c.id || c.categoryId) === Number(id));
     if (found) {
-      found.status = found.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+      const overrides = getCategoryStatusOverrides();
+      const cur = overrides[String(id)] || found.status || 'ACTIVE';
+      found.status = cur === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+      saveCategoryStatusOverride(id, found.status);
       return { data: found };
     }
     throw new Error('Không tìm thấy danh mục');
@@ -373,6 +430,7 @@ export const realCategoryApi = {
     const found = REAL_CATEGORIES.find((c) => Number(c.id || c.categoryId) === Number(id));
     if (found) {
       found.status = 'INACTIVE';
+      saveCategoryStatusOverride(id, 'INACTIVE');
       return { data: { success: true, message: 'Đã chuyển danh mục sang tạm ẩn' } };
     }
     throw new Error('Không tìm thấy danh mục');
