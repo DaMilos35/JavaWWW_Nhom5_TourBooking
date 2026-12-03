@@ -72,3 +72,4 @@ scratch/
 
 *.tsv
 database/*.tsv
+.vercel
