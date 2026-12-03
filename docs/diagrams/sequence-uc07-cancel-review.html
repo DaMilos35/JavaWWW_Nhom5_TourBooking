@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UC07 · Sequence Diagram — Hủy Đơn Hàng, Hoàn Phí &amp; Đánh Giá Tour</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; background: #ffffff; color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    svg { max-width: 1140px; width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <svg viewBox="0 0 1140 690" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="uml-sync" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <polygon points="0 0, 10 4, 0 8" fill="#1e293b"/>
+      </marker>
+      <marker id="uml-ret" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <polyline points="0 0, 9 4, 0 8" fill="none" stroke="#1e293b" stroke-width="1.3"/>
+      </marker>
+    </defs>
+
+    <!-- 1. Outer Frame & Lifelines -->
+    <rect x="8" y="8" width="1124" height="674" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+    <polygon points="8,8 425,8 425,26 409,38 8,38" fill="#f1f5f9" stroke="#334155" stroke-width="1.4"/>
+    <text x="20" y="27" font-size="12" font-weight="700" fill="#0f172a">sd [Hủy Đơn, Tính Hoàn Phí &amp; Đánh Giá Tour - UC07]</text>
+    <line x1="80" y1="126" x2="80" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="255" y1="126" x2="255" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="450" y1="126" x2="450" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="650" y1="126" x2="650" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="860" y1="126" x2="860" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="1045" y1="126" x2="1045" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+
+    <!-- 2. Participant Headers -->
+    <circle cx="80" cy="58" r="9" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="80" y1="67" x2="80" y2="88" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="64" y1="75" x2="96" y2="75" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="80" y1="88" x2="67" y2="104" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="80" y1="88" x2="93" y2="104" stroke="#0f172a" stroke-width="1.6"/>
+    <text x="80" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">KhachHang</text>
+    <line x1="227" y1="62" x2="227" y2="96" stroke="#1e3a5f" stroke-width="1.8"/>
+    <line x1="227" y1="79" x2="242" y2="79" stroke="#1e3a5f" stroke-width="1.8"/>
+    <circle cx="260" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="255" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">GDMyOrders</text>
+    <circle cx="450" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="450" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">OrderController</text>
+    <circle cx="650" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="650" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">OrderService</text>
+    <circle cx="860" cy="77" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <line x1="840" y1="97" x2="880" y2="97" stroke="#1e3a5f" stroke-width="1.8"/>
+    <text x="860" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">e_Order / e_Tour</text>
+    <circle cx="1045" cy="77" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <line x1="1025" y1="97" x2="1065" y2="97" stroke="#1e3a5f" stroke-width="1.8"/>
+    <text x="1045" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">e_Review</text>
+
+    <!-- 3. Alt / Opt Frames -->
+    <rect x="605" y="294" width="320" height="170" fill="none" stroke="#1e3a5f" stroke-width="1.4"/>
+    <rect x="46" y="514" width="1050" height="128" fill="none" stroke="#1e3a5f" stroke-width="1.4"/>
+
+    <!-- 4. Activation Bars -->
+    <rect x="73" y="154" width="14" height="480" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="248" y="164" width="14" height="470" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="443" y="202" width="14" height="292" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="643" y="236" width="14" height="242" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="853" y="260" width="14" height="30" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="651" y="338" width="12" height="32" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.2"/>
+    <rect x="853" y="394" width="14" height="48" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="443" y="556" width="14" height="62" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="1038" y="572" width="14" height="38" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+
+    <!-- 5. Arrows -->
+    <polyline points="447,61 454,56 451,64" fill="none" stroke="#1e3a5f" stroke-width="1.6"/>
+    <polyline points="647,61 654,56 651,64" fill="none" stroke="#1e3a5f" stroke-width="1.6"/>
+    <line x1="87" y1="164" x2="246" y2="164" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="262" y1="202" x2="441" y2="202" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="457" y1="236" x2="641" y2="236" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="657" y1="268" x2="851" y2="268" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <polyline points="657,334 704,334 704,360 665,360" fill="none" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="657" y1="398" x2="851" y2="398" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="851" y1="442" x2="657" y2="442" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="441" y1="484" x2="262" y2="484" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="262" y1="564" x2="441" y2="564" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="457" y1="582" x2="1036" y2="582" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="441" y1="614" x2="87" y2="614" stroke="#047857" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+
+    <!-- 6. Top Layer: Fragment Tabs & All Labels (Never Covered) -->
+    <polygon points="605,294 655,294 655,308 645,316 605,316" fill="#e2e8f0" stroke="#1e3a5f" stroke-width="1.2"/>
+    <polygon points="46,514 96,514 96,528 86,536 46,536" fill="#e2e8f0" stroke="#1e3a5f" stroke-width="1.2"/>
+    <text x="628" y="309" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">opt</text>
+    <text x="666" y="309" font-size="11" font-weight="700" fill="#1e3a5f">[Trước ngày khởi hành]</text>
+    <text x="69" y="529" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">opt</text>
+    <text x="108" y="529" font-size="11" font-weight="700" fill="#047857">[Sau khi hoàn thành chuyến đi (COMPLETED)]</text>
+    <text x="166" y="156" font-size="11" text-anchor="middle" fill="#0f172a">1: Chọn đơn &amp; bấm Hủy vé</text>
+    <text x="351" y="194" font-size="11" text-anchor="middle" fill="#0f172a">2: POST /api/orders/my/{id}/cancel</text>
+    <text x="549" y="228" font-size="11" text-anchor="middle" fill="#0f172a">2.1: cancelOrder(id, userId, req)</text>
+    <text x="754" y="260" font-size="11" text-anchor="middle" fill="#0f172a">3: findByIdForUpdateWithDetails(id)</text>
+    <text x="712" y="351" font-size="11" fill="#0f172a">4: Tính phí hủy (0%/30%/70%) &amp; hoàn điểm</text>
+    <text x="754" y="390" font-size="11" text-anchor="middle" fill="#0f172a">5: CANCELLED + hoàn chỗ + REFUND_PENDING</text>
+    <text x="754" y="434" font-size="11" text-anchor="middle" fill="#0f172a">5.1: return OrderDto</text>
+    <text x="351" y="476" font-size="11" text-anchor="middle" fill="#0f172a">6: HTTP 200 (Hiển thị số tiền hoàn)</text>
+    <text x="351" y="556" font-size="11" text-anchor="middle" fill="#0f172a">7: POST /api/tours/{id}/reviews</text>
+    <text x="758" y="575" font-size="11" text-anchor="middle" fill="#0f172a">7.1: Kiểm tra eligibility &amp; save(TourReview)</text>
+    <text x="256" y="607" font-size="11" text-anchor="middle" fill="#047857">7.2: Hiển thị đánh giá 1-5 sao</text>
+  </svg>
+</body>
+</html>
+

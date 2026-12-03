@@ -3,102 +3,109 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UC03 · Sequence Diagram — Cơ chế Kiểm soát Xóa An Toàn (Safe Delete)</title>
+  <title>UC03 · Sequence Diagram — Xóa An Toàn (Safe Delete)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: Arial, Helvetica, sans-serif; background: #ffffff; color: #000000; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
-    h2 { font-size: 16px; font-weight: 700; margin-bottom: 16px; text-align: center; }
-    svg { max-width: 1060px; width: 100%; height: auto; display: block; }
+    body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; background: #ffffff; color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    svg { max-width: 1140px; width: 100%; height: auto; display: block; }
   </style>
 </head>
 <body>
-  <h2>Hình 3.7: Sơ đồ Tuần tự Cơ chế Kiểm soát Xóa an toàn Safe Delete (UC03)</h2>
-  <svg viewBox="0 0 1040 580" xmlns="http://www.w3.org/2000/svg">
+  <svg viewBox="0 0 1140 690" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <marker id="rr-sync" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-        <polygon points="0 0, 10 4, 0 8" fill="#800000"/>
+      <marker id="uml-sync" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <polygon points="0 0, 10 4, 0 8" fill="#1e293b"/>
       </marker>
-      <marker id="rr-ret" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-        <polyline points="0 0, 9 4, 0 8" fill="none" stroke="#800000" stroke-width="1.2"/>
+      <marker id="uml-ret" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <polyline points="0 0, 9 4, 0 8" fill="none" stroke="#1e293b" stroke-width="1.3"/>
       </marker>
     </defs>
 
-    <rect width="100%" height="100%" fill="#ffffff"/>
+    <!-- 1. Outer Frame & Lifelines -->
+    <rect x="8" y="8" width="1124" height="674" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+    <polygon points="8,8 370,8 370,26 354,38 8,38" fill="#f1f5f9" stroke="#334155" stroke-width="1.4"/>
+    <text x="20" y="27" font-size="12" font-weight="700" fill="#0f172a">sd [Xóa An Toàn Tour (Safe Delete) - UC03]</text>
+    <line x1="80" y1="126" x2="80" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="240" y1="126" x2="240" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="415" y1="126" x2="415" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="590" y1="126" x2="590" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="765" y1="126" x2="765" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="920" y1="126" x2="920" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="1060" y1="126" x2="1060" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
 
-    <!-- Lifelines -->
-    <line x1="90" y1="112" x2="90" y2="555" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
-    <line x1="295" y1="100" x2="295" y2="555" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
-    <line x1="515" y1="100" x2="515" y2="555" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
-    <line x1="735" y1="100" x2="735" y2="555" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
-    <line x1="945" y1="100" x2="945" y2="555" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+    <!-- 2. Participant Headers -->
+    <circle cx="80" cy="58" r="9" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="80" y1="67" x2="80" y2="88" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="64" y1="75" x2="96" y2="75" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="80" y1="88" x2="67" y2="104" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="80" y1="88" x2="93" y2="104" stroke="#0f172a" stroke-width="1.6"/>
+    <text x="80" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">Admin</text>
+    <line x1="212" y1="62" x2="212" y2="96" stroke="#1e3a5f" stroke-width="1.8"/>
+    <line x1="212" y1="79" x2="227" y2="79" stroke="#1e3a5f" stroke-width="1.8"/>
+    <circle cx="245" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="240" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">GDAdminTours</text>
+    <circle cx="415" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="415" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">TourController</text>
+    <circle cx="590" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="590" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">TourService</text>
+    <circle cx="765" cy="77" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <line x1="745" y1="97" x2="785" y2="97" stroke="#1e3a5f" stroke-width="1.8"/>
+    <text x="765" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">OrderDetailRepo</text>
+    <circle cx="920" cy="77" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <line x1="900" y1="97" x2="940" y2="97" stroke="#1e3a5f" stroke-width="1.8"/>
+    <text x="920" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">ActivityRepo</text>
+    <circle cx="1060" cy="77" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <line x1="1040" y1="97" x2="1080" y2="97" stroke="#1e3a5f" stroke-width="1.8"/>
+    <text x="1060" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">e_Tour</text>
 
-    <!-- ALT frame -->
-    <rect x="55" y="330" width="930" height="206" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="4,3"/>
-    <rect x="55" y="330" width="40" height="18" fill="#ffffcc" stroke="#800000" stroke-width="1"/>
-    <text x="75" y="343" font-size="10" font-weight="700" text-anchor="middle">alt</text>
-    <text x="104" y="343" font-size="10.5">[existsByTourId(1) == true]</text>
-    <line x1="55" y1="448" x2="985" y2="448" stroke="#800000" stroke-width="1" stroke-dasharray="4,3"/>
-    <text x="68" y="464" font-size="10.5">[else : Chưa có đơn hàng]</text>
+    <!-- 3. Alt / Opt Frames -->
+    <rect x="46" y="346" width="1060" height="288" fill="none" stroke="#1e3a5f" stroke-width="1.4"/>
+    <line x1="46" y1="454" x2="1106" y2="454" stroke="#1e3a5f" stroke-width="1.2" stroke-dasharray="5,4"/>
 
-    <!-- Stick Figure Actor -->
-    <circle cx="90" cy="34" r="11" fill="#ffffcc" stroke="#800000" stroke-width="1.3"/>
-    <line x1="90" y1="45" x2="90" y2="70" stroke="#800000" stroke-width="1.3"/>
-    <line x1="72" y1="54" x2="108" y2="54" stroke="#800000" stroke-width="1.3"/>
-    <line x1="90" y1="70" x2="74" y2="88" stroke="#800000" stroke-width="1.3"/>
-    <line x1="90" y1="70" x2="106" y2="88" stroke="#800000" stroke-width="1.3"/>
-    <text x="90" y="106" font-size="12" text-anchor="middle" text-decoration="underline">: Admin</text>
+    <!-- 4. Activation Bars -->
+    <rect x="73" y="154" width="14" height="482" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="233" y="164" width="14" height="472" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="408" y="204" width="14" height="404" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="583" y="242" width="14" height="332" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="758" y="278" width="14" height="46" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="913" y="492" width="14" height="36" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="1053" y="538" width="14" height="36" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
 
-    <!-- Objects -->
-    <rect x="230" y="56" width="130" height="44" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <text x="295" y="83" font-size="12" text-anchor="middle" text-decoration="underline">: React Admin</text>
+    <!-- 5. Arrows -->
+    <polyline points="412,61 419,56 416,64" fill="none" stroke="#1e3a5f" stroke-width="1.6"/>
+    <polyline points="587,61 594,56 591,64" fill="none" stroke="#1e3a5f" stroke-width="1.6"/>
+    <line x1="87" y1="164" x2="231" y2="164" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="247" y1="204" x2="406" y2="204" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="422" y1="242" x2="581" y2="242" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="597" y1="278" x2="756" y2="278" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="756" y1="324" x2="597" y2="324" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="581" y1="392" x2="422" y2="392" stroke="#b91c1c" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="406" y1="418" x2="247" y2="418" stroke="#b91c1c" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="231" y1="442" x2="87" y2="442" stroke="#b91c1c" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="597" y1="498" x2="911" y2="498" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="597" y1="544" x2="1051" y2="544" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="581" y1="582" x2="422" y2="582" stroke="#047857" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="406" y1="606" x2="247" y2="606" stroke="#047857" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="231" y1="628" x2="87" y2="628" stroke="#047857" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
 
-    <rect x="445" y="56" width="140" height="44" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <text x="515" y="83" font-size="12" text-anchor="middle" text-decoration="underline">: AdminController</text>
-
-    <rect x="665" y="56" width="140" height="44" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <text x="735" y="83" font-size="12" text-anchor="middle" text-decoration="underline">: TourService</text>
-
-    <rect x="875" y="56" width="140" height="44" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <text x="945" y="83" font-size="12" text-anchor="middle" text-decoration="underline">: OrderDetailRepo</text>
-
-    <!-- Activation Bars -->
-    <rect x="288" y="148" width="14" height="376" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <rect x="508" y="188" width="14" height="328" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <rect x="728" y="228" width="14" height="272" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <rect x="938" y="268" width="14" height="40" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-
-    <!-- Messages -->
-    <line x1="90" y1="148" x2="288" y2="148" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
-    <text x="189" y="141" font-size="11" text-anchor="middle">1 : clickDeleteTour(1)</text>
-
-    <line x1="302" y1="188" x2="508" y2="188" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
-    <text x="405" y="181" font-size="11" text-anchor="middle">2 : DELETE /api/admin/tours/1</text>
-
-    <line x1="522" y1="228" x2="728" y2="228" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
-    <text x="625" y="221" font-size="11" text-anchor="middle">3 : deleteTour(1)</text>
-
-    <line x1="742" y1="268" x2="938" y2="268" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
-    <text x="840" y="261" font-size="11" text-anchor="middle">4 : existsByTourId(1)</text>
-
-    <line x1="938" y1="308" x2="742" y2="308" stroke="#800000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rr-ret)"/>
-    <text x="840" y="324" font-size="11" text-anchor="middle">5 : boolean</text>
-
-    <!-- Region 1: Blocked -->
-    <line x1="728" y1="376" x2="522" y2="376" stroke="#800000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rr-ret)"/>
-    <text x="625" y="370" font-size="11" text-anchor="middle">6a : IllegalStateException</text>
-
-    <line x1="508" y1="406" x2="302" y2="406" stroke="#800000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rr-ret)"/>
-    <text x="405" y="400" font-size="11" text-anchor="middle">7a : HTTP 400 Bad Request</text>
-
-    <line x1="288" y1="432" x2="90" y2="432" stroke="#800000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rr-ret)"/>
-    <text x="189" y="426" font-size="11" text-anchor="middle">8a : Cảnh báo Safe Delete</text>
-
-    <!-- Region 2: Clean -->
-    <line x1="728" y1="494" x2="522" y2="494" stroke="#800000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rr-ret)"/>
-    <text x="625" y="488" font-size="11" text-anchor="middle">6b : delete &amp; @CacheEvict</text>
-
-    <line x1="508" y1="520" x2="302" y2="520" stroke="#800000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rr-ret)"/>
-    <text x="405" y="514" font-size="11" text-anchor="middle">7b : HTTP 200 OK</text>
+    <!-- 6. Top Layer: Fragment Tabs & All Labels (Never Covered) -->
+    <polygon points="46,346 96,346 96,360 86,368 46,368" fill="#e2e8f0" stroke="#1e3a5f" stroke-width="1.2"/>
+    <text x="69" y="361" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">alt</text>
+    <text x="108" y="361" font-size="11" font-weight="700" fill="#b91c1c">[countByTourId(id) &gt; 0 : Đã có đơn đặt hàng]</text>
+    <text x="60" y="472" font-size="11" font-weight="700" fill="#047857">[else : count == 0 — Cho phép xóa &amp; dọn Cache]</text>
+    <text x="159" y="156" font-size="11" text-anchor="middle" fill="#0f172a">1: Nhấn nút Xóa tour</text>
+    <text x="326" y="196" font-size="11" text-anchor="middle" fill="#0f172a">2: DELETE /api/tours/{id}</text>
+    <text x="501" y="234" font-size="11" text-anchor="middle" fill="#0f172a">2.1: delete(id, user)</text>
+    <text x="676" y="270" font-size="11" text-anchor="middle" fill="#0f172a">3: countByTourId(id)</text>
+    <text x="676" y="316" font-size="11" text-anchor="middle" fill="#0f172a">3.1: return count</text>
+    <text x="501" y="384" font-size="11" text-anchor="middle" fill="#b91c1c">4a: ApiException(400)</text>
+    <text x="326" y="410" font-size="11" text-anchor="middle" fill="#b91c1c">5a: HTTP 400 Bad Request</text>
+    <text x="159" y="434" font-size="11" text-anchor="middle" fill="#b91c1c">6a: Cảnh báo Safe Delete</text>
+    <text x="765" y="491" font-size="11" text-anchor="middle" fill="#0f172a">4b: deleteByTourId(id)</text>
+    <text x="829" y="537" font-size="11" text-anchor="middle" fill="#0f172a">5b: delete(tour) &amp; Vector &amp; @CacheEvict</text>
+    <text x="501" y="574" font-size="11" text-anchor="middle" fill="#047857">6b: return void</text>
+    <text x="326" y="598" font-size="11" text-anchor="middle" fill="#047857">7b: HTTP 204 No Content</text>
+    <text x="159" y="620" font-size="11" text-anchor="middle" fill="#047857">8b: Ẩn tour khỏi danh sách</text>
   </svg>
 </body>
 </html>

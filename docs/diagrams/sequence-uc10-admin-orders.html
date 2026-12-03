@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UC10 · Sequence Diagram — Quản Lý Đơn Hàng &amp; Đối Soát Hoàn Tiền</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; background: #ffffff; color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    svg { max-width: 1140px; width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <svg viewBox="0 0 1140 690" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="uml-sync" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <polygon points="0 0, 10 4, 0 8" fill="#1e293b"/>
+      </marker>
+      <marker id="uml-ret" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <polyline points="0 0, 9 4, 0 8" fill="none" stroke="#1e293b" stroke-width="1.3"/>
+      </marker>
+    </defs>
+
+    <!-- 1. Outer Frame & Lifelines -->
+    <rect x="8" y="8" width="1124" height="674" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+    <polygon points="8,8 440,8 440,26 424,38 8,38" fill="#f1f5f9" stroke="#334155" stroke-width="1.4"/>
+    <text x="20" y="27" font-size="12" font-weight="700" fill="#0f172a">sd [Quản lý Đơn hàng, Đối soát VietQR &amp; Xuất CSV - UC10]</text>
+    <line x1="85" y1="126" x2="85" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="255" y1="126" x2="255" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="450" y1="126" x2="450" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="650" y1="126" x2="650" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="855" y1="126" x2="855" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="1045" y1="126" x2="1045" y2="656" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+
+    <!-- 2. Participant Headers -->
+    <circle cx="85" cy="58" r="9" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="85" y1="67" x2="85" y2="88" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="69" y1="75" x2="101" y2="75" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="85" y1="88" x2="72" y2="104" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="85" y1="88" x2="98" y2="104" stroke="#0f172a" stroke-width="1.6"/>
+    <text x="85" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">Admin</text>
+    <line x1="227" y1="62" x2="227" y2="96" stroke="#1e3a5f" stroke-width="1.8"/>
+    <line x1="227" y1="79" x2="242" y2="79" stroke="#1e3a5f" stroke-width="1.8"/>
+    <circle cx="260" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="255" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">GDAdminOrders</text>
+    <circle cx="450" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="450" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">AdminController</text>
+    <circle cx="650" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="650" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">OrderService</text>
+    <circle cx="855" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="855" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">ExportService</text>
+    <circle cx="1045" cy="77" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <line x1="1025" y1="97" x2="1065" y2="97" stroke="#1e3a5f" stroke-width="1.8"/>
+    <text x="1045" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">e_Order</text>
+
+    <!-- 3. Alt / Opt Frames -->
+    <rect x="46" y="316" width="1050" height="260" fill="none" stroke="#1e3a5f" stroke-width="1.4"/>
+    <line x1="46" y1="468" x2="1096" y2="468" stroke="#1e3a5f" stroke-width="1.2" stroke-dasharray="5,4"/>
+
+    <!-- 4. Activation Bars -->
+    <rect x="78" y="154" width="14" height="482" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="248" y="164" width="14" height="472" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="443" y="200" width="14" height="86" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="1038" y="220" width="14" height="46" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="443" y="352" width="14" height="96" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="643" y="376" width="14" height="62" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="1038" y="392" width="14" height="32" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="443" y="504" width="14" height="62" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="848" y="520" width="14" height="38" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+
+    <!-- 5. Arrows -->
+    <polyline points="447,61 454,56 451,64" fill="none" stroke="#1e3a5f" stroke-width="1.6"/>
+    <polyline points="647,61 654,56 651,64" fill="none" stroke="#1e3a5f" stroke-width="1.6"/>
+    <polyline points="852,61 859,56 856,64" fill="none" stroke="#1e3a5f" stroke-width="1.6"/>
+    <line x1="92" y1="164" x2="246" y2="164" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="262" y1="202" x2="441" y2="202" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="457" y1="224" x2="1036" y2="224" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="1036" y1="264" x2="457" y2="264" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="262" y1="360" x2="441" y2="360" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="457" y1="382" x2="641" y2="382" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="657" y1="400" x2="1036" y2="400" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="441" y1="444" x2="262" y2="444" stroke="#047857" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="262" y1="512" x2="441" y2="512" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="457" y1="528" x2="846" y2="528" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="441" y1="562" x2="262" y2="562" stroke="#0369a1" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="246" y1="632" x2="92" y2="632" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+
+    <!-- 6. Top Layer: Fragment Tabs & All Labels (Never Covered) -->
+    <polygon points="46,316 96,316 96,330 86,338 46,338" fill="#e2e8f0" stroke="#1e3a5f" stroke-width="1.2"/>
+    <text x="69" y="331" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">alt</text>
+    <text x="108" y="331" font-size="11" font-weight="700" fill="#1e3a5f">[Xác nhận Thanh toán / Hoàn tiền VietQR]</text>
+    <text x="60" y="486" font-size="11" font-weight="700" fill="#0369a1">[Xuất báo cáo Excel / CSV chuẩn UTF-8 BOM]</text>
+    <text x="169" y="156" font-size="11" text-anchor="middle" fill="#0f172a">1: Mở trang Quản lý Đơn hàng</text>
+    <text x="351" y="194" font-size="11" text-anchor="middle" fill="#0f172a">2: GET /api/admin/orders</text>
+    <text x="751" y="217" font-size="11" text-anchor="middle" fill="#0f172a">2.1: findAllWithDetails()</text>
+    <text x="751" y="257" font-size="11" text-anchor="middle" fill="#0f172a">2.2: return List&lt;OrderDto&gt;</text>
+    <text x="351" y="352" font-size="11" text-anchor="middle" fill="#0f172a">3a: PUT .../confirm-payment / refund</text>
+    <text x="549" y="374" font-size="11" text-anchor="middle" fill="#0f172a">3.1a: confirmAndSyncPoints()</text>
+    <text x="846" y="393" font-size="11" text-anchor="middle" fill="#0f172a">3.2a: PAID / DEPOSITED / REFUNDED</text>
+    <text x="351" y="436" font-size="11" text-anchor="middle" fill="#047857">4a: HTTP 200 OrderDto</text>
+    <text x="351" y="504" font-size="11" text-anchor="middle" fill="#0f172a">3b: GET /api/admin/export/orders.csv</text>
+    <text x="660" y="521" font-size="11" text-anchor="middle" fill="#0f172a">3.1b: exportOrdersCsv(UTF-8 BOM)</text>
+    <text x="351" y="554" font-size="11" text-anchor="middle" fill="#0369a1">4b: File .csv tải xuống</text>
+    <text x="169" y="624" font-size="11" text-anchor="middle" fill="#0f172a">5: Hiển thị kết quả đối soát</text>
+  </svg>
+</body>
+</html>
+

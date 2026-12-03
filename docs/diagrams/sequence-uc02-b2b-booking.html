@@ -3,106 +3,99 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UC02 · Sequence Diagram — Đặt Tour Đoàn B2B &amp; Chiết Khấu Tự Động</title>
+  <title>UC02 · Sequence Diagram — Đặt Tour Đoàn B2B &amp; Chiết Khấu Bậc Thang</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: Arial, Helvetica, sans-serif; background: #ffffff; color: #000000; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
-    h2 { font-size: 16px; font-weight: 700; margin-bottom: 16px; text-align: center; }
-    svg { max-width: 1120px; width: 100%; height: auto; display: block; }
+    body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; background: #ffffff; color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    svg { max-width: 1140px; width: 100%; height: auto; display: block; }
   </style>
 </head>
 <body>
-  <h2>Hình 3.5: Sơ đồ Tuần tự quy trình Đặt tour đoàn B2B và Tính chiết khấu bậc thang (UC02)</h2>
-  <svg viewBox="0 0 1120 620" xmlns="http://www.w3.org/2000/svg">
+  <svg viewBox="0 0 1140 690" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <marker id="rr-sync" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-        <polygon points="0 0, 10 4, 0 8" fill="#800000"/>
+      <marker id="uml-sync" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <polygon points="0 0, 10 4, 0 8" fill="#1e293b"/>
       </marker>
-      <marker id="rr-ret" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-        <polyline points="0 0, 9 4, 0 8" fill="none" stroke="#800000" stroke-width="1.2"/>
+      <marker id="uml-ret" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <polyline points="0 0, 9 4, 0 8" fill="none" stroke="#1e293b" stroke-width="1.3"/>
       </marker>
     </defs>
 
-    <rect width="100%" height="100%" fill="#ffffff"/>
+    <!-- 1. Outer Frame & Lifelines -->
+    <rect x="8" y="8" width="1124" height="674" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+    <polygon points="8,8 410,8 410,26 394,38 8,38" fill="#f1f5f9" stroke="#334155" stroke-width="1.4"/>
+    <text x="20" y="27" font-size="12" font-weight="700" fill="#0f172a">sd [Đặt Tour Đoàn B2B, Cọc 30% &amp; Chiết khấu - UC02]</text>
+    <line x1="85" y1="126" x2="85" y2="654" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="255" y1="126" x2="255" y2="654" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="440" y1="126" x2="440" y2="654" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="635" y1="126" x2="635" y2="654" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="840" y1="126" x2="840" y2="654" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
+    <line x1="1040" y1="126" x2="1040" y2="654" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,5"/>
 
-    <!-- Lifelines -->
-    <line x1="75" y1="112" x2="75" y2="590" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
-    <line x1="255" y1="100" x2="255" y2="590" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
-    <line x1="445" y1="100" x2="445" y2="590" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
-    <line x1="635" y1="100" x2="635" y2="590" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
-    <line x1="835" y1="100" x2="835" y2="590" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
-    <line x1="1025" y1="100" x2="1025" y2="590" stroke="#000000" stroke-width="1.1" stroke-dasharray="5,5"/>
+    <!-- 2. Participant Headers -->
+    <circle cx="85" cy="58" r="9" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="85" y1="67" x2="85" y2="88" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="69" y1="75" x2="101" y2="75" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="85" y1="88" x2="72" y2="104" stroke="#0f172a" stroke-width="1.6"/>
+    <line x1="85" y1="88" x2="98" y2="104" stroke="#0f172a" stroke-width="1.6"/>
+    <text x="85" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">KhachB2B</text>
+    <line x1="227" y1="62" x2="227" y2="96" stroke="#1e3a5f" stroke-width="1.8"/>
+    <line x1="227" y1="79" x2="242" y2="79" stroke="#1e3a5f" stroke-width="1.8"/>
+    <circle cx="260" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="255" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">GDCheckout</text>
+    <circle cx="440" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="440" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">OrderController</text>
+    <circle cx="635" cy="79" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <text x="635" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">OrderService</text>
+    <circle cx="840" cy="77" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <line x1="820" y1="97" x2="860" y2="97" stroke="#1e3a5f" stroke-width="1.8"/>
+    <text x="840" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">TourRepo</text>
+    <circle cx="1040" cy="77" r="18" fill="#6aa9d5" stroke="#1e3a5f" stroke-width="1.5"/>
+    <line x1="1020" y1="97" x2="1060" y2="97" stroke="#1e3a5f" stroke-width="1.8"/>
+    <text x="1040" y="116" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">e_Order</text>
 
-    <!-- Stick Figure Actor -->
-    <circle cx="75" cy="34" r="11" fill="#ffffcc" stroke="#800000" stroke-width="1.3"/>
-    <line x1="75" y1="45" x2="75" y2="70" stroke="#800000" stroke-width="1.3"/>
-    <line x1="57" y1="54" x2="93" y2="54" stroke="#800000" stroke-width="1.3"/>
-    <line x1="75" y1="70" x2="59" y2="88" stroke="#800000" stroke-width="1.3"/>
-    <line x1="75" y1="70" x2="91" y2="88" stroke="#800000" stroke-width="1.3"/>
-    <text x="75" y="106" font-size="12" text-anchor="middle" text-decoration="underline">: B2B Customer</text>
+    <!-- 3. Alt / Opt Frames -->
+    <rect x="590" y="366" width="510" height="168" fill="none" stroke="#1e3a5f" stroke-width="1.4"/>
 
-    <!-- Objects -->
-    <rect x="195" y="56" width="120" height="44" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <text x="255" y="83" font-size="12" text-anchor="middle" text-decoration="underline">: React SPA</text>
+    <!-- 4. Activation Bars -->
+    <rect x="78" y="156" width="14" height="476" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="248" y="166" width="14" height="466" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="433" y="208" width="14" height="386" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="628" y="246" width="14" height="310" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="833" y="284" width="14" height="58" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="636" y="408" width="12" height="34" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.2"/>
+    <rect x="1033" y="472" width="14" height="46" fill="#7db3d8" stroke="#1e3a5f" stroke-width="1.3"/>
 
-    <rect x="380" y="56" width="130" height="44" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <text x="445" y="83" font-size="12" text-anchor="middle" text-decoration="underline">: OrderController</text>
+    <!-- 5. Arrows -->
+    <polyline points="437,61 444,56 441,64" fill="none" stroke="#1e3a5f" stroke-width="1.6"/>
+    <polyline points="632,61 639,56 636,64" fill="none" stroke="#1e3a5f" stroke-width="1.6"/>
+    <line x1="92" y1="166" x2="246" y2="166" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="262" y1="208" x2="431" y2="208" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="447" y1="246" x2="626" y2="246" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="642" y1="284" x2="831" y2="284" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="831" y1="342" x2="642" y2="342" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <polyline points="642,402 688,402 688,430 650,430" fill="none" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="642" y1="472" x2="1031" y2="472" stroke="#1e293b" stroke-width="1.3" marker-end="url(#uml-sync)"/>
+    <line x1="1031" y1="518" x2="642" y2="518" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="626" y1="556" x2="447" y2="556" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="431" y1="594" x2="262" y2="594" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
+    <line x1="246" y1="632" x2="92" y2="632" stroke="#1e293b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#uml-ret)"/>
 
-    <rect x="570" y="56" width="130" height="44" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <text x="635" y="83" font-size="12" text-anchor="middle" text-decoration="underline">: OrderService</text>
-
-    <rect x="770" y="56" width="130" height="44" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <text x="835" y="83" font-size="12" text-anchor="middle" text-decoration="underline">: TourRepository</text>
-
-    <rect x="965" y="56" width="120" height="44" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <text x="1025" y="83" font-size="12" text-anchor="middle" text-decoration="underline">: MariaDB</text>
-
-    <!-- Activation Bars -->
-    <rect x="248" y="148" width="14" height="412" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <rect x="438" y="188" width="14" height="332" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <rect x="628" y="228" width="14" height="252" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <rect x="828" y="268" width="14" height="72" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <rect x="1018" y="300" width="14" height="28" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <!-- Nested self call -->
-    <rect x="636" y="380" width="14" height="30" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-    <!-- Second DB call -->
-    <rect x="1018" y="440" width="14" height="24" fill="#ffffcc" stroke="#800000" stroke-width="1.2"/>
-
-    <!-- Messages -->
-    <line x1="75" y1="148" x2="248" y2="148" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
-    <text x="161" y="141" font-size="11" text-anchor="middle">1 : submitOrder(12, VAT)</text>
-
-    <line x1="262" y1="188" x2="438" y2="188" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
-    <text x="350" y="181" font-size="11" text-anchor="middle">2 : POST /api/orders</text>
-
-    <line x1="452" y1="228" x2="628" y2="228" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
-    <text x="540" y="221" font-size="11" text-anchor="middle">3 : createOrder(req)</text>
-
-    <line x1="642" y1="268" x2="828" y2="268" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
-    <text x="735" y="261" font-size="11" text-anchor="middle">4 : findByIdWithLock()</text>
-
-    <line x1="842" y1="300" x2="1018" y2="300" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
-    <text x="930" y="293" font-size="11" text-anchor="middle">5 : SELECT * FOR UPDATE</text>
-
-    <line x1="1018" y1="340" x2="642" y2="340" stroke="#800000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rr-ret)"/>
-    <text x="830" y="356" font-size="11" text-anchor="middle">6 : Tour (seats=15)</text>
-
-    <!-- Self-call -->
-    <polyline points="642,374 684,374 684,398 650,398" fill="none" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
-    <text x="692" y="390" font-size="11">7 : calculateDiscount(12) -&gt; 5%</text>
-
-    <!-- Save DB -->
-    <line x1="642" y1="440" x2="1018" y2="440" stroke="#800000" stroke-width="1.2" marker-end="url(#rr-sync)"/>
-    <text x="830" y="433" font-size="11" text-anchor="middle">8 : UPDATE seats=3 &amp; INSERT Orders</text>
-
-    <line x1="628" y1="480" x2="452" y2="480" stroke="#800000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rr-ret)"/>
-    <text x="540" y="496" font-size="11" text-anchor="middle">9 : OrderDto</text>
-
-    <line x1="438" y1="520" x2="262" y2="520" stroke="#800000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rr-ret)"/>
-    <text x="350" y="536" font-size="11" text-anchor="middle">10 : HTTP 201 Created</text>
-
-    <line x1="248" y1="560" x2="75" y2="560" stroke="#800000" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rr-ret)"/>
-    <text x="161" y="576" font-size="11" text-anchor="middle">11 : Hóa đơn VAT (Giảm 5%)</text>
+    <!-- 6. Top Layer: Fragment Tabs & All Labels (Never Covered) -->
+    <polygon points="590,366 640,366 640,380 630,388 590,388" fill="#e2e8f0" stroke="#1e3a5f" stroke-width="1.2"/>
+    <text x="613" y="381" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">alt</text>
+    <text x="652" y="381" font-size="11" font-weight="700" fill="#1e3a5f">[availableSeats &gt;= qty : Đủ chỗ]</text>
+    <text x="169" y="158" font-size="11" text-anchor="middle" fill="#0f172a">1: Đặt 12 vé, VAT &amp; Cọc 30%</text>
+    <text x="346" y="200" font-size="11" text-anchor="middle" fill="#0f172a">2: POST /api/orders</text>
+    <text x="536" y="238" font-size="11" text-anchor="middle" fill="#0f172a">2.1: createOrder(req, userId)</text>
+    <text x="736" y="276" font-size="11" text-anchor="middle" fill="#0f172a">3: findByIdForUpdate(tourId)</text>
+    <text x="736" y="334" font-size="11" text-anchor="middle" fill="#0f172a">3.1: return Tour (Locked)</text>
+    <text x="696" y="420" font-size="11" fill="#0f172a">4: Giảm 5% (10-19 vé) &amp; Cọc 30%</text>
+    <text x="848" y="465" font-size="11" text-anchor="middle" fill="#0f172a">5: Trừ chỗ &amp; save(TourOrder, Pax)</text>
+    <text x="848" y="511" font-size="11" text-anchor="middle" fill="#0f172a">5.1: return savedOrder</text>
+    <text x="536" y="548" font-size="11" text-anchor="middle" fill="#0f172a">6: return OrderDto</text>
+    <text x="346" y="586" font-size="11" text-anchor="middle" fill="#0f172a">6.1: return 201 Created</text>
+    <text x="169" y="624" font-size="11" text-anchor="middle" fill="#0f172a">7: Hóa đơn B2B &amp; VietQR</text>
   </svg>
 </body>
 </html>
