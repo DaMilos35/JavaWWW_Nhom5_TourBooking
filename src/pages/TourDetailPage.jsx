@@ -116,14 +116,14 @@ const TourDetailPage = () => {
   const [reviewsList, setReviewsList] = useState([]);
   const [reviewEligibility, setReviewEligibility] = useState(null);
 
-  // Sinh 4 đợt khởi hành liên tiếp theo tuần (giống lịch khởi hành đa ngày của Vietravel)
+  // Sinh 12 đợt khởi hành liên tiếp theo tuần qua nhiều tháng
   const generateUpcomingDepartures = () => {
     if (!tour?.startDate) return [];
     const baseDeparture = new Date(`${tour.startDate}T00:00:00`);
     if (Number.isNaN(baseDeparture.getTime())) return [];
     const baseSeats = Math.max(0, Number(tour.availableSeats ?? tour.available_seats ?? 0));
     const basePrice = Number(tour.price || 0);
-    return [0, 7, 14, 21].map((offsetDays, idx) => {
+    return Array.from({ length: 12 }, (_, idx) => idx * 7).map((offsetDays, idx) => {
       const d = new Date(baseDeparture.getFullYear(), baseDeparture.getMonth(), baseDeparture.getDate() + offsetDays);
       const yyyy = d.getFullYear();
       const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -133,7 +133,7 @@ const TourDetailPage = () => {
         isoDate,
         dayOfWeek: d.toLocaleDateString('vi-VN', { weekday: 'long' }),
         dateStr: d.toLocaleDateString('vi-VN'),
-        seats: idx === 0 ? baseSeats : Math.max(8, Math.min(45, baseSeats - idx * 4)),
+        seats: idx === 0 ? baseSeats : Math.max(8, Math.min(45, baseSeats - (idx % 4) * 3)),
         price: basePrice,
       };
     });
@@ -393,7 +393,19 @@ const TourDetailPage = () => {
 
   const firstValidDeparture = departureDatesList.find((d) => !hasTourDatePassed(d.isoDate)) || departureDatesList[0];
   const activeDepartureDate = selectedDepartureDate || (firstValidDeparture ? firstValidDeparture.isoDate : null);
-  const selectedDateObj = departureDatesList.find(d => d.isoDate === activeDepartureDate) || firstValidDeparture;
+  const matchedPresetDate = departureDatesList.find(d => d.isoDate === activeDepartureDate);
+  const selectedDateObj = matchedPresetDate || (activeDepartureDate ? (() => {
+    const d = new Date(`${activeDepartureDate}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return firstValidDeparture;
+    return {
+      isoDate: activeDepartureDate,
+      dayOfWeek: d.toLocaleDateString('vi-VN', { weekday: 'long' }),
+      dateStr: d.toLocaleDateString('vi-VN'),
+      seats: Math.max(0, Number(tour.availableSeats ?? tour.available_seats ?? 0)),
+      price: Number(tour.price || 0),
+      isCustom: true,
+    };
+  })() : firstValidDeparture);
   const departureHasPassed = activeDepartureDate ? hasTourDatePassed(activeDepartureDate) : (tour.endDate ? hasTourDatePassed(tour.endDate) : false);
   const availableSeats = selectedDateObj ? selectedDateObj.seats : 0;
   const price = selectedDateObj ? selectedDateObj.price : Number(tour.price || 0);
@@ -1621,12 +1633,83 @@ const TourDetailPage = () => {
                   cells.push({ day, iso, info: departureMap.get(iso) || null });
                 }
 
+                const todayIso = (() => {
+                  const now = new Date();
+                  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                })();
+                const pickDateAndSyncCalendar = (iso) => {
+                  if (!iso) return;
+                  setSelectedDepartureDate(iso);
+                  const d = new Date(`${iso}T00:00:00`);
+                  if (!Number.isNaN(d.getTime())) {
+                    setCalendarMonth({ year: d.getFullYear(), month: d.getMonth() });
+                  }
+                };
+                const estimatedReturnStr = (() => {
+                  if (!selectedDateObj?.isoDate) return '';
+                  const start = new Date(`${selectedDateObj.isoDate}T00:00:00`);
+                  const days = Math.max(1, Number(tour.duration || 1));
+                  const ret = new Date(start.getFullYear(), start.getMonth(), start.getDate() + (days - 1));
+                  return ret.toLocaleDateString('vi-VN');
+                })();
+
                 return (
                   <div className="departure-schedule-box mb-3">
                     <label className="schedule-box-label">
                       <FaCalendarAlt style={{ color: '#0194f3', marginRight: '6px' }} />
                       Chọn ngày khởi hành phù hợp:
                     </label>
+
+                    {/* Chọn nhanh theo danh sách đợt khởi hành hoặc chọn ngày bất kỳ */}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '10px' }}>
+                      <select
+                        aria-label="Chọn đợt khởi hành"
+                        value={matchedPresetDate ? activeDepartureDate : ''}
+                        onChange={(e) => pickDateAndSyncCalendar(e.target.value)}
+                        style={{
+                          padding: '8px 10px',
+                          borderRadius: '8px',
+                          border: '1px solid #cbd5e1',
+                          background: '#ffffff',
+                          fontSize: '0.8rem',
+                          fontWeight: 600,
+                          color: '#0f172a',
+                          width: '100%',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        {!matchedPresetDate && (
+                          <option value="">Ngày tự chọn ({selectedDateObj?.dateStr})</option>
+                        )}
+                        {departureDatesList.filter((d) => !hasTourDatePassed(d.isoDate)).map((d) => (
+                          <option key={d.isoDate} value={d.isoDate}>
+                            {d.dateStr} ({d.dayOfWeek}) · {d.seats} chỗ
+                          </option>
+                        ))}
+                      </select>
+
+                      <input
+                        type="date"
+                        aria-label="Chọn ngày khởi hành tùy ý"
+                        min={todayIso}
+                        value={activeDepartureDate || todayIso}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (val) pickDateAndSyncCalendar(val);
+                        }}
+                        style={{
+                          padding: '7px 10px',
+                          borderRadius: '8px',
+                          border: '1px solid #cbd5e1',
+                          background: '#ffffff',
+                          fontSize: '0.8rem',
+                          fontWeight: 600,
+                          color: '#0f172a',
+                          width: '100%',
+                          cursor: 'pointer'
+                        }}
+                      />
+                    </div>
 
                     <div className="schedule-calendar-card">
                       <div className="schedule-calendar-header">
@@ -1660,8 +1743,9 @@ const TourDetailPage = () => {
                       <div className="schedule-calendar-grid">
                         {cells.map((cell, idx) => {
                           if (!cell) return <span key={`empty-${idx}`} className="calendar-day-empty" />;
-                          const isExpired = cell.info ? hasTourDatePassed(cell.iso) : false;
-                          const isAvailable = Boolean(cell.info) && !isExpired;
+                          const isExpired = hasTourDatePassed(cell.iso);
+                          const isScheduled = Boolean(cell.info) && !isExpired;
+                          const isAvailable = !isExpired;
                           const isSelected = activeDepartureDate === cell.iso;
                           return (
                             <button
@@ -1669,12 +1753,12 @@ const TourDetailPage = () => {
                               type="button"
                               disabled={!isAvailable}
                               onClick={() => isAvailable && setSelectedDepartureDate(cell.iso)}
-                              className={`calendar-day-cell ${isAvailable ? 'available' : 'disabled'} ${isSelected ? 'active' : ''}`}
-                              title={isAvailable ? `${cell.info.dayOfWeek}, ${cell.info.dateStr} — Còn ${cell.info.seats} chỗ` : (isExpired ? 'Lịch khởi hành đã qua' : 'Không có lịch khởi hành')}
+                              className={`calendar-day-cell ${isScheduled ? 'available' : isAvailable ? 'custom-available' : 'disabled'} ${isSelected ? 'active' : ''}`}
+                              title={isScheduled ? `${cell.info.dayOfWeek}, ${cell.info.dateStr} — Còn ${cell.info.seats} chỗ` : (isAvailable ? `Chọn ngày ${cell.day}/${viewMonth + 1}/${viewYear}` : 'Ngày đã qua')}
                             >
                               <span className="calendar-day-num">{cell.day}</span>
-                              {isAvailable && (
-                                <span className="calendar-day-price">{formatShortPrice(cell.info.price)}</span>
+                              {(isScheduled || isSelected) && (
+                                <span className="calendar-day-price">{formatShortPrice(cell.info ? cell.info.price : price)}</span>
                               )}
                             </button>
                           );
@@ -1687,6 +1771,11 @@ const TourDetailPage = () => {
                         <div className="schedule-pill-left">
                           <span className="schedule-pill-dow">{selectedDateObj.dayOfWeek}</span>
                           <span className="schedule-pill-date">{selectedDateObj.dateStr}</span>
+                          {estimatedReturnStr && (
+                            <span style={{ fontSize: '0.73rem', color: '#64748b', marginTop: '2px' }}>
+                              Về dự kiến: {estimatedReturnStr}
+                            </span>
+                          )}
                         </div>
                         <div className="schedule-pill-right">
                           <span className={`schedule-seats-badge ${selectedDateObj.seats <= 6 ? 'badge-urgent' : 'badge-ok'}`}>
