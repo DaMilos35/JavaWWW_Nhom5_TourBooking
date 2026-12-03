@@ -14,6 +14,30 @@ import './admin/AdminLayout.css';
 import './admin/AdminB2B.css';
 import './B2BPortal.css';
 
+const CORP_ROLE_LABELS = {
+  CORP_ADMIN: 'Quản trị Doanh nghiệp',
+  MANAGER: 'Quản lý phê duyệt',
+  EMPLOYEE: 'Nhân viên',
+};
+
+const PAYMENT_METHOD_LABELS = {
+  CREDIT_LINE: 'Hạn mức tín dụng B2B',
+  BANK_TRANSFER: 'Chuyển khoản ngân hàng',
+  VIETQR: 'Chuyển khoản VietQR',
+  VNPAY: 'Cổng thanh toán VNPay',
+  OFFICE: 'Thanh toán tại văn phòng',
+};
+
+const PAYMENT_STATUS_LABELS = {
+  PAID: 'Đã thanh toán 100%',
+  DEPOSIT_PAID: 'Đã đặt cọc 30%',
+  PARTIALLY_PAID: 'Đã đặt cọc 30%',
+  PENDING_PAYMENT: 'Chờ xác nhận thanh toán',
+  UNPAID: 'Chưa thanh toán',
+  REFUND_PENDING: 'Chờ hoàn tiền',
+  REFUNDED: 'Đã hoàn tiền',
+};
+
 const fmt = (n) => (n != null ? Number(n).toLocaleString('vi-VN') + ' ₫' : '—');
 
 const STATUS_BADGE = {
@@ -806,7 +830,7 @@ const B2BPortalPage = () => {
                     <div className="info-row"><span>Tên doanh nghiệp</span><strong>{companyInfo.companyName}</strong></div>
                     <div className="info-row"><span>Mã số thuế (VAT)</span><code>{companyInfo.taxCode}</code></div>
                     <div className="info-row"><span>Email kế toán</span><strong>{companyInfo.billingEmail}</strong></div>
-                    <div className="info-row"><span>Phương thức thanh toán</span><strong>{companyInfo.paymentMethod}</strong></div>
+                    <div className="info-row"><span>Phương thức thanh toán</span><strong>{PAYMENT_METHOD_LABELS[companyInfo.paymentMethod] || companyInfo.paymentMethod}</strong></div>
                   </div>
                 </div>
               </div>
@@ -830,7 +854,11 @@ const B2BPortalPage = () => {
                             <td><strong>{u.name}</strong></td>
                             <td>{u.email}</td>
                             <td>{u.department}</td>
-                            <td><code>{u.corpRole}</code></td>
+                            <td>
+                              <span style={{ background: '#eff6ff', color: '#1d4ed8', padding: '3px 10px', borderRadius: 999, fontSize: '0.76rem', fontWeight: 700 }}>
+                                {CORP_ROLE_LABELS[u.corpRole] || u.corpRole}
+                              </span>
+                            </td>
                             <td>{u.grade}</td>
                           </tr>
                         ))}
@@ -871,7 +899,7 @@ const B2BPortalPage = () => {
               <div className="info-row"><span>Số điện thoại</span><strong>{selectedOrder.contactPhone}</strong></div>
               <div className="info-row"><span>Email nhận vé &amp; VAT</span><strong>{selectedOrder.contactEmail}</strong></div>
               <div className="info-row"><span>Tổng giá trị</span><strong>{fmt(selectedOrder.totalAmount)}</strong></div>
-              <div className="info-row"><span>Trạng thái thanh toán</span><strong>{selectedOrder.paymentStatus}</strong></div>
+              <div className="info-row"><span>Trạng thái thanh toán</span><strong>{PAYMENT_STATUS_LABELS[selectedOrder.paymentStatus] || 'Chờ thanh toán'}</strong></div>
             </div>
             <div className="modal-actions">
               <button type="button" className="btn-outline" onClick={() => setSelectedOrder(null)}>Đóng</button>

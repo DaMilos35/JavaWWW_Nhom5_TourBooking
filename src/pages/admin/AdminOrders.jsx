@@ -325,7 +325,15 @@ const AdminOrders = () => {
                   <div style={{ fontSize: '0.8rem', color: '#475569', marginBottom: '4px' }}>📞 {order.phone || order.contactPhone || '—'}</div>
                   <div style={{ fontSize: '0.8rem', color: '#475569', marginBottom: '4px', wordBreak: 'break-word' }}>✉️ {order.customerEmail || 'support@dulichviet.com.vn'}</div>
                   <div style={{ fontSize: '0.78rem', color: '#0369a1', fontWeight: 700, marginTop: '6px' }}>
-                    Thanh toán: {order.paymentMethod || 'VNPAY'}
+                    Thanh toán: {({
+                      VNPAY: 'VNPay',
+                      VIETQR: 'VietQR',
+                      BANK_TRANSFER: 'Chuyển khoản ngân hàng',
+                      CREDIT_LINE: 'Hạn mức tín dụng B2B',
+                      OFFICE: 'Tại văn phòng',
+                      MOMO: 'Ví MoMo',
+                      CREDIT_CARD: 'Thẻ quốc tế',
+                    }[order.paymentMethod] || 'VNPay / Chuyển khoản')}
                   </div>
                 </div>
 
