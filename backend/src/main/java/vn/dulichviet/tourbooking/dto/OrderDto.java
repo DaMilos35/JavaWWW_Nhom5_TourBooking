@@ -76,9 +76,22 @@ public record OrderDto(
                 o.getRefundBankName(), o.getRefundAccountNumber(), o.getRefundAccountName(),
                 o.getCancellationReason(),
                 payType, depPercent, depAmt, remAmt, o.getDepositDeadline(), ptsUsed, ptsDisc, memDisc,
-                o.getDetails() != null ? o.getDetails().stream().map(OrderDetailDto::from).toList() : List.of(),
+                o.getDetails() != null ? deduplicateDetails(o.getDetails()) : List.of(),
                 o.getVoucherCode(), o.getVoucherDiscount() != null ? o.getVoucherDiscount() : BigDecimal.ZERO,
                 o.getPassengers() != null ? o.getPassengers().stream().map(OrderPassengerDto::from).toList() : List.of()
         );
+    }
+
+    private static List<OrderDetailDto> deduplicateDetails(List<vn.dulichviet.tourbooking.entity.OrderDetail> details) {
+        java.util.Set<Integer> seenIds = new java.util.HashSet<>();
+        java.util.List<OrderDetailDto> result = new java.util.ArrayList<>();
+        for (vn.dulichviet.tourbooking.entity.OrderDetail d : details) {
+            if (d == null) continue;
+            if (d.getId() != null && !seenIds.add(d.getId())) {
+                continue;
+            }
+            result.add(OrderDetailDto.from(d));
+        }
+        return result;
     }
 }

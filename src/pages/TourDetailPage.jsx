@@ -124,8 +124,11 @@ const TourDetailPage = () => {
     const baseSeats = Math.max(0, Number(tour.availableSeats ?? tour.available_seats ?? 0));
     const basePrice = Number(tour.price || 0);
     return [0, 7, 14, 21].map((offsetDays, idx) => {
-      const d = new Date(baseDeparture.getTime() + offsetDays * 86400000);
-      const isoDate = d.toISOString().slice(0, 10);
+      const d = new Date(baseDeparture.getFullYear(), baseDeparture.getMonth(), baseDeparture.getDate() + offsetDays);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const isoDate = `${yyyy}-${mm}-${dd}`;
       return {
         isoDate,
         dayOfWeek: d.toLocaleDateString('vi-VN', { weekday: 'long' }),
@@ -388,8 +391,9 @@ const TourDetailPage = () => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price || 0);
   };
 
-  const activeDepartureDate = selectedDepartureDate || (departureDatesList.length > 0 ? departureDatesList[0].isoDate : null);
-  const selectedDateObj = departureDatesList.find(d => d.isoDate === activeDepartureDate) || departureDatesList[0];
+  const firstValidDeparture = departureDatesList.find((d) => !hasTourDatePassed(d.isoDate)) || departureDatesList[0];
+  const activeDepartureDate = selectedDepartureDate || (firstValidDeparture ? firstValidDeparture.isoDate : null);
+  const selectedDateObj = departureDatesList.find(d => d.isoDate === activeDepartureDate) || firstValidDeparture;
   const departureHasPassed = activeDepartureDate ? hasTourDatePassed(activeDepartureDate) : (tour.endDate ? hasTourDatePassed(tour.endDate) : false);
   const availableSeats = selectedDateObj ? selectedDateObj.seats : 0;
   const price = selectedDateObj ? selectedDateObj.price : Number(tour.price || 0);
@@ -1656,7 +1660,8 @@ const TourDetailPage = () => {
                       <div className="schedule-calendar-grid">
                         {cells.map((cell, idx) => {
                           if (!cell) return <span key={`empty-${idx}`} className="calendar-day-empty" />;
-                          const isAvailable = Boolean(cell.info);
+                          const isExpired = cell.info ? hasTourDatePassed(cell.iso) : false;
+                          const isAvailable = Boolean(cell.info) && !isExpired;
                           const isSelected = activeDepartureDate === cell.iso;
                           return (
                             <button
@@ -1665,7 +1670,7 @@ const TourDetailPage = () => {
                               disabled={!isAvailable}
                               onClick={() => isAvailable && setSelectedDepartureDate(cell.iso)}
                               className={`calendar-day-cell ${isAvailable ? 'available' : 'disabled'} ${isSelected ? 'active' : ''}`}
-                              title={isAvailable ? `${cell.info.dayOfWeek}, ${cell.info.dateStr} — Còn ${cell.info.seats} chỗ` : 'Không có lịch khởi hành'}
+                              title={isAvailable ? `${cell.info.dayOfWeek}, ${cell.info.dateStr} — Còn ${cell.info.seats} chỗ` : (isExpired ? 'Lịch khởi hành đã qua' : 'Không có lịch khởi hành')}
                             >
                               <span className="calendar-day-num">{cell.day}</span>
                               {isAvailable && (

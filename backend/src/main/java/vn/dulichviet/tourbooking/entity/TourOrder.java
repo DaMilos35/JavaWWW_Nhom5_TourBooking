@@ -129,5 +129,6 @@ public class TourOrder {
     private List<OrderDetail> details = new ArrayList<>();
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @org.hibernate.annotations.BatchSize(size = 50)
     private Set<OrderPassenger> passengers = new LinkedHashSet<>();
 }

@@ -380,10 +380,10 @@ const AdminOrderDetail = () => {
             </div>
 
             <div style={{ borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0', padding: '12px 0', marginBottom: '20px' }}>
-              {order.orderDetails?.map(d => (
+              {(order.details || order.orderDetails || []).map(d => (
                 <div key={d.id || d.orderDetailId} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', marginBottom: '6px' }}>
-                  <span>{d.tour?.name || d.tour?.tourName} (x{d.quantity})</span>
-                  <span style={{ fontWeight: 700 }}>{formatPrice((d.price || d.unitPrice) * d.quantity)}</span>
+                  <span>{d.tourName || d.tour?.name || d.tour?.tourName} (x{d.quantity})</span>
+                  <span style={{ fontWeight: 700 }}>{formatPrice(Number(d.unitPrice ?? d.price ?? 0) * Number(d.quantity || 1))}</span>
                 </div>
               ))}
             </div>

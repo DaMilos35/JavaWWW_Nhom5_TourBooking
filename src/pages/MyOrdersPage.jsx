@@ -447,7 +447,11 @@ const MyOrdersPage = () => {
                     <div className="order-details">
                       <h4 style={{ color: '#0f172a', margin: '0 0 12px', fontSize: '1rem', fontWeight: 700 }}>Chi tiết các tour đã đặt:</h4>
                       <ul className="order-items-list">
-                        {(order.details || order.orderDetails || []).map(detail => {
+                        {Array.from(
+                          new Map(
+                            (order.details || order.orderDetails || []).map((d, i) => [d.id || d.orderDetailId || `idx-${i}`, d])
+                          ).values()
+                        ).map(detail => {
                           const tourName = detail.tour?.name || detail.tour?.tourName || 'Tour du lịch';
                           const unitPrice = detail.price || detail.unitPrice || 0;
                           return (
@@ -1116,7 +1120,20 @@ const MyOrdersPage = () => {
           </div>
         </div>
       )}
-      {invoiceOrder && (
+      {invoiceOrder && (() => {
+        const invoiceItems = invoiceOrder.details || invoiceOrder.orderDetails || [];
+        const b2bMatch = (invoiceOrder.notes || '').match(/\[Doanh nghiệp:\s*([^|\]]+?)(?:\s*\|\s*MST:\s*([^\]]+))?\]/i);
+        const companyLabel = b2bMatch?.[1]?.trim();
+        const taxIdLabel = b2bMatch?.[2]?.trim();
+        const memberDisc = Number(invoiceOrder.memberDiscount || 0);
+        const voucherDisc = Number(invoiceOrder.voucherDiscount || 0);
+        const pointsDisc = Number(invoiceOrder.pointsDiscount || 0);
+        const itemsSubtotal = invoiceItems.reduce((sum, d) => sum + (Number(d.unitPrice ?? d.price ?? 0) * Number(d.quantity || 1)), 0);
+        const rawExpectedAfterDiscounts = Math.max(0, itemsSubtotal - memberDisc - voucherDisc - pointsDisc);
+        const orderTotal = Number(invoiceOrder.totalAmount || 0);
+        const impliedB2bDiscount = rawExpectedAfterDiscounts > orderTotal ? (rawExpectedAfterDiscounts - orderTotal) : 0;
+        const extraFee = orderTotal > rawExpectedAfterDiscounts ? (orderTotal - rawExpectedAfterDiscounts) : 0;
+        return (
         <div style={{
           position: 'fixed',
           top: 0, left: 0, right: 0, bottom: 0,
@@ -1134,36 +1151,79 @@ const MyOrdersPage = () => {
             padding: '32px',
             borderRadius: '16px',
             width: '100%',
-            maxWidth: '560px',
+            maxWidth: '580px',
             boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
           }}>
             <div style={{ textAlign: 'center', borderBottom: '2px solid #e2e8f0', paddingBottom: '16px', marginBottom: '20px' }}>
               <h3 style={{ margin: 0, color: '#0284c7', fontSize: '1.4rem', fontWeight: 800 }}>DU LỊCH VIỆT</h3>
-              <p style={{ margin: '4px 0', fontSize: '0.9rem', color: '#64748b' }}>PHIẾU XÁC NHẬN ĐẶT TOUR ĐIỆN TỬ</p>
+              <p style={{ margin: '4px 0', fontSize: '0.9rem', color: '#64748b', fontWeight: 700 }}>
+                {invoiceOrder.isB2b || companyLabel ? 'HÓA ĐƠN GIÁ TRỊ GIA TĂNG (VAT) & PHIẾU XÁC NHẬN' : 'PHIẾU XÁC NHẬN ĐẶT TOUR ĐIỆN TỬ'}
+              </p>
               <div style={{ fontSize: '0.85rem', color: '#94a3b8' }}>Mã đơn: #{invoiceOrder.id} ({invoiceOrder.orderCode}) · Ngày lập: {formatDate(invoiceOrder.createdAt || invoiceOrder.orderDate)}</div>
             </div>
 
-            <div style={{ marginBottom: '20px', fontSize: '0.9rem', lineHeight: 1.6 }}>
+            <div style={{ marginBottom: '16px', fontSize: '0.9rem', lineHeight: 1.6 }}>
               <div><strong>Họ tên khách hàng:</strong> {invoiceOrder.fullName || invoiceOrder.contactName}</div>
+              {companyLabel && <div><strong>Đơn vị xuất hóa đơn VAT:</strong> {companyLabel}</div>}
+              {taxIdLabel && <div><strong>Mã số thuế (MST):</strong> {taxIdLabel}</div>}
               <div><strong>Số điện thoại:</strong> {invoiceOrder.phone || invoiceOrder.contactPhone}</div>
               <div><strong>Email:</strong> {invoiceOrder.email || invoiceOrder.contactEmail}</div>
-              <div><strong>Phương thức thanh toán:</strong> Quét mã VietQR (Napas 24/7)</div>
-              <div><strong>Trạng thái thanh toán:</strong> {invoiceOrder.paymentStatus === 'PAID' ? 'Đã thanh toán (Admin đã duyệt)' : invoiceOrder.paymentStatus === 'REFUNDED' ? 'Đã hoàn tiền (REFUNDED)' : 'Chờ xác nhận thanh toán'}</div>
+              <div><strong>Phương thức thanh toán:</strong> {invoiceOrder.paymentMethod === 'VNPAY' ? 'Cổng thanh toán VNPay' : 'Chuyển khoản VietQR (Napas 24/7)'}</div>
+              <div><strong>Trạng thái thanh toán:</strong> {invoiceOrder.paymentStatus === 'PAID' ? 'Đã thanh toán' : invoiceOrder.paymentStatus === 'REFUNDED' ? 'Đã hoàn tiền (REFUNDED)' : 'Chờ xác nhận thanh toán'}</div>
             </div>
 
-            <div style={{ borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0', padding: '12px 0', marginBottom: '20px' }}>
-              {invoiceOrder.orderDetails?.map(d => (
+            <div style={{ borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0', padding: '12px 0', marginBottom: '16px' }}>
+              {invoiceItems.map(d => (
                 <div key={d.id || d.orderDetailId} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', marginBottom: '6px' }}>
-                  <span>{d.tour?.name || d.tour?.tourName} (x{d.quantity})</span>
-                  <span style={{ fontWeight: 700 }}>{formatPrice((d.price || d.unitPrice) * d.quantity)}</span>
+                  <span>
+                    {d.tourName || d.tour?.name || d.tour?.tourName} (x{d.quantity})
+                    {invoiceOrder.discountPercent > 0 ? ` [Đã giảm đoàn ${invoiceOrder.discountPercent}%]` : ''}
+                  </span>
+                  <span style={{ fontWeight: 700 }}>{formatPrice(Number(d.unitPrice ?? d.price ?? 0) * Number(d.quantity || 1))}</span>
                 </div>
               ))}
+              {impliedB2bDiscount > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#16a34a', marginTop: '4px' }}>
+                  <span>Ưu đãi khách đoàn B2B (-{invoiceOrder.discountPercent || 10}%):</span>
+                  <span>-{formatPrice(impliedB2bDiscount)}</span>
+                </div>
+              )}
+              {memberDisc > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#16a34a', marginTop: '4px' }}>
+                  <span>Ưu đãi hạng thành viên:</span>
+                  <span>-{formatPrice(memberDisc)}</span>
+                </div>
+              )}
+              {voucherDisc > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#16a34a', marginTop: '4px' }}>
+                  <span>Giảm giá Voucher ({invoiceOrder.voucherCode}):</span>
+                  <span>-{formatPrice(voucherDisc)}</span>
+                </div>
+              )}
+              {pointsDisc > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#16a34a', marginTop: '4px' }}>
+                  <span>Đổi điểm thưởng ({invoiceOrder.pointsUsed} điểm):</span>
+                  <span>-{formatPrice(pointsDisc)}</span>
+                </div>
+              )}
+              {extraFee > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#334155', marginTop: '4px' }}>
+                  <span>Bảo hiểm du lịch mở rộng:</span>
+                  <span>+{formatPrice(extraFee)}</span>
+                </div>
+              )}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-              <strong style={{ fontSize: '1.1rem' }}>TỔNG THANH TOÁN:</strong>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: invoiceOrder.paymentType === 'DEPOSIT' ? '8px' : '24px' }}>
+              <strong style={{ fontSize: '1.1rem' }}>TỔNG GIÁ TRỊ ĐƠN HÀNG (ĐÃ GỒM VAT):</strong>
               <strong style={{ fontSize: '1.3rem', color: '#e8400c' }}>{formatPrice(invoiceOrder.totalAmount)}</strong>
             </div>
+            {invoiceOrder.paymentType === 'DEPOSIT' && (
+              <div style={{ fontSize: '0.85rem', color: '#475569', marginBottom: '20px', display: 'flex', justifyContent: 'space-between' }}>
+                <span>Đặt cọc ({invoiceOrder.depositPercent || 30}%): <strong>{formatPrice(invoiceOrder.depositAmount)}</strong></span>
+                <span>Còn lại thanh toán sau: <strong>{formatPrice(invoiceOrder.remainingAmount)}</strong></span>
+              </div>
+            )}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button 
@@ -1181,7 +1241,8 @@ const MyOrdersPage = () => {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 };

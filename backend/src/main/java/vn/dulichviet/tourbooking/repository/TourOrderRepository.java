@@ -13,21 +13,21 @@ import java.util.Optional;
 import java.time.LocalDateTime;
 
 public interface TourOrderRepository extends JpaRepository<TourOrder, Integer> {
-    @EntityGraph(attributePaths = {"user", "details", "details.tour", "passengers"})
-    @Query("SELECT o FROM TourOrder o WHERE o.user.id = :userId ORDER BY o.orderDate DESC")
+    @EntityGraph(attributePaths = {"user", "details", "details.tour"})
+    @Query("SELECT DISTINCT o FROM TourOrder o WHERE o.user.id = :userId ORDER BY o.orderDate DESC")
     List<TourOrder> findByUserIdWithDetails(Integer userId);
 
-    @EntityGraph(attributePaths = {"user", "details", "details.tour", "passengers"})
-    @Query("SELECT o FROM TourOrder o ORDER BY o.orderDate DESC")
+    @EntityGraph(attributePaths = {"user", "details", "details.tour"})
+    @Query("SELECT DISTINCT o FROM TourOrder o ORDER BY o.orderDate DESC")
     List<TourOrder> findAllWithDetails();
 
-    @EntityGraph(attributePaths = {"user", "details", "details.tour", "passengers"})
-    @Query("SELECT o FROM TourOrder o WHERE o.id = :id")
+    @EntityGraph(attributePaths = {"user", "details", "details.tour"})
+    @Query("SELECT DISTINCT o FROM TourOrder o WHERE o.id = :id")
     Optional<TourOrder> findByIdWithDetails(Integer id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @EntityGraph(attributePaths = {"user", "details", "details.tour", "passengers"})
-    @Query("SELECT o FROM TourOrder o WHERE o.id = :id")
+    @EntityGraph(attributePaths = {"user", "details", "details.tour"})
+    @Query("SELECT DISTINCT o FROM TourOrder o WHERE o.id = :id")
     Optional<TourOrder> findByIdForUpdateWithDetails(Integer id);
 
     @Query("SELECT COUNT(o) FROM TourOrder o")

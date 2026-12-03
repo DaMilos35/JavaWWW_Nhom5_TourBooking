@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import java.util.List;
 import java.time.LocalDate;
 
@@ -37,21 +38,30 @@ public record CreateOrderRequest(
         @Valid
         List<Item> items,
         String voucherCode,
-        List<Passenger> passengers) {
+        List<Passenger> passengers,
+        BigDecimal insuranceFee) {
 
     public CreateOrderRequest(String contactName, String contactPhone, String contactEmail, String notes, List<Item> items) {
-        this(contactName, contactPhone, contactEmail, notes, false, null, null, "CASH", "FULL", 0, 0, items, null, List.of());
+        this(contactName, contactPhone, contactEmail, notes, false, null, null, "CASH", "FULL", 0, 0, items, null, List.of(), BigDecimal.ZERO);
     }
 
     public CreateOrderRequest(String contactName, String contactPhone, String contactEmail, String notes, Boolean isB2b, String companyName, String taxId, List<Item> items) {
-        this(contactName, contactPhone, contactEmail, notes, isB2b, companyName, taxId, "CASH", "FULL", 0, 0, items, null, List.of());
+        this(contactName, contactPhone, contactEmail, notes, isB2b, companyName, taxId, "CASH", "FULL", 0, 0, items, null, List.of(), BigDecimal.ZERO);
     }
 
     public CreateOrderRequest(String contactName, String contactPhone, String contactEmail, String notes,
                               Boolean isB2b, String companyName, String taxId, String paymentMethod,
                               String paymentType, Integer depositPercent, Integer pointsUsed, List<Item> items) {
         this(contactName, contactPhone, contactEmail, notes, isB2b, companyName, taxId, paymentMethod,
-                paymentType, depositPercent, pointsUsed, items, null, List.of());
+                paymentType, depositPercent, pointsUsed, items, null, List.of(), BigDecimal.ZERO);
+    }
+
+    public CreateOrderRequest(String contactName, String contactPhone, String contactEmail, String notes,
+                              Boolean isB2b, String companyName, String taxId, String paymentMethod,
+                              String paymentType, Integer depositPercent, Integer pointsUsed, List<Item> items,
+                              String voucherCode, List<Passenger> passengers) {
+        this(contactName, contactPhone, contactEmail, notes, isB2b, companyName, taxId, paymentMethod,
+                paymentType, depositPercent, pointsUsed, items, voucherCode, passengers, BigDecimal.ZERO);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

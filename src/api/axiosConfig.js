@@ -105,13 +105,28 @@ export const getSessionId = () => {
 };
 
 // ========= TOURS (backend is primary, auto-fallback to realTourApi when static/offline) =========
+const shouldRethrowHttpError = (error) => {
+  const status = error?.response?.status;
+  if (!status) return false;
+  if (status >= 400 && status < 500) {
+    if (status === 404) {
+      return typeof error.response.data === 'object' && error.response.data !== null;
+    }
+    return true;
+  }
+  return false;
+};
+
 const withFallback = async (apiCall, fallbackCall) => {
   try {
     const res = await apiCall();
     if (res && res.data !== undefined && !(typeof res.data === 'string' && /<!doctype|<html/i.test(res.data))) {
       return res;
     }
-  } catch (_) {
+  } catch (err) {
+    if (shouldRethrowHttpError(err)) {
+      throw err;
+    }
     // Fallback to embedded real OTA dataset when backend is offline (e.g. Vercel static preview)
   }
   return fallbackCall();

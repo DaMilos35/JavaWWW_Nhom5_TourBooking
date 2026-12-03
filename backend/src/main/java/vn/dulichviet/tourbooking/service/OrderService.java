@@ -137,12 +137,19 @@ public class OrderService {
             if (!"ACTIVE".equalsIgnoreCase(tour.getStatus())) {
                 throw new ApiException(400, "Tour '" + tour.getName() + "' hiện không mở bán");
             }
-            if (tour.getStartDate() == null || tour.getStartDate().isBefore(java.time.LocalDate.now())) {
+            java.time.LocalDate today = java.time.LocalDate.now();
+            java.time.LocalDate baseStart = tour.getStartDate();
+            if (baseStart == null) {
                 throw new ApiException(400, "Tour '" + tour.getName() + "' chưa có lịch khởi hành còn hiệu lực");
             }
-            java.time.LocalDate departureDate = item.departureDate() != null ? item.departureDate() : tour.getStartDate();
-            if (!tour.getStartDate().equals(departureDate)) {
-                throw new ApiException(400, "Ngày khởi hành đã chọn không còn khả dụng cho tour '" + tour.getName() + "'");
+            java.time.LocalDate departureDate = item.departureDate() != null ? item.departureDate() : baseStart;
+            long offsetDays = java.time.temporal.ChronoUnit.DAYS.between(baseStart, departureDate);
+            boolean isScheduledDeparture = offsetDays == 0 || offsetDays == 7 || offsetDays == 14 || offsetDays == 21;
+            if (!isScheduledDeparture) {
+                throw new ApiException(400, "Ngày khởi hành đã chọn không thuộc lịch mở bán của tour '" + tour.getName() + "'");
+            }
+            if (departureDate.isBefore(today)) {
+                throw new ApiException(400, "Tour '" + tour.getName() + "' chưa có lịch khởi hành còn hiệu lực");
             }
             if (tour.getAvailableSeats() < item.quantity()) {
                 throw new ApiException(400, "Tour '" + tour.getName() + "' chỉ còn " + tour.getAvailableSeats() + " chỗ trống");
@@ -251,6 +258,9 @@ public class OrderService {
         }
 
         if (total.compareTo(BigDecimal.ZERO) < 0) total = BigDecimal.ZERO;
+        if (request.insuranceFee() != null && request.insuranceFee().compareTo(BigDecimal.ZERO) > 0) {
+            total = total.add(request.insuranceFee());
+        }
         order.setTotalAmount(total);
 
         // 3. Cơ chế Đặt Cọc giữ chỗ (DEPOSIT: mặc định 30%) hoặc Thanh Toán Trọn Gói (FULL)
@@ -396,9 +406,12 @@ public class OrderService {
         // 1. BẢO VỆ INVARIANT KHỞI HÀNH: Không cho phép hủy tour vào ngày hoặc sau ngày khởi hành
         java.time.LocalDate earliestDeparture = null;
         for (OrderDetail detail : order.getDetails()) {
-            if (detail.getTour() != null && detail.getTour().getStartDate() != null) {
-                if (earliestDeparture == null || detail.getTour().getStartDate().isBefore(earliestDeparture)) {
-                    earliestDeparture = detail.getTour().getStartDate();
+            java.time.LocalDate depDate = detail.getDepartureDate() != null
+                    ? detail.getDepartureDate()
+                    : (detail.getTour() != null ? detail.getTour().getStartDate() : null);
+            if (depDate != null) {
+                if (earliestDeparture == null || depDate.isBefore(earliestDeparture)) {
+                    earliestDeparture = depDate;
                 }
             }
         }
